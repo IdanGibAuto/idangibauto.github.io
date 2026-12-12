@@ -32,42 +32,20 @@ afterEach(() => {
 });
 
 describe("the example card on Pass the Card's home page", () => {
-  it('starts sealed in an envelope, with the title on the card inside', async () => {
+  it('shows the inside of a signed card: its title and every message, under the page\'s own h1', async () => {
     const app = await mount();
-    expect(app.querySelector('.envelope')).not.toBeNull();
-    expect(app.querySelector('.env-card .cover-title')?.textContent).toBe(DEMO.title);
-    expect(app.querySelector('.msg')).toBeNull();
-    // The page has its own h1; the example's heading sits under it.
+    expect(app.querySelector('h2')?.textContent).toBe(DEMO.heading);
+    expect(app.querySelector('.sheet .cover-title')?.textContent).toBe(DEMO.title);
+    expect(app.querySelectorAll('.msg')).toHaveLength(DEMO.messages.length);
     expect(app.querySelector('h1')).toBeNull();
-    expect(app.querySelector('h2')).not.toBeNull();
-  });
-
-  it('opens with one tap, shows every message, counts the opening and seals again', async () => {
-    const app = await mount();
-    (app.querySelector('.stage-action button') as HTMLButtonElement).click();
-    expect(events).toEqual(['pass-the-card/demo-open']);
-    await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(DEMO.messages.length), { timeout: 4000 });
-    expect(app.querySelector('.envelope')).toBeNull();
-    // Opening the example is not using the app: no core action.
-    expect(events).toEqual(['pass-the-card/demo-open']);
-    const again = [...app.querySelectorAll('button')].find((b) => b.textContent === 'Seal it again') as HTMLButtonElement;
-    again.click();
-    await vi.waitFor(() => expect(app.querySelector('.envelope')).not.toBeNull());
-  });
-
-  it('opens at once when the device asks for less motion', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q }));
-    const app = await mount();
-    (app.querySelector('.env-press') as HTMLElement).click();
-    await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(DEMO.messages.length));
+    // Looking at the example is not using the app: nothing is counted.
+    expect(events).toEqual([]);
   });
 
   it('takes the visitor to the "Start a card" form', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q }));
     const app = await mount();
     document.body.insertAdjacentHTML('beforeend', '<h2 id="create-title">Start a card</h2><input id="title" />');
-    (app.querySelector('.env-press') as HTMLElement).click();
-    await vi.waitFor(() => expect(app.querySelector('.msg')).not.toBeNull());
     const start = [...app.querySelectorAll('button')].find((b) => b.textContent === 'Start one like this') as HTMLButtonElement;
     start.click();
     expect(document.activeElement?.id).toBe('title');
@@ -98,15 +76,12 @@ describe('the example cards', () => {
     }
   });
 
-  it('the holiday one is sealed with its own heading and opens to its own messages', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q }));
+  it('the holiday one has its own heading and its own messages', async () => {
     const app = await mount(HOLIDAY_DEMO);
-    expect(app.querySelector('.stage-title')?.textContent).toBe(HOLIDAY_DEMO.heading);
-    expect(app.querySelector('.env-card.cover-night .cover-title')?.textContent).toBe(HOLIDAY_DEMO.title);
-    (app.querySelector('.env-press') as HTMLElement).click();
-    await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(HOLIDAY_DEMO.messages.length));
+    expect(app.querySelector('h2')?.textContent).toBe(HOLIDAY_DEMO.heading);
+    expect(app.querySelector('.sheet .cover-title')?.textContent).toBe(HOLIDAY_DEMO.title);
+    expect(app.querySelectorAll('.msg')).toHaveLength(HOLIDAY_DEMO.messages.length);
     expect(app.textContent).toContain('stapler');
     expect(app.textContent).not.toContain('Priya');
-    expect(events).toEqual(['pass-the-card/demo-open']);
   });
 });

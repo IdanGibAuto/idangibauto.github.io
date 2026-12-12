@@ -1,4 +1,4 @@
-// What flies when a card comes out of its envelope, drawn in a canvas laid over
+// What flies when a card opens on a device without 3D (WebGL), drawn in a canvas laid over
 // the page for a few seconds and then removed: a burst of paper confetti, or,
 // for a holiday card, snow. The canvas never blocks a tap (pointer-events: none
 // in app.css), and both are only called when the device hasn't asked for less
@@ -177,7 +177,7 @@ export function snow(originX: number, originY: number): void {
     });
   }
 
-  // The puff out of the envelope.
+  // The first puff, as the card opens.
   const reach = Math.min(1, 0.55 + width / 1600);
   for (let i = 0; i < (narrow ? 36 : 56); i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.5;

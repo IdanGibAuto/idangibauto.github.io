@@ -218,20 +218,21 @@ describe('the card page', () => {
     }
   });
 
-  it("arrives in an envelope on the recipient's link, and opens with no signing box", async () => {
+  it("arrives closed on the recipient's link, and opens with no signing box", async () => {
     mockApi();
     const app = await open(`#${ID}/open`);
-    expect(app.querySelector('.envelope')).not.toBeNull();
+    expect(app.querySelector('.pop-stage.pop-waiting')).not.toBeNull();
+    expect(app.querySelector('h1')?.textContent).toBe('A card for you');
     expect(app.textContent).toContain('1 message inside');
-    // The title is on the card inside the envelope, as text.
-    expect(app.querySelector('.env-card .cover-title')?.textContent).toBe(card.title);
+    // The title is on the closed card, as text.
+    expect(app.querySelector('.pop-flat-title')?.textContent).toBe(card.title);
     expect(app.querySelector('.msg')).toBeNull();
     expect(app.querySelector('#body')).toBeNull();
     (app.querySelector('.stage-action button') as HTMLButtonElement).click();
     expect(events).toEqual(['card-open']);
     await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(1), { timeout: 4000 });
-    expect(app.querySelector('.envelope')).toBeNull();
     expect(app.querySelector('h1')?.textContent).toBe(card.title);
+    expect(app.querySelector('.stage-action')).toBeNull();
     expect(app.querySelector('#body')).toBeNull();
     expect(events).toEqual(['card-open']);
   });
@@ -240,9 +241,19 @@ describe('the card page', () => {
     mockApi();
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q }));
     const app = await open(`#${ID}/open`);
-    (app.querySelector('.env-press') as HTMLElement).click();
+    (app.querySelector('.stage-action button') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(1));
     expect(events).toEqual(['card-open']);
+  });
+
+  it("stands the signer's card up on the stage, with the title on the inside page", async () => {
+    mockApi();
+    const app = await open(`#${ID}`);
+    expect(app.querySelector('.pop-stage')).not.toBeNull();
+    expect(app.querySelector('.pop-waiting')).toBeNull();
+    expect(app.querySelector('.sheet h1')?.textContent).toBe(card.title);
+    expect(app.querySelector('.pop-chip')?.getAttribute('href')).toBe('#inside');
+    expect(app.querySelector('#inside')).not.toBeNull();
   });
 
   it("doesn't count an organiser's preview of the recipient's link as an opening", async () => {

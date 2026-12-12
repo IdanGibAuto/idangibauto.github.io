@@ -1,7 +1,7 @@
 // Pure helpers shared by the pages. No DOM access here, so they are easy to test.
 
 export const OCCASIONS = [
-  { id: 'farewell', label: 'Farewell', emoji: '👋', example: 'Good luck, Dana!', cover: 'sky' },
+  { id: 'farewell', label: 'Farewell', emoji: '👋', example: 'Good luck, Priya!', cover: 'sky' },
   { id: 'birthday', label: 'Birthday', emoji: '🎂', example: 'Happy birthday, Sam!', cover: 'sun' },
   { id: 'retirement', label: 'Retirement', emoji: '🌴', example: 'Happy retirement, Ruth!', cover: 'mint' },
   { id: 'get-well', label: 'Get well', emoji: '🌻', example: 'Get well soon, Alex!', cover: 'sun' },
@@ -43,7 +43,7 @@ export function occasionOf(id: string) {
   return OCCASIONS.find((o) => o.id === id) ?? OCCASIONS[OCCASIONS.length - 1];
 }
 
-/** What flies out of the envelope with the card: snow for a holiday card, paper confetti for the rest. */
+/** What flies when the card opens: snow for a holiday card, paper confetti for the rest. */
 export function burstOf(occasion: string): 'snow' | 'confetti' {
   return occasion === 'holidays' ? 'snow' : 'confetti';
 }

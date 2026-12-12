@@ -1,10 +1,11 @@
-// Pass the Card's home page (/pass-the-card/): start a card. Rendered to HTML at
-// build time, then hydrated (data-hydrate in index.html).
+// Pass the Card's home page (/pass-the-card/): the card being made stands on the
+// stage beside the "Start a card" form. Rendered to HTML at build time, then
+// hydrated (data-hydrate in index.html).
 import { useEffect, useState } from 'react';
 import { CheckList, Container, Faq, PageShell, Section, Steps, aboutHref } from '../../src/ui';
-import { CreateCard } from './CreateCard';
 import { Demo } from './Demo';
 import { CARD_PATH } from './lib';
+import { Maker } from './Maker';
 import { OccasionLinks } from './OccasionLinks';
 import { APP, store, type MyCard } from './shared';
 
@@ -39,43 +40,45 @@ export default function HomePage() {
   return (
     <PageShell app={APP}>
       <Container>
-        <div className="grid gap-x-14 gap-y-10 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_27rem] lg:pt-20">
-          <div className="lg:pt-4">
-            <h1 className="text-[2.6rem] leading-[1.02] font-bold tracking-tight sm:text-6xl">
-              A group card everyone signs, by link
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-base-content/75">
-              The card that gets passed around the office in an envelope, as a link. Start one in 15 seconds, drop the
-              link in your group chat, and everyone adds a message.
-            </p>
-            <div className="mt-6">
-              <CheckList items={['Free', 'No account', 'No ads', 'Nothing to install']} />
+        <section className="pt-8 sm:pt-12" aria-labelledby="hero-title">
+          <div>
+            <div>
+              <h1 id="hero-title" className="text-[2.5rem] leading-[1.02] font-bold tracking-tight sm:text-6xl">
+                A pop-up group card everyone signs, by link
+              </h1>
+              <p className="mt-4 max-w-2xl text-lg text-base-content/75">
+                Start one in 15 seconds, drop the link in your group chat, and everyone adds a message. It opens like a
+                real card.
+              </p>
             </div>
-            <MyCards />
-            <Demo />
+            <div className="mt-5">
+              <CheckList items={['Free', 'No account', 'No ads']} />
+            </div>
           </div>
+          <div className="mt-7 sm:mt-9">
+            <Maker />
+          </div>
+          <MyCards />
+        </section>
 
-          <CreateCard />
+        <Section title="How it works">
+          <Steps
+            items={[
+              { title: 'Start a card', text: 'Pick the occasion and write what it should say. Done.' },
+              {
+                title: 'Pass the link around',
+                text: 'Paste it in the team chat, the family group or an email. Everyone writes a message in their own handwriting style and ink. Nobody signs up for anything.',
+              },
+              {
+                title: 'Give it',
+                text: 'Send the recipient their link: the card opens in front of them, with every message inside. Or print it.',
+              },
+            ]}
+          />
+        </Section>
 
-          <section aria-labelledby="how-title" className="lg:col-start-1 lg:pt-4">
-            <h2 id="how-title" className="mb-6 text-2xl font-bold sm:text-3xl">
-              How it works
-            </h2>
-            <Steps
-              layout="column"
-              items={[
-                { title: 'Start a card', text: 'Pick the occasion, write what the front should say. Done.' },
-                {
-                  title: 'Pass the link around',
-                  text: 'Paste it in the team chat, the family group or an email. Everyone who opens it writes a message in their own handwriting style and ink colour. Nobody signs up for anything.',
-                },
-                {
-                  title: 'Give it',
-                  text: 'When everyone has signed, send the recipient their link, which opens like a card. Or print it.',
-                },
-              ]}
-            />
-          </section>
+        <div className="mt-16 sm:mt-20">
+          <Demo />
         </div>
 
         <Section title="Good for" intro="Each has ideas for what to write.">

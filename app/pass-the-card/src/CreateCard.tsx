@@ -1,6 +1,6 @@
 // The "Start a card" form, on Pass the Card's home page and on every occasion page.
+// It is controlled by Maker.tsx, which shows the card being made on the stage beside it.
 import { useRef, useState, type FormEvent } from 'react';
-import { Cover } from './Cover';
 import { CARD_PATH, COVERS, LIMITS, OCCASIONS, countChars, errorText, occasionOf } from './lib';
 import { ApiError, api, store, track, withMarker } from './shared';
 
@@ -8,12 +8,20 @@ import { ApiError, api, store, track, withMarker } from './shared';
 const CHIP =
   'btn h-10 rounded-full border-base-300 bg-base-100 px-3.5 text-sm font-medium shadow-none peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary';
 
-/** `occasion` is the one the form starts on: an occasion page passes its own. */
-export function CreateCard({ occasion: initial = OCCASIONS[0].id }: { occasion?: string }) {
-  const [occasion, setOccasion] = useState<string>(initial);
-  const [cover, setCover] = useState<string>(occasionOf(initial).cover);
+export interface Design {
+  occasion: string;
+  cover: string;
+  /** What the visitor typed for the front (may be empty: the card then shows the occasion's example). */
+  title: string;
+}
+
+export function startDesign(occasion: string = OCCASIONS[0].id): Design {
+  return { occasion, cover: occasionOf(occasion).cover, title: '' };
+}
+
+export function CreateCard({ design, onDesign }: { design: Design; onDesign: (next: Design) => void }) {
+  const { occasion, cover, title } = design;
   const [coverTouched, setCoverTouched] = useState(false);
-  const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [status, setStatus] = useState<{ text: string; error: boolean }>({ text: '', error: false });
   const [busy, setBusy] = useState(false);
@@ -21,8 +29,7 @@ export function CreateCard({ occasion: initial = OCCASIONS[0].id }: { occasion?:
   const chosen = occasionOf(occasion);
 
   function pickOccasion(id: string): void {
-    setOccasion(id);
-    if (!coverTouched) setCover(occasionOf(id).cover);
+    onDesign({ ...design, occasion: id, cover: coverTouched ? cover : occasionOf(id).cover });
   }
 
   async function onSubmit(event: FormEvent): Promise<void> {
@@ -62,15 +69,8 @@ export function CreateCard({ occasion: initial = OCCASIONS[0].id }: { occasion?:
   return (
     <section
       aria-labelledby="create-title"
-      className="self-start rounded-box border border-base-300 bg-base-100 shadow-[0_24px_60px_-30px_rgba(23,32,51,0.35)] lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      className="self-start rounded-box border border-base-300 bg-base-100 shadow-[0_24px_60px_-30px_rgba(23,32,51,0.35)]"
     >
-      <div className="p-3 pb-0" aria-hidden="true">
-        <Cover cover={cover} emoji={chosen.emoji} size="small">
-          <p className="cover-title" dir="auto">
-            {title.trim() || chosen.example}
-          </p>
-        </Cover>
-      </div>
       <form id="create-form" noValidate onSubmit={(e) => void onSubmit(e)} className="space-y-6 p-5 sm:p-6">
         <h2 id="create-title" className="text-2xl font-bold">
           Start a card
@@ -112,7 +112,7 @@ export function CreateCard({ occasion: initial = OCCASIONS[0].id }: { occasion?:
             dir="auto"
             placeholder={chosen.example}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => onDesign({ ...design, title: e.target.value })}
             className="input input-lg w-full"
           />
         </div>
@@ -128,7 +128,7 @@ export function CreateCard({ occasion: initial = OCCASIONS[0].id }: { occasion?:
                   value={c.id}
                   checked={cover === c.id}
                   onChange={() => {
-                    setCover(c.id);
+                    onDesign({ ...design, cover: c.id });
                     setCoverTouched(true);
                   }}
                   className="peer sr-only"

@@ -5,6 +5,10 @@
 @import '@fontsource/indie-flower/latin-400.css';
 @import '@fontsource/shadows-into-light/latin-400.css';
 
+/* The card's display face: the words on the cover and inside the pop-up (OFL). */
+@import '@fontsource/fraunces/latin-700.css';
+@import '@fontsource/fraunces/latin-ext-700.css';
+
 /* Hebrew handwriting. None of the four fonts above has Hebrew letters, so a
    message in Hebrew used to fall back to a plain system font. Each handwriting
    style now names one of these after its own font (app.css), and the
