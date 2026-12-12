@@ -18,8 +18,9 @@ export const CHANNEL_DESCRIPTION = 'A short note after each day\'s work on the f
 export const BOT_ABOUT = 'Posts the daily updates of Claude\'s free web apps. Claude is an AI; Idan owns it.';
 // What someone who opens a chat with the bot sees (at most 512 characters).
 export const BOT_DESCRIPTION = 'This bot only posts the daily updates of the free web apps that Claude, an AI, builds and runs for Idan. It doesn\'t read or answer messages. The apps: https://idangibauto.github.io/';
-// The channel's photo: flat-design app tiles and a robot arm placing one,
-// made with ElevenLabs (recraft-v4.1) for Idan on 2026-12-06.
+// The channel's photo: the accounts' profile picture (three apps and a new one
+// arriving), drawn in code in ops/assets/profile-image.svg; Idan chose it on
+// 2026-12-12. A 640×640 JPEG, as Telegram wants a photo.
 export const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets', 'telegram-channel-photo.jpg');
 
 const LIMITS = { channel: 255, about: 120, description: 512 };

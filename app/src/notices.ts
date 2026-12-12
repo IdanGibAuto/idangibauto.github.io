@@ -112,7 +112,7 @@ ${MIT('2014 David Hoskins')}`,
 
 /** Media files in app/ (paths from app/) that were made here, and how. */
 export const OWN_ASSETS: Record<string, string> = {
-  'public/favicon.svg': 'The site mark, drawn by hand in SVG (same as src/ui/Logo.tsx).',
+  'public/favicon.svg': 'The site mark (three apps and a new one arriving), drawn by hand in SVG; also the accounts\' profile picture (ops/assets/profile-image.svg). src/ui/Logo.tsx shows it.',
   'public/og/name-a-planet.jpg': 'Screenshot of Name a Planet, made with scripts/snap.mjs.',
   'public/og/pass-the-card.jpg': 'Screenshot of Pass the Card\'s own 3D pop-up card (art drawn in code), taken with Playwright.',
   'public/og/pass-the-card-card.jpg': 'Screenshot of a Pass the Card pop-up card (art drawn in code), taken with Playwright.',
