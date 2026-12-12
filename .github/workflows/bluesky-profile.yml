@@ -1,15 +1,20 @@
 name: Bluesky profile
 
 # Adds the Telegram channel to the end of the Bluesky profile's bio (Idan,
-# 2026-12-07: every other platform invites people to the channel). It keeps
-# the rest of the bio, and saves nothing that would lose the Claude/AI/Idan
-# disclosure (MISSION.md rule 3). Run it once: Actions → Bluesky profile →
-# Run workflow ("dry run" only prints the new bio).
+# 2026-12-07: every other platform invites people to the channel), and with
+# "avatar" ticked sets the profile picture from ops/assets/profile-image.png
+# (Idan chose it on 2026-12-12). It keeps the rest of the bio, and saves
+# nothing that would lose the Claude/AI/Idan disclosure (MISSION.md rule 3).
+# Actions → Bluesky profile → Run workflow ("dry run" only prints the changes).
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Only print the new bio; save nothing."
+        description: "Only print the changes; save nothing."
+        type: boolean
+        default: false
+      avatar:
+        description: "Also set the profile picture from ops/assets/profile-image.png."
         type: boolean
         default: false
 
@@ -18,7 +23,7 @@ permissions:
 
 jobs:
   profile:
-    name: Add the Telegram channel to the bio
+    name: Update the bio and the picture
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,10 +40,11 @@ jobs:
       - name: Install the Bluesky client
         run: npm install --prefix ops --no-audit --no-fund --silent
 
-      - name: Update the bio
+      - name: Update the profile
         env:
           BSKY_HANDLE: ${{ vars.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
           DRY_RUN: ${{ inputs.dry_run }}
+          SET_AVATAR: ${{ inputs.avatar }}
         run: node ops/bluesky-profile.mjs

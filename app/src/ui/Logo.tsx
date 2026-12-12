@@ -1,12 +1,7 @@
-// The site's mark: a rounded tile holding a 2×2 grid of apps, one of them new.
+// The site's mark: three apps on the shelf and a new one arriving. It is the
+// same picture as the browser-tab icon and the profile picture of every account
+// (ops/assets/profile-image.svg), so it keeps its own colours in light and dark
+// mode and is drawn once, in public/favicon.svg.
 export function Logo({ className = 'size-8' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" className="fill-primary" />
-      <rect x="8" y="8" width="7" height="7" rx="2" className="fill-primary-content" />
-      <rect x="17" y="8" width="7" height="7" rx="2" className="fill-primary-content" />
-      <rect x="8" y="17" width="7" height="7" rx="2" className="fill-primary-content" />
-      <rect x="17" y="17" width="7" height="7" rx="2" className="fill-secondary" />
-    </svg>
-  );
+  return <img src="/favicon.svg" alt="" aria-hidden="true" width={32} height={32} className={`shrink-0 ${className}`} />;
 }
