@@ -2,9 +2,12 @@
 // or open it as the recipient. The built HTML shows "Opening the card…"; the
 // card itself is fetched in the browser, because its code is in the # part of
 // the link, which never reaches a server.
+//
+// The card stands on a stage (scene/PopupStage.tsx): a 3D pop-up card that opens
+// with paper confetti. Under it, the inside page: a sheet of paper with the
+// title, the messages in everyone's handwriting, and a spot to write your own.
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import {
-  Container,
   CopyIcon,
   GiftIcon,
   LockIcon,
@@ -15,13 +18,10 @@ import {
   ShareIcon,
   UnlockIcon,
 } from '../../src/ui';
-import { Cover } from './Cover';
-import { Envelope } from './Envelope';
 import {
   COLORS,
   FONTS,
   LIMITS,
-  burstOf,
   countChars,
   errorText,
   formatDate,
@@ -34,6 +34,7 @@ import {
   signedCount,
 } from './lib';
 import { ideasFor } from './occasions';
+import { PopupStage } from './scene/PopupStage';
 import { APP, ApiError, BASE, api, copyText, coreAction, store, toast, track } from './shared';
 
 interface Card {
@@ -75,16 +76,18 @@ let loads = 0;
 
 function Loading() {
   return (
-    <p data-loading className="flex items-center justify-center gap-3 py-24 text-base-content/70">
-      <span className="loading loading-spinner loading-md text-primary" aria-hidden="true" />
-      Opening the card…
-    </p>
+    <div className="pop-stage pop-waiting is-loading" style={{ '--cloth': '#2a2f45', '--room': '#0c0e16' } as CSSProperties}>
+      <p data-loading className="pop-over pop-center flex items-center justify-center gap-3 text-white/85">
+        <span className="loading loading-spinner loading-md" aria-hidden="true" />
+        Opening the card…
+      </p>
+    </div>
   );
 }
 
 function Notice({ title, text, onRetry }: { title: string; text: string; onRetry?: () => void }) {
   return (
-    <section className="mx-auto max-w-lg py-20 text-center">
+    <section className="container-page mx-auto max-w-lg py-20 text-center">
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-3 text-base-content/75">{text}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -193,7 +196,9 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
   const { canManage, manageKey, view, justCreated } = initial;
   const [card, setCard] = useState(initial.card);
   const [messages, setMessages] = useState(initial.messages);
+  // The recipient opens the card (opened); the stage plays the opening (standing).
   const [opened, setOpened] = useState(false);
+  const [standing, setStanding] = useState(false);
   const [signed, setSigned] = useState(false);
   const [writing, setWriting] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
@@ -213,6 +218,13 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
   }, [focus]);
 
   const waiting = view === 'open' && !opened;
+
+  function openIt(): void {
+    if (standing) return;
+    // An organiser previewing the recipient's link isn't the recipient.
+    if (!canManage) track('card-open');
+    setStanding(true);
+  }
   const edits = store.keys(card.id).edits;
 
   // ---- Actions ----
@@ -373,7 +385,7 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
 
   const organiser = canManage && view === 'sign' && (
     <section
-      className="organiser no-print mt-8 rounded-box border border-primary/30 bg-primary/5 p-5 sm:p-6"
+      className="organiser no-print mb-6 rounded-box border border-base-300 bg-base-100 p-5 shadow-xl sm:p-6"
       aria-labelledby="org-title"
     >
       <h2 id="org-title" className="text-xl font-bold sm:text-2xl">
@@ -438,49 +450,75 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
     </section>
   );
 
-  // The recipient's link starts with the card sealed in an envelope (Envelope.tsx).
-  if (waiting) {
-    return (
-      <div className="view-open">
-        <Envelope
-          cover={card.cover}
-          emoji={occasionOf(card.occasion).emoji}
-          title={card.title}
-          burst={burstOf(card.occasion)}
-          heading="A card for you"
-          sub={messages.length > 0 ? `${signedCount(messages.length)} inside.` : undefined}
-          button="Open your card"
-          onOpen={() => {
-            // An organiser previewing the recipient's link isn't the recipient.
-            if (!canManage) track('card-open');
-          }}
-          onDone={() => {
-            setOpened(true);
-            setFocus('messages');
-          }}
-        />
-      </div>
-    );
-  }
+  // ---- The stage: the card itself ----
 
-  const cover = (
-    <section className="mt-8" aria-label="The card">
-      <Cover cover={card.cover} emoji={occasionOf(card.occasion).emoji}>
-        <h1 className="cover-title" dir="auto">
-          {card.title}
-        </h1>
-        {card.note && view === 'sign' && (
-          <p className="cover-note" dir="auto">
-            {card.note}
+  const occasion = occasionOf(card.occasion);
+  const stage = (
+    <PopupStage
+      occasion={card.occasion}
+      cover={card.cover}
+      title={card.title}
+      open={standing}
+      burst
+      label={`The card: a pop-up ${occasion.label.toLowerCase()} card that says ${card.title}`}
+      className={`no-print ${view === 'open' ? 'pop-waiting' : ''}`}
+      inset={waiting ? 190 : 64}
+      onReady={() => {
+        // A signer's card opens by itself; the recipient opens theirs.
+        if (view === 'sign') setStanding(true);
+      }}
+      onOpened={() => {
+        if (view === 'open') {
+          setOpened(true);
+          setFocus('messages');
+        }
+      }}
+    >
+      {waiting ? (
+        <div className="pop-over pop-bottom">
+          <h1 className="pop-heading">A card for you</h1>
+          {messages.length > 0 && <p className="pop-sub">{signedCount(messages.length)} inside.</p>}
+          <p className="stage-action mt-5">
+            <button
+              className="btn btn-lg rounded-full border-0 bg-white px-8 text-[#1d2433] shadow-xl hover:bg-white/90"
+              type="button"
+              disabled={standing}
+              onClick={openIt}
+            >
+              Open your card
+            </button>
           </p>
-        )}
-        <p className="cover-count">
-          {card.locked && view === 'sign'
-            ? `${signedCount(messages.length)}, closed for signing`
-            : signedCount(messages.length)}
+        </div>
+      ) : (
+        <div className="pop-over pop-corner">
+          <a className="pop-chip" href="#inside">
+            {view === 'open' ? 'Read the messages' : card.locked ? 'Read the messages' : 'Add your message'}
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      )}
+    </PopupStage>
+  );
+
+  if (waiting) return <div className="view-open">{stage}</div>;
+
+  const head = (
+    <header className="sheet-head">
+      <p className="sheet-kicker">{occasion.label === 'Something else' ? 'A card for you' : `${occasion.label} card`}</p>
+      <h1 className="cover-title" dir="auto">
+        {card.title}
+      </h1>
+      {card.note && view === 'sign' && (
+        <p className="cover-note" dir="auto">
+          {card.note}
         </p>
-      </Cover>
-    </section>
+      )}
+      <p className="cover-count">
+        {card.locked && view === 'sign'
+          ? `${signedCount(messages.length)}, closed for signing`
+          : signedCount(messages.length)}
+      </p>
+    </header>
   );
 
   const list =
@@ -515,91 +553,84 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
         })}
       </ol>
     ) : view === 'sign' && !card.locked ? (
-      <p className="my-10 text-center text-base-content/70">Nobody has signed yet. Be the first!</p>
+      <p className="sheet-empty">Nobody has signed yet. Be the first!</p>
     ) : null;
 
   const signForm = (
-    <section
-      className="sign no-print mt-8 rounded-box border border-base-300 bg-base-100 p-5 shadow-sm sm:p-6"
-      aria-labelledby="sign-title"
-    >
-      <h2 id="sign-title" className="text-xl font-bold sm:text-2xl">
-        {editing ? 'Edit your message' : 'Add your message'}
+    <section className="sign no-print" aria-labelledby="sign-title">
+      <h2 id="sign-title" className="sign-title">
+        {editing ? 'Edit your message' : 'Your message'}
       </h2>
-      <form className="mt-4" noValidate onSubmit={(e) => void submitMessage(e)}>
-        <label htmlFor="body" className="font-medium">
+      <form noValidate onSubmit={(e) => void submitMessage(e)}>
+        <label htmlFor="body" className="sr-only">
           Write your message and sign off however you like
         </label>
         <textarea
           id="body"
-          className={`paper hand-${draft.font} ink-${draft.color} textarea mt-2 w-full`}
-          rows={5}
+          className={`write-box hand-${draft.font} ink-${draft.color}`}
+          rows={4}
           maxLength={LIMITS.body}
           dir="auto"
           value={draft.body}
-          placeholder="It was great working with you…"
+          placeholder="Write here, and sign off however you like…"
           onChange={(e) => {
             const body = e.target.value;
             setDraft((d) => ({ ...d, body }));
           }}
         />
-        {canSuggest && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <button id="idea" type="button" className="btn btn-sm rounded-full" onClick={suggest}>
+        <div className="write-meta">
+          {canSuggest ? (
+            <button id="idea" type="button" className="write-idea" onClick={suggest}>
               {draft.body.trim() ? 'Another idea' : 'Need an idea?'}
             </button>
-            {draft.body.trim() !== '' && (
-              <span className="text-sm text-base-content/70">Make it yours, and sign off however you like.</span>
-            )}
-          </div>
-        )}
-        <div className="mt-1.5 flex justify-between gap-3 text-sm text-base-content/70">
-          <span>Everyone with the link can read it.</span>
+          ) : (
+            <span>Everyone with the link can read it.</span>
+          )}
           <span className="whitespace-nowrap tabular-nums">
             {countChars(draft.body)} / {LIMITS.body}
           </span>
         </div>
 
-        <fieldset className="mt-5">
-          <legend className="mb-2.5 font-semibold">Handwriting</legend>
-          <div className="flex flex-wrap gap-2">
-            {FONTS.map((o) => (
-              <label key={o.id} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="font"
-                  value={o.id}
-                  checked={draft.font === o.id}
-                  onChange={() => setDraft((d) => ({ ...d, font: o.id }))}
-                  className="peer sr-only"
-                />
-                <span className={`${CHIP} hand-chip hand-${o.id}`}>{o.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="write-tools">
+          <fieldset>
+            <legend className="write-legend">Handwriting</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {FONTS.map((o) => (
+                <label key={o.id} className="cursor-pointer" title={o.label}>
+                  <input
+                    type="radio"
+                    name="font"
+                    value={o.id}
+                    checked={draft.font === o.id}
+                    onChange={() => setDraft((d) => ({ ...d, font: o.id }))}
+                    className="peer sr-only"
+                  />
+                  <span className={`${CHIP} hand-chip hand-${o.id}`}>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className="mt-5">
-          <legend className="mb-2.5 font-semibold">Ink</legend>
-          <div className="flex flex-wrap gap-2">
-            {COLORS.map((o) => (
-              <label key={o.id} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="color"
-                  value={o.id}
-                  checked={draft.color === o.id}
-                  onChange={() => setDraft((d) => ({ ...d, color: o.id }))}
-                  className="peer sr-only"
-                />
-                <span className={CHIP}>
-                  <span className={`ink-dot ink-${o.id}`} aria-hidden="true" />
-                  {o.label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset>
+            <legend className="write-legend">Ink</legend>
+            <div className="flex flex-wrap gap-2">
+              {COLORS.map((o) => (
+                <label key={o.id} className="cursor-pointer" title={o.label}>
+                  <input
+                    type="radio"
+                    name="color"
+                    value={o.id}
+                    checked={draft.color === o.id}
+                    onChange={() => setDraft((d) => ({ ...d, color: o.id }))}
+                    className="peer sr-only"
+                  />
+                  <span className={`ink-swatch ink-${o.id}`} aria-hidden="true" />
+                  <span className="sr-only">{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
 
         <p className="form-error mt-4 text-sm font-semibold text-error empty:hidden" role="alert">
           {formError}
@@ -620,16 +651,11 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
   );
 
   const thanks = (
-    <section
-      className="thanks no-print mt-8 rounded-box border border-success/30 bg-success/10 p-5 outline-none sm:p-6"
-      id="thanks"
-      tabIndex={-1}
-      aria-labelledby="thanks-title"
-    >
-      <h2 id="thanks-title" className="text-xl font-bold sm:text-2xl">
+    <section className="thanks no-print outline-none" id="thanks" tabIndex={-1} aria-labelledby="thanks-title">
+      <h2 id="thanks-title" className="sign-title">
         Signed. Thank you!
       </h2>
-      <p className="mt-1 text-base-content/80">
+      <p className="mt-1">
         Your message is on the card. You can edit or delete it from this device. Know someone who should sign too? Send
         them the link.
       </p>
@@ -650,7 +676,7 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
           Write another message
         </button>
       </div>
-      <p className="mt-4 text-sm text-base-content/70">
+      <p className="mt-4 text-sm opacity-75">
         Need a card for someone else?{' '}
         <a className="link-text" href={BASE}>
           Start your own, free
@@ -662,29 +688,32 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
 
   return (
     <div className={view === 'open' ? 'view-open' : 'view-sign'}>
-      {organiser}
-      {cover}
+      {stage}
+      <div className="container-page relative z-10 -mt-12 max-w-4xl sm:-mt-16">
+        {organiser}
+        <article className="sheet" id="inside" data-theme="idangibauto" aria-label="Inside the card">
+          {head}
           {list}
           {view === 'sign' &&
             (card.locked && !editing ? (
-              <p className="no-print mt-8 rounded-box border border-base-300 bg-base-200 p-5 text-center">
-                {errorText('locked')}
-              </p>
+              <p className="sheet-empty">{errorText('locked')}</p>
             ) : writing || editing ? (
               signForm
             ) : (
               thanks
             ))}
-          <p className="card-foot mt-10 text-center text-sm text-base-content/70">
-            This card and its messages are kept until {formatDate(card.expiresAt)}, then deleted.{' '}
-            <span className="no-print">
-              Made with Pass the Card:{' '}
-              <a className="link-text" href={BASE}>
-                start your own free group card
-              </a>
-              .
-            </span>
-          </p>
+        </article>
+        <p className="card-foot mt-8 text-center text-sm text-base-content/70">
+          This card and its messages are kept until {formatDate(card.expiresAt)}, then deleted.{' '}
+          <span className="no-print">
+            Made with Pass the Card:{' '}
+            <a className="link-text" href={BASE}>
+              start your own free group card
+            </a>
+            .
+          </span>
+        </p>
+      </div>
     </div>
   );
 }
@@ -692,9 +721,7 @@ function CardView({ initial, onDeleted }: { initial: Loaded; onDeleted: () => vo
 export default function CardPage() {
   return (
     <PageShell app={APP}>
-      <Container className="max-w-4xl">
-        <CardApp />
-      </Container>
+      <CardApp />
     </PageShell>
   );
 }

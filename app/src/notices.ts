@@ -114,8 +114,8 @@ ${MIT('2014 David Hoskins')}`,
 export const OWN_ASSETS: Record<string, string> = {
   'public/favicon.svg': 'The site mark, drawn by hand in SVG (same as src/ui/Logo.tsx).',
   'public/og/name-a-planet.jpg': 'Screenshot of Name a Planet, made with scripts/snap.mjs.',
-  'public/og/pass-the-card.jpg': 'Screenshot of Pass the Card, made with scripts/snap.mjs.',
-  'public/og/pass-the-card-card.jpg': 'Screenshot of a Pass the Card card, made with scripts/snap.mjs.',
+  'public/og/pass-the-card.jpg': 'Screenshot of Pass the Card\'s own 3D pop-up card (art drawn in code), taken with Playwright.',
+  'public/og/pass-the-card-card.jpg': 'Screenshot of a Pass the Card pop-up card (art drawn in code), taken with Playwright.',
 };
 
 /** The credits as a section of /third-party-licenses.txt. */

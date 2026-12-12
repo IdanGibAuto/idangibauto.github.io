@@ -1,119 +1,39 @@
-/* Pass the Card's own art: card covers, handwriting, ink and paper. Everything
-   else (layout, buttons, forms, colours) comes from the design system in
+/* Pass the Card's own art: the stage the pop-up card stands on, the inside page
+   (a sheet of paper with the messages), handwriting and ink. Everything else
+   (the frame, buttons, forms, colours) comes from the design system in
    src/ui/theme.css. This file is plain CSS, so it uses the theme's variables
-   (var(--color-…), var(--radius-box), var(--font-display)) and no Tailwind. */
+   (var(--color-…), var(--radius-box)) and no Tailwind. The stage and the paper
+   keep their own colours in light and dark mode: a lit room and a sheet of paper. */
 @import './fonts.css';
 
-/* ---- The card cover ---- */
-
-.cover {
-  position: relative;
-  overflow: hidden;
-  padding: 2.75rem 1.25rem 2rem;
-  border-radius: var(--radius-box);
-  text-align: center;
-  color: #2b2118;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2.5px), var(--cover-bg);
-  background-size:
-    26px 26px,
-    auto;
-  box-shadow: 0 22px 44px -24px rgba(23, 32, 51, 0.55);
-}
-
-/* An inset frame, like the edge of a printed card. */
-.cover::before {
-  content: '';
-  position: absolute;
-  inset: 10px;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  border-radius: calc(var(--radius-box) - 6px);
-  pointer-events: none;
-}
-
-.cover > * {
-  position: relative;
-}
+/* ---- Cover colours (the swatches in the "Start a card" form) ---- */
 
 .cover-sun {
-  --cover-bg: linear-gradient(160deg, #ffeeb5, #ffc56e);
+  --cover-bg: linear-gradient(160deg, #ffe7a3, #f2a93b);
 }
 
 .cover-sky {
-  --cover-bg: linear-gradient(160deg, #d8ecff, #92c6fb);
+  --cover-bg: linear-gradient(160deg, #c9e6ff, #5aa6ec);
 }
 
 .cover-rose {
-  --cover-bg: linear-gradient(160deg, #ffe1e6, #ffa9ba);
+  --cover-bg: linear-gradient(160deg, #ffd5de, #f07b97);
 }
 
 .cover-mint {
-  --cover-bg: linear-gradient(160deg, #dcf7e8, #93dfbb);
+  --cover-bg: linear-gradient(160deg, #cff3e2, #4fbf92);
 }
 
 .cover-plum {
-  --cover-bg: linear-gradient(160deg, #ece2ff, #bda4f4);
+  --cover-bg: linear-gradient(160deg, #e6dcff, #9a7ef0);
 }
 
 .cover-night {
-  --cover-bg: linear-gradient(160deg, #27365a, #101936);
-  color: #fdf3d7;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.5px, transparent 2px), var(--cover-bg);
-}
-
-.cover-night::before {
-  border-color: rgba(255, 255, 255, 0.25);
+  --cover-bg: linear-gradient(160deg, #3a4f86, #172449);
 }
 
 .swatch {
   background: var(--cover-bg);
-}
-
-.cover-emoji {
-  font-size: 4rem;
-  line-height: 1.1;
-}
-
-.cover-title {
-  margin: 0.6rem auto 0.75rem;
-  max-width: 18em;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 7vw, 3.25rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-
-.cover-note {
-  max-width: 34em;
-  margin: 0 auto 0.75rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.cover-count {
-  margin: 0.5rem 0 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-.cover-closed {
-  padding: 5rem 1.25rem 3.5rem;
-}
-
-.cover-small {
-  padding: 1.75rem 1rem 1.6rem;
-  box-shadow: none;
-}
-
-.cover-small .cover-emoji {
-  font-size: 2.6rem;
-}
-
-.cover-small .cover-title {
-  margin: 0.4rem auto 0;
-  font-size: 1.6rem;
 }
 
 /* ---- Handwriting and ink (the fonts are in fonts.css) ---- */
@@ -173,36 +93,111 @@
   color: #6b21a8;
 }
 
-.ink-dot {
-  display: inline-block;
-  width: 0.95rem;
-  height: 0.95rem;
+.ink-swatch {
+  display: block;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   background: currentColor;
-  /* A thin ring, so black ink still shows on a dark page. */
-  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--color-base-content) 35%, transparent);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 2px #fffdf8,
+    0 0 0 3px #d9ccb0;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
-/* ---- Paper: messages and the writing box look the same in light and dark mode ---- */
+.peer:checked + .ink-swatch {
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 2px #fffdf8,
+    0 0 0 4.5px currentColor;
+}
 
-.paper {
-  background: #fffdf7;
+.peer:focus-visible + .ink-swatch {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 5px;
+}
+
+/* ---- The inside page: a sheet of paper ---- */
+
+.sheet {
+  position: relative;
+  padding: clamp(1.75rem, 6vw, 3.75rem) clamp(1.15rem, 6vw, 4rem) clamp(2rem, 5vw, 3.25rem);
+  border-radius: 6px;
+  color: #2b2620;
   color-scheme: light;
-  border-color: #e6dcc6;
-  font-size: var(--hand-size, 1.1rem);
-  line-height: 1.35;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, #fffdf8, #fbf5e9);
+  box-shadow:
+    0 1px 0 #efe4cd,
+    0 2px 4px rgba(40, 30, 10, 0.06),
+    0 40px 70px -40px rgba(20, 15, 5, 0.55);
 }
 
-.paper::placeholder {
-  color: #9a9488;
+.sheet > * {
+  position: relative;
 }
+
+.sheet-head {
+  text-align: center;
+}
+
+.sheet-kicker {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #8a7a5c;
+}
+
+.sheet .cover-title {
+  margin: 0.35rem auto 0;
+  max-width: 16em;
+  font-family: 'Fraunces', 'Playpen Sans Hebrew Medium', Georgia, serif;
+  font-size: clamp(2.1rem, 6.5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: #23263a;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.sheet .cover-note {
+  max-width: 34em;
+  margin: 1rem auto 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 4px;
+  background: #fff3c4;
+  box-shadow: 0 6px 14px -10px rgba(60, 40, 0, 0.5);
+  rotate: -0.6deg;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sheet .cover-count {
+  margin: 0.8rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #7a6d55;
+}
+
+.sheet-empty {
+  margin: 2.5rem 0 0.5rem;
+  text-align: center;
+  color: #7a6d55;
+}
+
+/* ---- Messages: written straight on the paper ---- */
 
 .messages {
   list-style: none;
-  margin: 2.5rem 0;
+  margin: 2.25rem 0 0.5rem;
   padding: 0;
   columns: 1;
-  column-gap: 1.25rem;
+  column-gap: 2.5rem;
 }
 
 @media (min-width: 640px) {
@@ -211,15 +206,10 @@
   }
 }
 
-@media (min-width: 900px) {
-  .messages {
+@media (min-width: 1000px) {
+  .messages.ideas {
     columns: 3;
   }
-}
-
-/* The ideas on an occasion page are notes too; their section sets the space around them. */
-.messages.ideas {
-  margin: 0;
 }
 
 .messages:focus {
@@ -228,56 +218,52 @@
 
 .msg {
   break-inside: avoid;
-  margin: 0 0 1.25rem;
-  padding: 1.1rem 1.2rem 0.95rem;
-  background: #fffdf7;
-  border: 1px solid #ece3cf;
-  border-radius: 4px;
-  box-shadow:
-    0 1px 2px rgba(23, 32, 51, 0.06),
-    0 10px 24px -14px rgba(23, 32, 51, 0.3);
+  margin: 0 0 1.9rem;
+  padding: 0 0.25rem;
 }
 
 .msg-body {
   margin: 0;
   font-size: var(--hand-size, 1.1rem);
-  line-height: 1.3;
+  line-height: 1.28;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .tilt-0 {
-  rotate: -0.6deg;
+  rotate: -1.4deg;
 }
 
 .tilt-1 {
-  rotate: 0.5deg;
+  rotate: 1deg;
+  translate: 0.6rem 0;
 }
 
 .tilt-2 {
-  rotate: -0.2deg;
+  rotate: -0.4deg;
+  translate: -0.3rem 0;
 }
 
 .tilt-3 {
-  rotate: 0.8deg;
+  rotate: 1.6deg;
 }
 
 .msg-actions {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  margin-top: 0.6rem;
-  padding-top: 0.5rem;
-  border-top: 1px dashed #e3d9c3;
+  margin-top: 0.45rem;
   font:
     500 0.85rem/1.4 ui-sans-serif,
     system-ui,
     sans-serif;
-  color: #5c6170;
+  color: #6b6355;
 }
 
 .tag {
-  margin-right: auto;
+  padding: 0.05rem 0.5rem;
+  border-radius: 99px;
+  background: #efe6d2;
   font-weight: 600;
 }
 
@@ -296,416 +282,288 @@
   color: #b0261f;
 }
 
-/* The recipient's view: the messages drop in one by one when the card opens. */
-.view-open .msg {
-  animation: drop-in 0.5s ease-out both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+/* The ideas on an occasion page sit on a sheet of their own. */
+.messages.ideas {
+  margin: 0;
 }
 
-@keyframes drop-in {
+/* The recipient's view: the messages arrive one by one, as if just written. */
+.view-open .msg {
+  animation: write-in 0.6s ease-out both;
+  animation-delay: calc(0.15s + var(--i, 0) * 90ms);
+}
+
+@keyframes write-in {
   from {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 10px;
+    filter: blur(2px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .view-open .msg {
-    animation: none;
-  }
+/* ---- Your message: a spot on the paper ---- */
+
+.sign,
+.thanks {
+  margin-top: 2.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid #ece2cc;
 }
 
-/* The open card grows out of the envelope's card (a view transition, where the browser has them). */
-.view-open .cover {
-  view-transition-name: ptc-card;
+.sign-title {
+  margin: 0 0 0.75rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #23263a;
 }
 
-::view-transition-group(ptc-card) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+.write-box {
+  display: block;
+  width: 100%;
+  min-height: 9.5rem;
+  padding: 0.9rem 1rem;
+  border: 2px dashed #d8c9a8;
+  border-radius: 12px;
+  background: rgba(255, 252, 240, 0.7);
+  font-size: calc(var(--hand-size, 1.1rem) * 1.08);
+  line-height: 1.3;
+  resize: vertical;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-/* ---- The recipient's envelope (Envelope.tsx) ----
-   Closed: a sealed envelope floats and leans towards the mouse. Opening (about
-   1.5 s): the seal pops, the flap turns over, the card rises out and confetti
-   flies (confetti.ts); then the open card takes its place. */
-
-.stage {
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
-  padding: 2.5rem 0 2rem;
-  text-align: center;
+.write-box:focus {
+  outline: none;
+  border-color: currentColor;
+  background: #fffef9;
 }
 
-.stage-glow {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 58%;
-  width: min(120vw, 46rem);
-  aspect-ratio: 1.6;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--cover-bg);
-  filter: blur(64px);
-  opacity: 0.5;
-  pointer-events: none;
+.write-box::placeholder {
+  color: #a39983;
 }
 
-.stage-head {
-  transition:
-    opacity 0.35s ease,
-    translate 0.35s ease;
+.write-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #7a6d55;
 }
 
-.env-press {
-  display: grid;
-  place-items: center;
-  margin-top: 2.5rem;
-  perspective: 1100px;
+.write-idea {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #d8c9a8;
+  border-radius: 99px;
+  background: #fffaf0;
+  font: inherit;
+  font-weight: 600;
+  color: #5a4a2c;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: translate 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-.envelope {
-  --w: min(84vw, 26rem);
-  --paper: #fbf5e7;
-  position: relative;
-  width: var(--w);
-  height: calc(var(--w) * 0.62);
-  /* Flat, so the layers stack by z-index; the flap still turns in 3D. */
-  perspective: 900px;
-  transform: rotateY(calc(var(--tx, 0) * 10deg)) rotateX(calc(var(--ty, 0) * -9deg));
-  transition: transform 0.25s ease-out;
-  animation: env-float 4.5s ease-in-out infinite;
+.write-idea:hover {
+  background: #fff3d6;
 }
 
-@keyframes env-float {
-  50% {
-    translate: 0 -8px;
-  }
-}
-
-.env-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -9%;
-  height: 14%;
-  border-radius: 50%;
-  background: rgba(10, 14, 30, 0.35);
-  filter: blur(14px);
-  animation: env-shadow 4.5s ease-in-out infinite;
-}
-
-@keyframes env-shadow {
-  50% {
-    scale: 0.9 0.85;
-    opacity: 0.7;
-  }
-}
-
-/* The inside of the envelope, lined in the card's colour. */
-.env-back {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 5px;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 14px), var(--cover-bg);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-}
-
-.env-flap {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 4;
-  height: 58%;
-  transform-origin: 50% 0;
-  transform-style: preserve-3d;
-}
-
-.env-flap-out,
-.env-flap-in {
-  position: absolute;
-  inset: 0;
-  border-radius: 5px 5px 0 0;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  backface-visibility: hidden;
-}
-
-.env-flap-out {
-  background: linear-gradient(180deg, #fffaf0 0%, #f1e6cc 100%);
-}
-
-.env-flap-in {
-  rotate: x 180deg;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 14px), var(--cover-bg);
-}
-
-/* The card inside. Sizes follow the envelope, not the screen. */
-.env-card.cover {
-  position: absolute;
-  z-index: 2;
-  left: 6%;
-  right: 6%;
-  top: 5%;
-  height: 90%;
-  padding: calc(var(--w) * 0.06) 0.75rem 0;
-  border-radius: 10px;
-  box-shadow: 0 10px 24px -14px rgba(23, 32, 51, 0.6);
-}
-
-.env-card.cover::before {
-  inset: 6px;
-  border-radius: 6px;
-}
-
-.env-card .cover-emoji {
-  font-size: calc(var(--w) * 0.13);
-}
-
-.env-card .cover-title {
-  margin: calc(var(--w) * 0.02) auto 0;
-  font-size: calc(var(--w) * 0.075);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-/* The front pocket: a bottom flap and two side flaps in slightly different paper. */
-.env-pocket {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: 5px;
-  overflow: hidden;
-  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(0deg, #efe3c8, #f7eedb);
-}
-
-.env-pocket::before,
-.env-pocket::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.env-pocket::before {
-  clip-path: polygon(0 0, 50% 56%, 0 100%);
-  background: linear-gradient(90deg, #fffaf0, #f5ecd8);
-}
-
-.env-pocket::after {
-  clip-path: polygon(100% 0, 50% 56%, 100% 100%);
-  background: linear-gradient(270deg, #fbf3e2, #f2e8d2);
-}
-
-/* A soft line where the flaps meet. */
-.env-fold {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: 5px;
-  box-shadow:
-    inset 0 0 0 1px rgba(120, 94, 50, 0.14),
-    inset 0 -6px 14px -10px rgba(120, 94, 50, 0.35);
-  pointer-events: none;
-}
-
-.env-seal {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 58%;
+.write-tools {
   display: grid;
-  place-items: center;
-  width: calc(var(--w) * 0.17);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  font-size: calc(var(--w) * 0.075);
-  background: radial-gradient(circle at 35% 30%, #e2574c, #a51d24 62%, #7c1218);
-  box-shadow:
-    0 3px 8px rgba(80, 10, 14, 0.45),
-    inset 0 0 0 calc(var(--w) * 0.012) rgba(255, 255, 255, 0.14),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.25);
-  animation: seal-pulse 2.6s ease-in-out infinite;
+  gap: 1.1rem;
+  margin-top: 1.25rem;
 }
 
-@keyframes seal-pulse {
-  0%,
-  70%,
-  100% {
-    scale: 1;
-  }
-
-  80% {
-    scale: 1.09;
-  }
-
-  90% {
-    scale: 0.98;
+@media (min-width: 640px) {
+  .write-tools {
+    grid-template-columns: 1fr auto;
+    align-items: start;
   }
 }
 
-.env-press:hover .env-seal {
-  animation-duration: 1.2s;
+.write-legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #5a4a2c;
 }
 
-.stage-action {
-  margin-top: 2.75rem;
-  transition: opacity 0.3s ease;
+.thanks {
+  color: #2b2620;
 }
 
-/* ---- Opening ---- */
+/* ---- The pop-up card's stage (scene/PopupStage.tsx) ----
+   A cloth under one warm lamp. The 3D card is drawn in the canvas; until it is
+   ready (or where WebGL is missing) a flat card in CSS stands in for it. The
+   stage keeps its own colours in light and dark mode: it is a lit room. */
 
-.is-opening .stage-head,
-.is-opening .stage-action {
-  opacity: 0;
-  translate: 0 -10px;
-  pointer-events: none;
+.pop-stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: clamp(340px, 62svh, 660px);
+  color: #fff;
+  background:
+    radial-gradient(ellipse 62% 58% at 46% 56%, color-mix(in oklab, var(--cloth) 88%, #ffe9c7 12%), var(--cloth) 48%, var(--room) 100%);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.is-opening .env-press {
-  translate: 0 1.75rem;
-  cursor: default;
-}
-
-.is-opening .envelope {
-  animation: none;
-}
-
-.is-opening .env-seal {
-  animation: seal-pop 0.3s ease-in forwards;
-}
-
-@keyframes seal-pop {
-  40% {
-    scale: 1.25;
-    opacity: 1;
-  }
-
-  100% {
-    scale: 0.4;
-    opacity: 0;
-  }
-}
-
-.is-opening .env-flap {
-  animation: flap-open 0.5s 0.2s cubic-bezier(0.5, 0, 0.3, 1) forwards;
-}
-
-@keyframes flap-open {
-  0% {
-    transform: rotateX(0deg);
-    z-index: 4;
-  }
-
-  55% {
-    z-index: 4;
-  }
-
-  56% {
-    z-index: 1;
-  }
-
-  100% {
-    transform: rotateX(180deg);
-    z-index: 1;
-  }
-}
-
-.is-opening .env-card {
-  animation: card-rise 0.7s 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.15) forwards;
-}
-
-@keyframes card-rise {
-  100% {
-    translate: 0 -62%;
-    scale: 1.04;
-  }
-}
-
-.confetti {
-  position: fixed;
+.pop-canvas {
+  position: absolute;
   inset: 0;
-  z-index: 60;
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .envelope,
-  .env-shadow,
-  .env-seal {
-    animation: none;
+.pop-stage.is-ready .pop-canvas {
+  opacity: 1;
+}
+
+.pop-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  transition: opacity 0.7s ease;
+}
+
+.pop-stage.is-ready .pop-flat {
+  opacity: 0;
+}
+
+.pop-flat-card {
+  display: grid;
+  place-items: center;
+  width: min(64%, 30rem);
+  aspect-ratio: 1.6 / 1.1;
+  padding: 7%;
+  border-radius: 6px;
+  color: var(--paper-ink);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 1.6px, transparent 2px),
+    var(--paper);
+  box-shadow:
+    0 2px 0 color-mix(in oklab, var(--paper) 70%, #000 30%),
+    0 40px 50px -20px rgba(0, 0, 0, 0.6);
+  transform: translateY(6%) rotateX(52deg) rotateZ(-7deg);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: flat-float 5s ease-in-out infinite;
+}
+
+.pop-flat.is-open .pop-flat-card,
+.pop-stage.is-flat .pop-flat-card {
+  transform: none;
+}
+
+@keyframes flat-float {
+  50% {
+    translate: 0 -6px;
   }
 }
 
-/* ---- The example card on the app's home page (Demo.tsx) ----
-   The same envelope, a little smaller and tighter, inside the page's first
-   column; once opened, the card and its notes in two columns. */
-
-.demo {
-  margin-top: 1.5rem;
+.pop-flat-title {
+  margin: 0;
+  max-width: 14em;
+  font-family: 'Fraunces', 'Playpen Sans Hebrew Medium', Georgia, serif;
+  font-size: clamp(1.3rem, 3.6vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.demo .stage {
-  padding: 1.25rem 0 0.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .pop-flat-card {
+    animation: none;
+    transition: none;
+  }
 }
 
-/* Narrower than the column, so the glow fades out before the stage's edges. */
-.demo .stage-glow {
-  width: 80%;
-  opacity: 0.6;
+
+/* ---- On the stage: words and buttons laid over the card ---- */
+
+.pop-over {
+  position: absolute;
+  z-index: 2;
 }
 
-.demo .envelope {
-  --w: min(80vw, 22rem);
+.pop-bottom {
+  inset: auto 0 0;
+  padding: 4.5rem 1.25rem clamp(1.5rem, 5svh, 3rem);
+  text-align: center;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--room) 70%, transparent) 55%);
+  pointer-events: none;
 }
 
-.demo .stage-title {
-  font-size: 1.35rem;
+.pop-bottom > * {
+  pointer-events: auto;
 }
 
-.demo .env-press {
-  margin-top: 2rem;
+.pop-center {
+  inset: 0;
+  display: flex;
 }
 
-.demo .stage-action {
-  margin-top: 2.25rem;
+.pop-corner {
+  right: 1rem;
+  bottom: 4.75rem;
 }
 
-.demo-open {
-  padding-top: 1.25rem;
+@media (min-width: 640px) {
+  .pop-corner {
+    bottom: 5.5rem;
+    right: 1.5rem;
+  }
 }
 
-.demo-open .cover {
-  max-width: 24rem;
-  margin-inline: auto;
+.pop-heading {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 
-.demo-open .messages {
-  columns: 2;
-  column-gap: 0.9rem;
-  margin: 1.5rem 0;
+.pop-sub {
+  margin: 0.4rem 0 0;
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-.demo-open .msg {
-  margin-bottom: 0.9rem;
-  padding: 0.8rem 0.85rem 0.7rem;
+.pop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 99px;
+  background: rgba(10, 10, 20, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
 }
 
-/* Each handwriting keeps its own size, a little smaller than on a real card. */
-.demo-open .msg-body {
-  font-size: calc(var(--hand-size, 1.1rem) * 0.8);
+.pop-chip:hover {
+  background: rgba(10, 10, 20, 0.6);
+}
+
+/* The recipient's card waits closed on a taller stage. */
+.pop-stage.pop-waiting {
+  height: clamp(440px, 78svh, 820px);
+}
+
+.pop-stage.is-loading {
+  background: radial-gradient(ellipse 62% 58% at 46% 56%, var(--cloth), var(--room));
 }
 
 /* ---- Paper copy ---- */
@@ -716,22 +574,51 @@
     font-size: 12pt;
   }
 
-  .cover {
+  .pop-stage {
+    display: none;
+  }
+
+  .sheet {
     box-shadow: none;
-    border: 1px solid #999;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background: #fff;
+    margin-top: 0;
   }
 
   .messages {
     columns: 2;
-    column-gap: 14px;
   }
 
   .msg {
-    box-shadow: none;
     rotate: none;
-    margin: 0 0 12px;
+    translate: none;
     animation: none !important;
   }
+}
+
+/* ---- The card being made, beside the "Start a card" form (Maker.tsx) ---- */
+
+.maker-pop {
+  height: clamp(360px, 56svh, 520px);
+}
+
+@media (min-width: 640px) {
+  .maker-pop {
+    border-radius: 24px;
+    box-shadow: 0 30px 60px -30px rgba(10, 10, 30, 0.55);
+  }
+}
+
+@media (min-width: 1024px) {
+  .maker-pop {
+    height: 640px;
+  }
+}
+
+.pop-corner.maker-corner {
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.demo .sheet {
+  max-width: none;
 }
