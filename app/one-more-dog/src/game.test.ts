@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { TICKS_PER_SECOND, drover, pathAt, type Vec } from './flock';
+import {
+  MAX_DOGS,
+  ROUND_SECONDS,
+  ROUND_TICKS,
+  createRound,
+  decodePack,
+  encodePack,
+  newPack,
+  nextPack,
+  replayScore,
+  scoreOf,
+  secondsLeft,
+  startPlace,
+  tickRound,
+  type Pack,
+  type Round,
+} from './game';
+
+/** Plays a whole round with the stand-in player from flock.ts driving the live dog. */
+function play(pack: Pack, lane: [number, number] = [0, 1]): Round {
+  const round = createRound(pack);
+  let dog: Vec = startPlace();
+  while (!round.over) {
+    dog = drover(round.flock, dog, lane);
+    tickRound(round, dog);
+  }
+  return round;
+}
+
+describe('a round', () => {
+  it('lasts 30 seconds and then stops', () => {
+    const round = createRound(newPack(3));
+    expect(secondsLeft(round)).toBe(ROUND_SECONDS);
+    for (let t = 0; t < ROUND_TICKS - 1; t++) tickRound(round, { x: 500, y: 900 });
+    expect(round.over).toBe(false);
+    expect(secondsLeft(round)).toBe(1);
+    tickRound(round, { x: 500, y: 900 });
+    expect(round.over).toBe(true);
+    expect(secondsLeft(round)).toBe(0);
+    const before = Array.from(round.flock.pos);
+    tickRound(round, { x: 100, y: 100 });
+    expect(round.tick).toBe(ROUND_TICKS);
+    expect(Array.from(round.flock.pos)).toEqual(before);
+  });
+
+  it('starts with one dog, at the bottom of the field, and keeps it inside the field', () => {
+    const round = createRound(newPack(3));
+    expect(round.dog).toEqual(startPlace());
+    expect(scoreOf(round)).toMatchObject({ home: 0, sheep: 100, dogs: 1, allHomeAt: null });
+    tickRound(round, { x: -50, y: 5000 });
+    expect(round.dog).toEqual({ x: 0, y: 1000 });
+  });
+
+  it('adds the run to the pack, so the next round has one more dog, where the first really was', () => {
+    const first = play(newPack(3), [0, 0.5]);
+    const pack = nextPack(first);
+    expect(pack.paths).toHaveLength(1);
+    expect(pack.paths[0].length).toBe(ROUND_SECONDS * 10 * 2);
+
+    const second = createRound(pack);
+    expect(scoreOf(second).dogs).toBe(2);
+    for (let t = 0; t < 5 * TICKS_PER_SECOND; t++) tickRound(second, { x: 900, y: 900 });
+    // After a tick the ghost holds its place at the tick just played.
+    expect(second.ghosts[0]).toEqual(pathAt(pack.paths[0], second.tick - 1));
+  });
+
+  it('gets more sheep home with the earlier dog beside a new one', () => {
+    const first = play(newPack(3), [0, 0.5]);
+    const second = play(nextPack(first), [0.5, 1]);
+    expect(scoreOf(second).home).toBeGreaterThan(scoreOf(first).home);
+    expect(nextPack(second).paths).toHaveLength(2);
+  });
+
+  it('gives the same result for the same seed, the same pack and the same dog', () => {
+    const pack = nextPack(play(newPack(9), [0, 0.5]));
+    const a = play(pack, [0.5, 1]);
+    const b = play(pack, [0.5, 1]);
+    expect(Array.from(a.flock.pos)).toEqual(Array.from(b.flock.pos));
+    expect(scoreOf(a)).toEqual(scoreOf(b));
+    expect(Array.from(nextPack(a).paths[1])).toEqual(Array.from(nextPack(b).paths[1]));
+  });
+
+  it('stops growing at a full pack', () => {
+    const path = nextPack(play(newPack(3))).paths[0];
+    const full: Pack = { seed: 3, paths: Array.from({ length: MAX_DOGS }, () => path) };
+    const round = createRound(full);
+    tickRound(round, { x: 500, y: 900 });
+    expect(nextPack(round)).toBe(full);
+  });
+});
+
+describe('a pack in a link', () => {
+  it('comes back from the link as it went in, and plays out the same', () => {
+    const first = play(newPack(123456), [0, 0.5]);
+    const pack = nextPack(play(nextPack(first), [0.5, 1]));
+    const hash = encodePack(pack);
+    expect(hash.length).toBeLessThan(1700); // two dogs: well inside what a chat will carry
+    const back = decodePack('#' + hash)!;
+    expect(back.seed).toBe(pack.seed);
+    expect(back.paths.map((p) => Array.from(p))).toEqual(pack.paths.map((p) => Array.from(p)));
+    expect(replayScore(back)).toEqual(replayScore(pack));
+    expect(replayScore(pack).dogs).toBe(2);
+  });
+
+  it('carries a new field with no dogs yet', () => {
+    expect(decodePack(encodePack(newPack(77)))).toEqual({ seed: 77, paths: [] });
+  });
+
+  it('turns away what is not a pack', () => {
+    expect(decodePack('')).toBeNull();
+    expect(decodePack('#')).toBeNull();
+    expect(decodePack('not a pack!')).toBeNull();
+    expect(decodePack('2s.***')).toBeNull();
+    expect(decodePack('2s.' + 'A'.repeat(900))).toBeNull();
+    expect(decodePack('2s' + '.AAAA'.repeat(MAX_DOGS + 1))).toBeNull();
+    expect(decodePack('zzzzzzzz')).toBeNull();
+  });
+});
