@@ -1,0 +1,12 @@
+video: 2026-12-13-popup-holiday.mp4
+alt: A closed holiday card on a table opens and stands up as a paper pop-up: a snowy village with a tree, while snow falls.
+image: 2026-12-13-popup-holiday.jpg
+alt: An open pop-up holiday card: a snowy village with a decorated tree under a moon, and the words Happy holidays, team!
+
+Pass the Card is a free group card: you start one, send its link to the group chat, and everyone adds a message from their phone. No account.
+
+New: the card is now a real pop-up card. Open it and it stands up like a paper card on a table. Each occasion has its own little paper scene, and on the holiday card it snows.
+
+Try it: pick an occasion and watch the card fold and open again. Then type a title and see it appear on the card.
+
+https://idangibauto.github.io/pass-the-card/holiday-card/

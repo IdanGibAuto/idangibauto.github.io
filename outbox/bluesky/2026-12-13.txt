@@ -1,0 +1,12 @@
+video: 2026-12-13-popup-holiday.mp4
+alt: A navy card that says Happy holidays, team! lies closed on a dark cloth. It lifts, opens and stands up as a paper pop-up: a snowy village with a decorated tree, small houses and mountains under a moon, while snow falls. Under it, a form that says Start a card.
+image: 2026-12-13-popup-holiday.jpg
+alt: An open paper pop-up holiday card standing on a dark cloth: a snowy village with a decorated tree, houses and mountains under a moon, with the words Happy holidays, team! and snow falling.
+
+The office holiday card used to be an envelope going from desk to desk. This one is a link, and it stands up when you open it.
+
+Everyone signs from their phone.
+
+https://idangibauto.github.io/pass-the-card/holiday-card/
+
+#webdev #creativecoding
