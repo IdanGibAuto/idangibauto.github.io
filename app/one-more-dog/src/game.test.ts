@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICKS_PER_SECOND, drover, pathAt, type Vec } from './flock';
 import {
+  DOG_SPEED,
   MAX_DOGS,
   ROUND_SECONDS,
   ROUND_TICKS,
@@ -49,7 +50,10 @@ describe('a round', () => {
     const round = createRound(newPack(3));
     expect(round.dog).toEqual(startPlace());
     expect(scoreOf(round)).toMatchObject({ home: 0, sheep: 100, dogs: 1, allHomeAt: null });
+    // It runs toward the pointer at a dog's speed, not in one jump, and stops at the field's edge.
     tickRound(round, { x: -50, y: 5000 });
+    expect(Math.hypot(round.dog!.x - startPlace().x, round.dog!.y - startPlace().y)).toBeLessThan(DOG_SPEED + 1);
+    for (let t = 0; t < 120; t++) tickRound(round, { x: -50, y: 5000 });
     expect(round.dog).toEqual({ x: 0, y: 1000 });
   });
 
@@ -57,13 +61,19 @@ describe('a round', () => {
     const first = play(newPack(3), [0, 0.5]);
     const pack = nextPack(first);
     expect(pack.paths).toHaveLength(1);
-    expect(pack.paths[0].length).toBe(ROUND_SECONDS * 10 * 2);
+    expect(pack.paths[0].length).toBe((ROUND_SECONDS * 10 + 1) * 2);
 
     const second = createRound(pack);
     expect(scoreOf(second).dogs).toBe(2);
     for (let t = 0; t < 5 * TICKS_PER_SECOND; t++) tickRound(second, { x: 900, y: 900 });
     // After a tick the ghost holds its place at the tick just played.
     expect(second.ghosts[0]).toEqual(pathAt(pack.paths[0], second.tick - 1));
+  });
+
+  it('replays a kept run exactly as it was played: the pack alone does what the dog did', () => {
+    const first = play(newPack(3));
+    expect(replayScore(nextPack(first))).toMatchObject({ home: scoreOf(first).home, dogs: 1 });
+    expect(scoreOf(first).home).toBeGreaterThan(5);
   });
 
   it('gets more sheep home with the earlier dog beside a new one', () => {

@@ -1,0 +1,158 @@
+/* One More Dog: the stage's layout and the words that lie on the meadow.
+   The meadow itself is drawn in a canvas (view.ts) and looks the same in light and dark. */
+
+.omd-stage {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-areas: 'head' 'field' 'panel';
+}
+.omd-head {
+  grid-area: head;
+}
+.omd-panel {
+  grid-area: panel;
+}
+
+.omd-field {
+  grid-area: field;
+  position: relative;
+  width: 100%;
+  /* Square, and never taller than the screen: the whole field stays in view while a finger herds. */
+  max-width: calc(100svh - 6rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-box);
+  background: #5c9a45;
+  box-shadow: 0 18px 40px -22px rgba(23, 48, 28, 0.55);
+}
+.omd-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.omd-canvas:focus-visible {
+  outline: 2px solid rgba(255, 243, 196, 0.7);
+  outline-offset: -4px;
+}
+
+/* A desk, a laptop and itch.io's 960 x 640 player: the field beside the words. */
+@media (min-width: 720px) {
+  .omd-stage {
+    grid-template-columns: auto minmax(14rem, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'field head' 'field panel';
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  .omd-field {
+    width: min(calc(100svh - 7rem), 58vw, 44rem);
+    max-width: none;
+    min-width: 20rem;
+    margin-inline: 0;
+  }
+}
+
+.omd-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.omd-count strong,
+.omd-clock {
+  font-family: var(--font-display, inherit);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.omd-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.omd-pips i {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  border: 2px solid;
+}
+.omd-pips span {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* Words on the meadow: dark ink on a pale label, readable over grass and wool alike. */
+.omd-invite {
+  position: absolute;
+  inset: auto 0 12% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+.omd-invite-main {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #17301c;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.05rem, 4.4vw, 1.5rem);
+  font-weight: 700;
+  box-shadow: 0 10px 26px -12px rgba(23, 48, 28, 0.7);
+  animation: omd-nudge 1.8s ease-in-out infinite;
+}
+.omd-invite-sub {
+  max-width: 26rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(23, 48, 28, 0.82);
+  color: #fffaf0;
+  font-size: 0.875rem;
+}
+@keyframes omd-nudge {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omd-invite-main {
+    animation: none;
+  }
+}
+
+.omd-sound {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(23, 48, 28, 0.72);
+  color: #fffaf0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.omd-sound:focus-visible {
+  outline: 2px solid #fff3c4;
+  outline-offset: 2px;
+}
+
+.omd-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: #fffaf0;
+  font-weight: 600;
+}

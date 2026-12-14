@@ -1,19 +1,24 @@
-// A prototype, not in the store yet (see JOURNAL.md, 2026-12-12 and 12-13): the rules of the
-// herding game on top of the flock. Pure and deterministic like flock.ts: no DOM, no clock, no
-// Math.random. The page feeds it where the live dog is, one call a tick.
+// One More Dog: the rules of the herding game on top of the flock. Pure and deterministic like
+// flock.ts: no DOM, no clock, no Math.random. The page feeds it where the player points, one call
+// a tick.
 //
 // A round is 30 seconds. The dogs of earlier runs (the pack) replay beside the live one. When the
 // round ends, the live dog's run joins the pack, so the next round has one more dog.
+//
+// The live dog runs toward where the player points, at a dog's top speed, in short straight legs:
+// ten times a second it picks the next place it will reach, and that place is what is kept. So
+// the kept run is exactly the run that was played, and a replayed dog does to the flock what the
+// live one did.
 
 import {
   DEFAULT_FIELD,
+  PATH_EVERY,
   TICKS_PER_SECOND,
   createFlock,
   decodePath,
   encodePath,
   homeCount,
   pathAt,
-  recorder,
   step,
   type Field,
   type Flock,
@@ -24,7 +29,9 @@ export const ROUND_SECONDS = 30;
 export const ROUND_TICKS = ROUND_SECONDS * TICKS_PER_SECOND;
 export const SHEEP = 100;
 /** More dogs than this would not fit in a link people can paste (about 800 characters a dog). */
-export const MAX_DOGS = 8;
+export const MAX_DOGS = 6;
+/** How far the live dog runs in a tick, in field units: across the field in about a second and a half. */
+export const DOG_SPEED = 12;
 
 /** What travels in a link: the field of sheep (its seed) and every dog's run so far. */
 export interface Pack {
@@ -44,8 +51,8 @@ export interface Round {
   over: boolean;
   /** The tick at which the last sheep got home, if it has. */
   allHomeAt: number | null;
-  /** Keeps the live dog's run. */
-  rec: ReturnType<typeof recorder>;
+  /** The live dog's run so far: the places it reaches, one every PATH_EVERY ticks, a byte an axis. */
+  path: number[];
 }
 
 export interface Score {
@@ -57,9 +64,13 @@ export interface Score {
   allHomeAt: number | null;
 }
 
-/** Where a new dog waits before the player moves: bottom centre, away from the sheep. */
+/** Where a new dog waits before the player moves: bottom centre, away from the sheep (a place a byte can hold). */
 export function startPlace(field: Field = DEFAULT_FIELD): Vec {
-  return { x: field.w / 2, y: field.h - 40 };
+  return { x: (toByte(field.w / 2, field.w) / 255) * field.w, y: (toByte(field.h - 40, field.h) / 255) * field.h };
+}
+
+function toByte(v: number, size: number): number {
+  return Math.round(clamp(v / size, 0, 1) * 255);
 }
 
 export function newPack(seed: number): Pack {
@@ -80,25 +91,39 @@ export function createRound(pack: Pack, opts: { live?: boolean; sheep?: number; 
     tick: 0,
     over: false,
     allHomeAt: null,
-    rec: recorder(field),
+    path: live ? [toByte(field.w / 2, field.w), toByte(field.h - 40, field.h)] : [],
   };
 }
 
 /**
  * One tick. `dogAt` is where the player's finger or pointer is, in field units (omit it to leave
- * the dog where it was). The live dog goes straight there: a finger is the dog.
+ * the dog where it is). The live dog runs toward it at DOG_SPEED.
  */
 export function tickRound(round: Round, dogAt?: Vec | null): void {
   if (round.over) return;
   const { field, pack, flock } = round;
-  if (round.dog && dogAt) {
-    round.dog = { x: clamp(dogAt.x, 0, field.w), y: clamp(dogAt.y, 0, field.h) };
+  if (round.dog) {
+    if (round.tick % PATH_EVERY === 0) {
+      // Choose the place the dog reaches by the end of this leg.
+      const n = round.path.length;
+      const from = { x: (round.path[n - 2] / 255) * field.w, y: (round.path[n - 1] / 255) * field.h };
+      let to = from;
+      if (dogAt) {
+        const dx = clamp(dogAt.x, 0, field.w) - from.x;
+        const dy = clamp(dogAt.y, 0, field.h) - from.y;
+        const dist = Math.hypot(dx, dy);
+        const reach = DOG_SPEED * PATH_EVERY;
+        const k = dist > reach ? reach / dist : 1;
+        to = { x: from.x + dx * k, y: from.y + dy * k };
+      }
+      round.path.push(toByte(to.x, field.w), toByte(to.y, field.h));
+    }
+    round.dog = pathAt(round.path, round.tick, field) ?? round.dog;
   }
   for (let i = 0; i < pack.paths.length; i++) {
     round.ghosts[i] = pathAt(pack.paths[i], round.tick, field) ?? round.ghosts[i];
   }
   const dogs = round.dog ? [...round.ghosts, round.dog] : round.ghosts;
-  if (round.dog) round.rec.add(round.dog);
   step(flock, dogs);
   round.tick++;
   if (round.allHomeAt === null && homeCount(flock) === flock.count) round.allHomeAt = round.tick;
@@ -121,7 +146,7 @@ export function scoreOf(round: Round): Score {
 /** The pack for the next round: this round's live dog joins it. The oldest dogs stay; a full pack stays as it is. */
 export function nextPack(round: Round): Pack {
   if (!round.dog || round.pack.paths.length >= MAX_DOGS) return round.pack;
-  return { seed: round.pack.seed, paths: [...round.pack.paths, round.rec.path()] };
+  return { seed: round.pack.seed, paths: [...round.pack.paths, Uint8Array.from(round.path)] };
 }
 
 /** What a pack does by itself, with no live dog: the number a link can honestly quote. */
@@ -146,7 +171,7 @@ export function decodePack(hash: string): Pack | null {
   if (runs.length > MAX_DOGS) return null;
   const paths: Uint8Array[] = [];
   for (const run of runs) {
-    // A run is at most 30 seconds, ten places a second, two bytes a place.
+    // A run is at most 30 seconds, ten places a second and the start, two bytes a place.
     if (run.length === 0 || run.length > 820) return null;
     const path = decodePath(run);
     if (!path || path.length < 2) return null;

@@ -1,5 +1,5 @@
-// A prototype, not in the store yet (see JOURNAL.md, 2026-12-12): the flock for a herding game
-// where every run adds one more dog, and the dogs of earlier runs replay beside the new one.
+// One More Dog: the flock. A herding game where every run adds one more dog, and the dogs of
+// earlier runs replay beside the new one.
 //
 // Pure and deterministic: no DOM, no Math.random, a fixed step. The same seed and the same dog
 // positions give the same flock, tick for tick. All sizes are in field units (the field is
@@ -236,7 +236,7 @@ export function recorder(field: Field = DEFAULT_FIELD) {
 }
 
 /** Where a recorded dog is at a tick, moving smoothly between its kept places; it waits at its last place. */
-export function pathAt(path: Uint8Array, tick: number, field: Field = DEFAULT_FIELD): Vec | null {
+export function pathAt(path: ArrayLike<number>, tick: number, field: Field = DEFAULT_FIELD): Vec | null {
   const places = path.length >> 1;
   if (places === 0) return null;
   const f = Math.min(places - 1, Math.max(0, tick / PATH_EVERY));

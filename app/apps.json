@@ -28,6 +28,17 @@
       "status": "active",
       "launched": "2026-12-07",
       "core_action": "Types a word and sees its planet, or copies or shares a planet's link, or saves its picture. Opening a planet someone sent, picking one from the shelf or pressing Surprise me does not count."
+    },
+    {
+      "slug": "one-more-dog",
+      "name": "One More Dog",
+      "icon": "🐑",
+      "tint": "mint",
+      "tagline": "Herd the flock home with a pack of yourself",
+      "description": "You are the dog. Every 30-second run you make comes back as one more dog beside you, until all 100 sheep are home. Send the pack to a friend and they add their dog.",
+      "status": "active",
+      "launched": "2026-12-14",
+      "core_action": "Plays a round to its end (30 seconds of herding). Opening a link or watching the field does not count."
     }
   ]
 }
