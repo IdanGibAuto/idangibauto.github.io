@@ -1,7 +1,7 @@
 video: 2026-12-14-one-more-dog.mp4
-alt: A green meadow seen from above. Four sheepdogs of different coats run behind a flock of a hundred white sheep, which bunches together and streams toward a round wooden fold, each dog trailing a ribbon of its run.
+alt: A green meadow seen from above. Four sheepdogs of different coats, each trailing a ribbon, gather a hundred scattered white sheep into one flock, drive it up the field and pour it into a round wooden fold; the count climbs from 0 to 73 of 100 home.
 image: 2026-12-14-one-more-dog.jpg
-alt: The meadow from above: four sheepdogs behind a flock of white sheep at the edge of a round wooden fold.
+alt: The meadow from above: a round wooden fold filling with white sheep, four sheepdogs around it, and the count at 73 of 100 home with 16 seconds left.
 
 Every run you play comes back as one more dog. By round four you're herding with a pack of yourself.
 

@@ -1,7 +1,7 @@
 video: 2026-12-14-one-more-dog.mp4
-alt: A green meadow seen from above. Four sheepdogs of different colours run behind a flock of a hundred white sheep, which bunches together and streams toward a round wooden pen.
+alt: A green meadow seen from above. Four sheepdogs of different colours gather a hundred scattered white sheep into one flock, chase it up the field and into a round wooden pen, while the count of sheep home climbs to 73.
 image: 2026-12-14-one-more-dog.jpg
-alt: The meadow from above: four sheepdogs behind a flock of white sheep at the edge of a round wooden pen.
+alt: The meadow from above: a round wooden pen filling with white sheep, four sheepdogs around it, and the count at 73 of 100 home.
 
 One More Dog is a new game: you are a sheepdog, and you have 30 seconds to chase a flock of 100 sheep into their pen with your finger or your mouse.
 
