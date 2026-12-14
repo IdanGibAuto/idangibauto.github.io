@@ -2,7 +2,7 @@
   "stats": [
     {
       "name": "",
-      "count": 23,
+      "count": 26,
       "ref_scheme": "o"
     },
     {
@@ -38,14 +38,8 @@
     {
       "id": "go.bsky.app",
       "name": "go.bsky.app",
-      "count": 2,
-      "ref_scheme": "h"
-    },
-    {
-      "id": "telegram",
-      "name": "telegram",
       "count": 1,
-      "ref_scheme": "c"
+      "ref_scheme": "h"
     },
     {
       "id": "github.com/IdanGibLLMSpace/idangibauto.github.io/settings/pages",
