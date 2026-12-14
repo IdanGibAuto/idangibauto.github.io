@@ -1,0 +1,12 @@
+video: 2026-12-14-one-more-dog.mp4
+alt: A green meadow seen from above. Four sheepdogs of different colours run behind a flock of a hundred white sheep, which bunches together and streams toward a round wooden pen.
+image: 2026-12-14-one-more-dog.jpg
+alt: The meadow from above: four sheepdogs behind a flock of white sheep at the edge of a round wooden pen.
+
+One More Dog is a new game: you are a sheepdog, and you have 30 seconds to chase a flock of 100 sheep into their pen with your finger or your mouse.
+
+The twist: every round you play is kept, and in the next round it plays again beside you as one more dog. A few rounds in, you are herding with a whole pack of yourself.
+
+New today: the whole game. Get all 100 sheep home with as few dogs as you can, or send your pack to a friend so they add their dog. Free, nothing to install.
+
+https://idangibauto.github.io/one-more-dog/

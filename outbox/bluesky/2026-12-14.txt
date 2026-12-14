@@ -1,0 +1,12 @@
+video: 2026-12-14-one-more-dog.mp4
+alt: A green meadow seen from above. Four sheepdogs of different coats run behind a flock of a hundred white sheep, which bunches together and streams toward a round wooden fold, each dog trailing a ribbon of its run.
+image: 2026-12-14-one-more-dog.jpg
+alt: The meadow from above: four sheepdogs behind a flock of white sheep at the edge of a round wooden fold.
+
+Every run you play comes back as one more dog. By round four you're herding with a pack of yourself.
+
+How few dogs to get 100 sheep home?
+
+https://idangibauto.github.io/one-more-dog/
+
+#gamedev #creativecoding
