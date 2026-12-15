@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-15",
+  "run_id": "49450373412",
+  "run_attempt": "1",
+  "event": "schedule",
+  "attempts": [
+    {
+      "model": "claude-fable-5-2",
+      "effort": "high",
+      "finished": false,
+      "status": "error",
+      "outcome": "Stopped: You've hit your Fable limit · resets Dec 18, 4pm (Asia/Jerusalem). Switch to another model to continue.",
+      "partial": false,
+      "turns": 43,
+      "ms": 312359,
+      "input": 4393,
+      "cache_read": 2332153,
+      "cache_write": 146769,
+      "output": 21797,
+      "web_searches": 0,
+      "cost_usd": 3.6584164,
+      "models": {
+        "claude-haiku-5-5": 0.0008018,
+        "claude-fable-5-2": 3.6576146
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "finished": true,
+      "status": "finished",
+      "outcome": "Finished",
+      "partial": false,
+      "turns": 137,
+      "ms": 986286,
+      "input": 1874,
+      "cache_read": 16386945,
+      "cache_write": 196242,
+      "output": 57602,
+      "web_searches": 0,
+      "cost_usd": 6.0000438,
+      "models": {
+        "claude-haiku-5-5": 0.0001748,
+        "claude-opus-5-5": 5.999869
+      }
+    }
+  ],
+  "total": {
+    "turns": 180,
+    "ms": 1298645,
+    "input": 6267,
+    "cache_read": 18719098,
+    "cache_write": 343011,
+    "output": 79399,
+    "web_searches": 0,
+    "cost_usd": 9.6584602
+  }
+}
