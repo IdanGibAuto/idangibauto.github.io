@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "account": "https://idangibauto.itch.io/",
   "pages": [
     {
@@ -23,5 +23,7 @@
       "published_at": "2026-12-03T07:44:35Z"
     }
   ],
-  "apps_without_page": []
+  "apps_without_page": [
+    "one-more-dog"
+  ]
 }

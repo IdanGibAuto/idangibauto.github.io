@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
-    "followers": 28,
+    "followers": 34,
     "posts": [
+      {
+        "date": "2026-12-14T13:16:49.667Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4mzhg3xh32j",
+        "first_line": "Every run you play comes back as one more dog. By round four you're herding with a pack of yourself.",
+        "tags": [
+          "#gamedev",
+          "#creativecoding"
+        ],
+        "kind": "1 picture",
+        "likes": 5,
+        "reposts": 1,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-13T13:22:49.557Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4kjd7nuxi22",
@@ -95,9 +110,9 @@
           "showdev",
           "buildinpublic"
         ],
-        "views": 0,
+        "views": 2,
         "reactions": 0,
-        "comments": 0
+        "comments": 1
       },
       {
         "date": "2026-12-08T15:05:26.808Z",
@@ -109,7 +124,7 @@
           "webdev",
           "showdev"
         ],
-        "views": 0,
+        "views": 10,
         "reactions": 0,
         "comments": 0
       },
