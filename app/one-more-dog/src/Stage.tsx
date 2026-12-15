@@ -333,7 +333,7 @@ export function Stage() {
                 <ShuffleIcon className="size-4" /> New flock
               </button>
             </div>
-            {!allHome && (
+            {!allHome && score.home >= TIP_BELOW && (
               <p className="mt-3 text-sm text-base-content/70">The link carries the pack: whoever opens it adds their dog.</p>
             )}
           </div>
