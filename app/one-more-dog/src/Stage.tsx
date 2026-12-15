@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CopyIcon, PlusIcon, ShareIcon, ShuffleIcon } from '../../src/ui';
 import { coreAction, track } from '../../src/shared/analytics';
 import { copyText, toast } from '../../src/shared/dom';
-import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, encodePack, newPack, replayScore, type Pack, type Score } from './game';
+import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, encodePack, kindField, newPack, replayScore, type Pack, type Score } from './game';
 import { TICKS_PER_SECOND } from './flock';
 import { createSound, setSoundWanted, soundWanted } from './sound';
 import { COATS, createGameView, type GameView } from './view';
@@ -17,6 +17,9 @@ import { COATS, createGameView, type GameView } from './view';
 const APP = 'one-more-dog';
 const PAGE = 'https://idangibauto.github.io/one-more-dog/';
 const MINE = 'omd.mine';
+/** Under this many home, the result says how herding works: chasing scatters a flock. */
+const TIP_BELOW = 25;
+const TIP = 'Tip: chasing scatters them. Circle wide to get below the flock, then walk it slowly up into the fold.';
 
 /** A dare in a link: this field, and the number of dogs to beat. */
 export function decodeDare(hash: string): { seed: number; dogs: number } | null {
@@ -117,7 +120,8 @@ export function Stage() {
         }, 60);
       }
     } else {
-      pack = newPack(Math.floor(Math.random() * 0xffffffff));
+      // A new flock starts on a field that is kind to someone who has never herded.
+      pack = newPack(kindField(Math.random()));
     }
     packRef.current = pack;
     setDogs(pack.paths.length + 1);
@@ -188,7 +192,7 @@ export function Stage() {
   };
 
   const newFlock = () => {
-    const pack = newPack(Math.floor(Math.random() * 0xffffffff));
+    const pack = newPack(kindField(Math.random()));
     try {
       history.replaceState(null, '', `${location.pathname}${location.search}`);
     } catch {
@@ -212,8 +216,10 @@ export function Stage() {
     try {
       await navigator.share({ title: 'One More Dog', text: shareWords(result.score), url: linkOf(result) });
       once('share');
-    } catch {
-      // Closed the share sheet: nothing to do.
+    } catch (e) {
+      // Closed the share sheet: nothing to do. Refused (a frame on another site, such as itch.io's
+      // player, may not open the share sheet): copy instead, so the button never does nothing.
+      if (!(e instanceof DOMException && e.name === 'AbortError')) await copy();
     }
   };
 
@@ -269,7 +275,7 @@ export function Stage() {
                 : arrival?.kind === 'pack'
                   ? `A pack of ${arrival.dogs} sent for you${arrival.home != null ? `: alone it gets ${arrival.home} of ${SHEEP} home` : ''}. Add your run.`
                   : dogs === 1
-                    ? 'Drive the sheep into the fold. You have 30 seconds.'
+                    ? 'Go round below the sheep and push them up into the fold. 30 seconds.'
                     : 'Your earlier runs replay beside you. Work around them.'}
             </p>
           </div>
@@ -300,14 +306,15 @@ export function Stage() {
                   ? `The pack is full at ${MAX_DOGS} dogs. Redo the last run, or start a new flock.`
                   : `With ${dogsText(score.dogs)}. This run is kept: next round it works beside you.`}
             </p>
+            {!allHome && score.home < TIP_BELOW && <p className="mt-2 text-sm font-medium">{TIP}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {!allHome && !full && (
-                <button type="button" className="btn btn-primary btn-lg rounded-full" onClick={() => begin(result.next)}>
+                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(result.next)}>
                   <PlusIcon className="size-5" /> Add one more dog
                 </button>
               )}
               {allHome && (
-                <button type="button" className="btn btn-primary btn-lg rounded-full" onClick={canShare ? share : copy}>
+                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={canShare ? share : copy}>
                   <ShareIcon className="size-5" /> Send the dare
                 </button>
               )}

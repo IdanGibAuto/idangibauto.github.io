@@ -1,0 +1,8 @@
+image: 2026-12-15-one-more-dog.jpg
+alt: A green meadow from above at the end of a round: four sheepdogs of different colours, each run drawn on the grass as a coloured line, and the sheep gathered in the round wooden pen at the top.
+
+One More Dog is a game: you are a sheepdog with 30 seconds to chase 100 sheep into their pen, with your finger or your mouse. Every round you play comes back as one more dog beside you.
+
+New today: easier first steps. A first game now starts on a field where the sheep are easier to gather, with arrows on the grass that show which way to push them, and a short tip if a round goes badly. Tip: go round below the sheep and walk them up slowly. Chasing them scatters them.
+
+https://idangibauto.github.io/one-more-dog/

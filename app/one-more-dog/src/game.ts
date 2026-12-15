@@ -77,6 +77,28 @@ export function newPack(seed: number): Pack {
   return { seed: seed >>> 0, paths: [] };
 }
 
+/**
+ * The fields a new flock is dealt from: the 40 kindest of 500 (2026-12-15), measured by how many
+ * sheep a plain sweep from below gets home in one round (the thing the hint asks for: 21 to 26 of
+ * 100 on these, 9 on a typical random field). On a random field someone new to herding mostly got
+ * none home, and on one in five even a skilled stand-in got none. Links still carry any seed.
+ * A test keeps these kind if the flock ever changes.
+ */
+export const KIND_FIELDS: readonly number[] = [
+  2767441077, 1697034193, 1274836067, 1888123616, 3184541132, 973884946,
+  1309757276, 1126909542, 2140813768, 4168622220, 1718615642, 43162898,
+  1557349357, 86325796, 2114134248, 978983017, 226010632, 1627191775,
+  3585157809, 1909705065, 1788458060, 443779575, 3006791469, 1662112984,
+  1479265250, 1148490991, 3711502885, 1204993649, 2218897875, 1592270566,
+  2366824400, 3437231284, 4211785118, 3402310075, 3959094966, 3668339987,
+  1457683801, 204429183, 260931841, 3267723310,
+];
+
+/** A field for a new flock, from a number in [0, 1). */
+export function kindField(r: number): number {
+  return KIND_FIELDS[Math.min(KIND_FIELDS.length - 1, Math.floor(Math.max(0, r) * KIND_FIELDS.length))];
+}
+
 /** A round with a live dog. `live: false` only replays the pack (what a link's receiver watches first). */
 export function createRound(pack: Pack, opts: { live?: boolean; sheep?: number; field?: Field } = {}): Round {
   const field = opts.field ?? DEFAULT_FIELD;

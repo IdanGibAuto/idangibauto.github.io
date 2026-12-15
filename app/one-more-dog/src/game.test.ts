@@ -8,6 +8,8 @@ import {
   createRound,
   decodePack,
   encodePack,
+  KIND_FIELDS,
+  kindField,
   newPack,
   nextPack,
   replayScore,
@@ -126,5 +128,28 @@ describe('a pack in a link', () => {
     expect(decodePack('2s.' + 'A'.repeat(900))).toBeNull();
     expect(decodePack('2s' + '.AAAA'.repeat(MAX_DOGS + 1))).toBeNull();
     expect(decodePack('zzzzzzzz')).toBeNull();
+  });
+});
+
+describe('kind fields', () => {
+  // The sweep the hint asks for: side to side below the flock, moving up the field over the round.
+  const sweep = (t: number): Vec => {
+    const f = t / ROUND_TICKS;
+    return { x: 500 + Math.sin(t / 50) * (420 - f * 300), y: 960 - f * 760 };
+  };
+
+  it('are kind to someone who sweeps from below, as the hint says', () => {
+    expect(KIND_FIELDS.length).toBeGreaterThanOrEqual(20);
+    for (const seed of KIND_FIELDS) {
+      const round = createRound(newPack(seed));
+      for (let t = 0; !round.over; t++) tickRound(round, sweep(t));
+      expect(scoreOf(round).home, `field ${seed}`).toBeGreaterThanOrEqual(20);
+    }
+  }, 60000);
+
+  it('are dealt from the whole list', () => {
+    expect(kindField(0)).toBe(KIND_FIELDS[0]);
+    expect(kindField(0.9999)).toBe(KIND_FIELDS[KIND_FIELDS.length - 1]);
+    expect(new Set(KIND_FIELDS).size).toBe(KIND_FIELDS.length);
   });
 });

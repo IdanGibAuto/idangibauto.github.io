@@ -1,0 +1,10 @@
+image: 2026-12-15-one-more-dog.jpg
+alt: A meadow from above at the end of a round: four sheepdogs of different coats, every run drawn on the grass as a coloured ribbon, and the sheep gathered in the round wooden fold at the top.
+
+Each coloured line is one 30-second run of the same game, replayed as a dog.
+
+Round four of One More Dog: your old runs herd beside you. Mind where you left them.
+
+https://idangibauto.github.io/one-more-dog/
+
+#gamedev #gamedesign

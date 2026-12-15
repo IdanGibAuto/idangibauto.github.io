@@ -222,6 +222,9 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     ctx.globalAlpha = 1;
 
     drawFold();
+    // On a fresh field, before the first move: the way the flock should go, from below it up to
+    // the fold. Someone who has never herded chases the sheep, and chasing scatters them.
+    if (!started && !round.over && round.pack.paths.length === 0) drawWay(now);
 
     // When the round is over, every dog's whole run lies on the grass: the pack's drawing.
     if (round.over) {
@@ -295,6 +298,31 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
 
   function coat(i: number) {
     return COATS[i % COATS.length];
+  }
+
+  /** Chevrons up the middle of the field toward the fold, drifting upward unless motion is reduced. */
+  function drawWay(now: number) {
+    const { pen } = round.field;
+    const top = pen.y + pen.r + 50;
+    const bottom = round.field.h - 110;
+    const gap = 90;
+    const drift = calm ? 0 : ((now / 22) % gap);
+    ctx.save();
+    ctx.strokeStyle = '#fff6da';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let y = bottom - drift; y > top; y -= gap) {
+      // Brighter toward the fold, fading in at the bottom.
+      const k = (bottom - y) / (bottom - top);
+      ctx.globalAlpha = 0.18 + 0.32 * Math.min(1, k * 1.6) * (1 - Math.max(0, (k - 0.85) / 0.15));
+      ctx.beginPath();
+      ctx.moveTo(pen.x - 34, y + 20);
+      ctx.lineTo(pen.x, y - 14);
+      ctx.lineTo(pen.x + 34, y + 20);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawFold() {
