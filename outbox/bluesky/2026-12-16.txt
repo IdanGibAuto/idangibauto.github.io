@@ -1,0 +1,12 @@
+video: 2026-12-16-one-more-dog-tall.mp4
+alt: A green meadow from above. Four sheepdogs, each trailing a coloured ribbon, gather scattered white sheep into long lines and drive them into a round wooden fold; the count climbs from 0 to over 90 of 100 home in under 20 seconds.
+image: 2026-12-16-one-more-dog-tall.jpg
+alt: The meadow at the end of the clip: the round fold packed with sheep, four sheepdogs around it, and the count near 100 of 100 home.
+
+Three of these four dogs are replays of earlier rounds. Only one is being played.
+
+100 sheep, 30 seconds. How few dogs can you do it with?
+
+https://idangibauto.github.io/one-more-dog/
+
+#gamedev #gamedesign

@@ -1,0 +1,8 @@
+image: one-more-dog-crazygames-square.jpg
+alt: A green meadow from above: four sheepdogs of different colours drive a long line of white sheep into a round wooden pen, under the title One More Dog.
+
+One More Dog is a game: you're a sheepdog with 30 seconds to chase 100 sheep into their pen, using your finger or your mouse. Every round you play comes back as one more dog running beside you.
+
+New today: the game is getting ready for CrazyGames, a big free games website that shows new games to its players. It now fits their game window, and once they accept it you'll find it there too. Until then, play it here:
+
+https://idangibauto.github.io/one-more-dog/
