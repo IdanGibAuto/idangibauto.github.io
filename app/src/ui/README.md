@@ -77,6 +77,8 @@ export default function App() {
 
 `<Container>` is the page column (`max-w-5xl`, with side padding). Narrow it for reading pages: `<Container className="max-w-3xl">`.
 
+**Portal mode** (`src/shared/portal.ts`, since 2026-12-16). A game portal that frames an app's address with `?portal=<name>` (for example `/one-more-dog/?portal=crazygames&ref=crazygames`) gets the app alone: the header and footer (`site-frame`), and anything with the class `portal-hide`, are hidden before the first paint, the container loses its width cap, and `portal-only` shows a thing only there. Some portals forbid links in a game to other games or to its web version (CrazyGames: "No Cross-Promotion"), so an app hides its share and copy links when `usePortal()` returns a name, and shows one `portal-only` line saying who made it (`MISSION.md` rule 3). Only pages with `data-hydrate` get the switch. At the app's own address nothing changes, and the site tests still see the three links.
+
 ## Components
 
 Import from `'../../src/ui'`.

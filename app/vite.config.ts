@@ -5,6 +5,7 @@ import { createServer, defineConfig, type Plugin, type ViteDevServer } from 'vit
 import { isAllowedLicense, packageName, REVIEWED_PACKAGES } from './src/licenses';
 import { CREDITS, creditsText } from './src/notices';
 import { withAnalytics } from './src/shared/no-analytics';
+import { withPortal } from './src/shared/portal';
 import { validateApps, type StoreApp } from './src/store/apps';
 import { prerender } from './src/ui/prerender';
 
@@ -157,6 +158,11 @@ export default defineConfig(({ command }) => {
         // GoatCounter's tag, with the ?no-analytics marker (src/shared/no-analytics.ts).
         name: 'goatcounter-endpoint',
         transformIndexHtml: (html) => withAnalytics(html, config.goatcounter_endpoint),
+      },
+      {
+        // Inside a game portal's frame (?portal=…), the app alone (src/shared/portal.ts).
+        name: 'portal-mode',
+        transformIndexHtml: withPortal,
       },
     ],
     build: {

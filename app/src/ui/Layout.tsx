@@ -14,7 +14,7 @@ export function Container({ children, className = '' }: { children: ReactNode; c
 
 export function SiteHeader({ app }: { app?: StoreApp }) {
   return (
-    <header className="no-print border-b border-base-300 bg-base-100">
+    <header className="site-frame no-print border-b border-base-300 bg-base-100">
       <Container className="flex h-16 items-center gap-2">
         <a href={STORE_HREF} className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={app ? 'IdanGibAuto: all apps' : 'IdanGibAuto home'}>
           <Logo className="size-8" />
@@ -46,7 +46,7 @@ export function SiteHeader({ app }: { app?: StoreApp }) {
 
 export function SiteFooter({ app }: { app?: StoreApp }) {
   return (
-    <footer className="no-print mt-20 border-t border-base-300 bg-base-200/60">
+    <footer className="site-frame no-print mt-20 border-t border-base-300 bg-base-200/60">
       <Container className="flex flex-col gap-5 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
         <a href={STORE_HREF} className="flex items-center gap-2.5 self-start rounded-lg">
           <Logo className="size-6" />

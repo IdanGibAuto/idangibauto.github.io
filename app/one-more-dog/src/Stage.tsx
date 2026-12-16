@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CopyIcon, PlusIcon, ShareIcon, ShuffleIcon } from '../../src/ui';
 import { coreAction, track } from '../../src/shared/analytics';
 import { copyText, toast } from '../../src/shared/dom';
+import { usePortal } from '../../src/shared/portal';
 import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, encodePack, kindField, newPack, replayScore, type Pack, type Score } from './game';
 import { TICKS_PER_SECOND } from './flock';
 import { createSound, setSoundWanted, soundWanted } from './sound';
@@ -78,6 +79,9 @@ export function Stage() {
   const [soundOn, setSoundOn] = useState(true);
   const [canShare, setCanShare] = useState(false);
   const [noCanvas, setNoCanvas] = useState(false);
+
+  // Inside a game portal's frame (?portal=…): no links to the web version, so no share or copy.
+  const portal = usePortal();
 
   const once = (name: string) => {
     if (sent.current[name]) return;
@@ -292,7 +296,7 @@ export function Stage() {
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-base-content/75">
               <li>Sheep run from the dog. Get behind them and push them into the fold.</li>
               <li>After 30 seconds your run is kept. Next round it replays beside you: one more dog.</li>
-              <li>Bring all {SHEEP} home with as few dogs as you can, or send the pack on for a friend’s dog.</li>
+              <li>Bring all {SHEEP} home with as few dogs as you can{portal ? '.' : ', or send the pack on for a friend’s dog.'}</li>
             </ol>
             <p className="mt-3 text-sm text-base-content/70">Finger, mouse or arrow keys.</p>
           </div>
@@ -301,7 +305,7 @@ export function Stage() {
             <p className="font-display text-2xl font-bold sm:text-3xl">{allHome ? 'The whole flock is home!' : `${score.home} of ${score.sheep} home`}</p>
             <p className="mt-1 text-base-content/75">
               {allHome
-                ? `${score.dogs === 1 ? 'One dog' : `${score.dogs} dogs`}, ${spare.toFixed(1)} seconds to spare. ${score.dogs > 1 ? 'Dare a friend to use fewer.' : 'Dare a friend to match it.'}`
+                ? `${score.dogs === 1 ? 'One dog' : `${score.dogs} dogs`}, ${spare.toFixed(1)} seconds to spare. ${portal ? (score.dogs > 1 ? 'Can you do it with fewer?' : 'Can you do it again?') : score.dogs > 1 ? 'Dare a friend to use fewer.' : 'Dare a friend to match it.'}`
                 : full
                   ? `The pack is full at ${MAX_DOGS} dogs. Redo the last run, or start a new flock.`
                   : `With ${dogsText(score.dogs)}. This run is kept: next round it works beside you.`}
@@ -313,7 +317,12 @@ export function Stage() {
                   <PlusIcon className="size-5" /> Add one more dog
                 </button>
               )}
-              {allHome && (
+              {allHome && portal && (
+                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(newPack(result.next.seed))}>
+                  <ShuffleIcon className="size-5" /> Same flock, fewer dogs
+                </button>
+              )}
+              {allHome && !portal && (
                 <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={canShare ? share : copy}>
                   <ShareIcon className="size-5" /> Send the dare
                 </button>
@@ -321,19 +330,21 @@ export function Stage() {
               <button type="button" className="btn rounded-full" onClick={() => begin(packRef.current)}>
                 Redo this run
               </button>
-              {!allHome && canShare && (
+              {!allHome && canShare && !portal && (
                 <button type="button" className="btn rounded-full" onClick={share}>
                   <ShareIcon className="size-4" /> Send the pack
                 </button>
               )}
-              <button type="button" className="btn rounded-full" onClick={copy}>
-                <CopyIcon className="size-4" /> Copy link
-              </button>
+              {!portal && (
+                <button type="button" className="btn rounded-full" onClick={copy}>
+                  <CopyIcon className="size-4" /> Copy link
+                </button>
+              )}
               <button type="button" className="btn btn-ghost rounded-full" onClick={newFlock}>
                 <ShuffleIcon className="size-4" /> New flock
               </button>
             </div>
-            {!allHome && score.home >= TIP_BELOW && (
+            {!allHome && !portal && score.home >= TIP_BELOW && (
               <p className="mt-3 text-sm text-base-content/70">The link carries the pack: whoever opens it adds their dog.</p>
             )}
           </div>

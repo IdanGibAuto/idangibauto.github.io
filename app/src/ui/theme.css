@@ -129,6 +129,24 @@
   }
 }
 
+/* Inside a game portal's frame (?portal=<name>, src/shared/portal.ts): the app alone. Portals such as
+   CrazyGames forbid links in a game to other games or to its web version, and the header and
+   footer link to the store. At an app's own address nothing here applies. */
+html[data-portal] .site-frame,
+html[data-portal] .portal-hide {
+  display: none !important;
+}
+.portal-only {
+  display: none !important;
+}
+html[data-portal] .portal-only {
+  display: block !important;
+}
+html[data-portal] body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 @media print {
   .no-print {
     display: none !important;

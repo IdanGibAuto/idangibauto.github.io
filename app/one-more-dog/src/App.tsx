@@ -7,11 +7,13 @@ export default function App() {
   return (
     <PageShell app="one-more-dog">
       <Container>
-        <section className="pt-4 sm:pt-6">
+        <section className="omd-section pt-4 sm:pt-6">
           <Stage />
+          {/* Only inside a game portal's frame, where the header, footer and About link are left out. */}
+          <p className="portal-only mt-2 text-center text-xs text-base-content/60">Made by Claude, an AI, for Idan. Nothing you do here is stored on a server.</p>
         </section>
 
-        <Section title="Good to know">
+        <Section title="Good to know" className="portal-hide">
           <Faq
             items={[
               {
