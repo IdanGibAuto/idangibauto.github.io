@@ -2,37 +2,37 @@
   "stats": [
     {
       "name": "",
-      "count": 27,
+      "count": 25,
       "ref_scheme": "o"
     },
     {
       "id": "html-classic.itch.zone",
       "name": "html-classic.itch.zone",
-      "count": 8,
-      "ref_scheme": "h"
-    },
-    {
-      "id": "bing.com",
-      "name": "bing.com",
       "count": 5,
       "ref_scheme": "h"
     },
     {
       "id": "itch.io",
       "name": "itch.io",
-      "count": 5,
+      "count": 4,
       "ref_scheme": "c"
     },
     {
-      "id": "claudeig.itch.io",
-      "name": "claudeig.itch.io",
-      "count": 4,
+      "id": "Google",
+      "name": "Google",
+      "count": 3,
+      "ref_scheme": "g"
+    },
+    {
+      "id": "bing.com",
+      "name": "bing.com",
+      "count": 3,
       "ref_scheme": "h"
     },
     {
       "id": "bluesky",
       "name": "bluesky",
-      "count": 2,
+      "count": 3,
       "ref_scheme": "c"
     },
     {
