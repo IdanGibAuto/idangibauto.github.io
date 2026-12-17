@@ -3,7 +3,7 @@
     {
       "id": "US",
       "name": "United States",
-      "count": 23
+      "count": 24
     },
     {
       "id": "NL",
@@ -13,7 +13,7 @@
     {
       "id": "IL",
       "name": "Israel",
-      "count": 9
+      "count": 13
     },
     {
       "id": "ID",
@@ -21,9 +21,9 @@
       "count": 6
     },
     {
-      "id": "BR",
-      "name": "Brazil",
-      "count": 1
+      "id": "CA",
+      "name": "Canada",
+      "count": 3
     }
   ],
   "more": false

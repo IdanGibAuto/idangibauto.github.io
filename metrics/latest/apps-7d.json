@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "period": "last 7 days",
-  "analytics": "ok",
+  "analytics": "partial",
   "note": "Visitor numbers are summed per page, so one person who opened two pages of an app counts twice in \"visitors\". \"wau\" is exact: unique visitors of that core-action event.",
   "site": {
-    "wau": 3,
+    "wau": 5,
     "store_visitors": 5,
     "about_visitors": 1
   },
@@ -17,7 +17,7 @@
       "wau": 1,
       "visitors": 9,
       "events": {
-        "demo-open": 2,
+        "demo-open": 3,
         "card-sign": 1,
         "card-share": 1,
         "card-create": 1
@@ -29,7 +29,7 @@
       "status": "active",
       "launched": "2026-12-07",
       "wau": 2,
-      "visitors": 14,
+      "visitors": 11,
       "events": {
         "epic": 3,
         "turn": 2,
@@ -42,8 +42,8 @@
       "name": "One More Dog",
       "status": "active",
       "launched": "2026-12-14",
-      "wau": 0,
-      "visitors": 4,
+      "wau": 2,
+      "visitors": 9,
       "events": {}
     }
   ],
