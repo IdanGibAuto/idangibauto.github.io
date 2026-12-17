@@ -33,6 +33,18 @@ export const MAX_DOGS = 6;
 /** How far the live dog runs in a tick, in field units: across the field in about a second and a half. */
 export const DOG_SPEED = 12;
 
+/**
+ * Each round's goal, by the dogs working in it (1, 2, … 6, then all of them). Only shown: it changes
+ * nothing a link plays. Set from stand-ins on the kind fields (2026-12-17): a newcomer's sweep from
+ * below gets a median of 24 home with one dog, 31 with two, 35 with three, so the first goals are
+ * reachable by someone who does what the hint says, and the last is the whole flock.
+ */
+export const GOALS: readonly number[] = [20, 30, 40, 50, 70, 100];
+
+export function goalFor(dogs: number): number {
+  return GOALS[Math.min(Math.max(1, Math.floor(dogs)), GOALS.length) - 1];
+}
+
 /** What travels in a link: the field of sheep (its seed) and every dog's run so far. */
 export interface Pack {
   seed: number;

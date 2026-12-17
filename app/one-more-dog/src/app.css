@@ -115,6 +115,25 @@ html[data-portal] .omd-field {
   font-weight: 700;
   line-height: 1;
 }
+/* The round's goal: a pill that turns green with a tick once enough sheep are home. */
+.omd-goal {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+.omd-goal.is-met {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-success-content);
+}
 .omd-pips {
   display: inline-flex;
   align-items: center;

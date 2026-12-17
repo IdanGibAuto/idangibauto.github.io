@@ -10,7 +10,7 @@ import { CopyIcon, PlusIcon, ShareIcon, ShuffleIcon } from '../../src/ui';
 import { coreAction, track } from '../../src/shared/analytics';
 import { copyText, toast } from '../../src/shared/dom';
 import { usePortal } from '../../src/shared/portal';
-import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, encodePack, kindField, newPack, replayScore, type Pack, type Score } from './game';
+import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, goalFor, encodePack, kindField, newPack, replayScore, type Pack, type Score } from './game';
 import { TICKS_PER_SECOND } from './flock';
 import { createSound, setSoundWanted, soundWanted } from './sound';
 import { COATS, createGameView, type GameView } from './view';
@@ -136,6 +136,8 @@ export function Stage() {
       calm,
       onStart() {
         setPhase('running');
+        // Moved on the field at least once this visit: who never starts, against who finishes.
+        once('start');
         sound.wake();
         sound.go();
       },
@@ -157,6 +159,7 @@ export function Stage() {
         coreAction(APP);
         if (roundsRef.current === 2) once('second-run');
         if (score.home === score.sheep) once('all-home');
+        if (score.home >= goalFor(score.dogs)) once('goal');
         if (sent.current.joined) once('added');
         // The address keeps the pack, so a reload or a copied address carries on from here.
         try {
@@ -240,6 +243,9 @@ export function Stage() {
   const full = !!result && result.next.paths.length >= MAX_DOGS && packRef.current.paths.length >= MAX_DOGS;
   const spare = score?.allHomeAt != null ? Math.max(0, (ROUND_TICKS - score.allHomeAt) / TICKS_PER_SECOND) : 0;
   const clock = `0:${String(left).padStart(2, '0')}`;
+  const goal = goalFor(score?.dogs ?? dogs);
+  const met = home >= goal;
+  const nextGoal = goalFor((score?.dogs ?? dogs) + 1);
 
   return (
     <div className="omd-stage">
@@ -251,6 +257,9 @@ export function Stage() {
           </span>
           <span className="omd-clock" aria-label={`${left} seconds left`}>
             {clock}
+          </span>
+          <span className={`omd-goal${met ? ' is-met' : ''}`} aria-label={met ? `Goal of ${goal} reached` : `Goal: ${goal} home`}>
+            {met ? '✓ ' : ''}Goal {goal}
           </span>
           <span className="omd-pips" aria-label={dogsText(dogs)}>
             {Array.from({ length: dogs }, (_, i) => (
@@ -279,8 +288,8 @@ export function Stage() {
                 : arrival?.kind === 'pack'
                   ? `A pack of ${arrival.dogs} sent for you${arrival.home != null ? `: alone it gets ${arrival.home} of ${SHEEP} home` : ''}. Add your run.`
                   : dogs === 1
-                    ? 'Go round below the sheep and push them up into the fold. 30 seconds.'
-                    : 'Your earlier runs replay beside you. Work around them.'}
+                    ? `Goal: ${goal} home. Go round below the sheep and push them up into the fold.`
+                    : `Goal: ${goal} home. Your earlier runs replay beside you: work around them.`}
             </p>
           </div>
         )}
@@ -296,19 +305,21 @@ export function Stage() {
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-base-content/75">
               <li>Sheep run from the dog. Get behind them and push them into the fold.</li>
               <li>After 30 seconds your run is kept. Next round it replays beside you: one more dog.</li>
-              <li>Bring all {SHEEP} home with as few dogs as you can{portal ? '.' : ', or send the pack on for a friend’s dog.'}</li>
+              <li>Each round has a goal: {goalFor(1)} home with one dog, more with each dog, then all {SHEEP}{portal ? '.' : '. Or send the pack on for a friend’s dog.'}</li>
             </ol>
             <p className="mt-3 text-sm text-base-content/70">Finger, mouse or arrow keys.</p>
           </div>
         ) : (
           <div className={`rounded-box border p-4 sm:p-5 ${allHome ? 'border-success/30 bg-success/10' : 'border-primary/30 bg-primary/5'}`} role="status">
-            <p className="font-display text-2xl font-bold sm:text-3xl">{allHome ? 'The whole flock is home!' : `${score.home} of ${score.sheep} home`}</p>
+            <p className="font-display text-2xl font-bold sm:text-3xl">
+              {allHome ? 'The whole flock is home!' : met ? `Goal reached: ${score.home} home` : `${score.home} of ${score.sheep} home`}
+            </p>
             <p className="mt-1 text-base-content/75">
               {allHome
                 ? `${score.dogs === 1 ? 'One dog' : `${score.dogs} dogs`}, ${spare.toFixed(1)} seconds to spare. ${portal ? (score.dogs > 1 ? 'Can you do it with fewer?' : 'Can you do it again?') : score.dogs > 1 ? 'Dare a friend to use fewer.' : 'Dare a friend to match it.'}`
                 : full
                   ? `The pack is full at ${MAX_DOGS} dogs. Redo the last run, or start a new flock.`
-                  : `With ${dogsText(score.dogs)}. This run is kept: next round it works beside you.`}
+                  : `${met ? `With ${dogsText(score.dogs)}.` : score.home > 0 ? `${goal - score.home} short of the goal.` : `The goal was ${goal}.`} Next round this run works beside you. Goal: ${nextGoal}.`}
             </p>
             {!allHome && score.home < TIP_BELOW && <p className="mt-2 text-sm font-medium">{TIP}</p>}
             <div className="mt-4 flex flex-wrap gap-2">

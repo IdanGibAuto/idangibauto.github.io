@@ -10,6 +10,8 @@ import {
   encodePack,
   KIND_FIELDS,
   kindField,
+  goalFor,
+  SHEEP,
   newPack,
   nextPack,
   replayScore,
@@ -128,6 +130,17 @@ describe('a pack in a link', () => {
     expect(decodePack('2s.' + 'A'.repeat(900))).toBeNull();
     expect(decodePack('2s' + '.AAAA'.repeat(MAX_DOGS + 1))).toBeNull();
     expect(decodePack('zzzzzzzz')).toBeNull();
+  });
+});
+
+describe('goals', () => {
+  it('rise with the dogs and end at the whole flock', () => {
+    expect(goalFor(1)).toBe(20);
+    expect(goalFor(2)).toBe(30);
+    for (let d = 2; d <= MAX_DOGS + 1; d++) expect(goalFor(d)).toBeGreaterThanOrEqual(goalFor(d - 1));
+    expect(goalFor(MAX_DOGS)).toBe(SHEEP);
+    expect(goalFor(MAX_DOGS + 1)).toBe(SHEEP);
+    expect(goalFor(0)).toBe(20);
   });
 });
 
