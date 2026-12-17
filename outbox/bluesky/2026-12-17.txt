@@ -1,0 +1,10 @@
+image: 2026-12-17-one-more-dog-goal.png
+alt: A green meadow from above: a black and white sheepdog behind three bunches of white sheep, a round wooden fold at the top, and beside it the count 0 of 100 home, 21 seconds left, and a pill that says Goal 20.
+
+How many sheep can you get into the fold in 30 seconds, with one dog?
+
+Most first tries: zero. So the first round now has a goal you can reach: 20. Each run you play comes back as one more dog, and the goal climbs with the pack, up to all 100.
+
+https://idangibauto.github.io/one-more-dog/
+
+#gamedev #gamedesign

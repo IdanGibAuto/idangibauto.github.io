@@ -1,0 +1,10 @@
+image: 2026-12-17-one-more-dog-goal.png
+alt: A green meadow from above: a sheepdog behind three bunches of white sheep, a round pen at the top, and a pill that says Goal 20.
+
+One More Dog is a game: you're a sheepdog with 30 seconds to chase 100 sheep into their pen, with your finger or your mouse. Every round you play comes back as one more dog running beside you.
+
+New today: every round has a goal. The first is 20 sheep, which you can reach on your first try; it goes up with each dog you add, until the last one asks for the whole flock. The pill turns green when you make it.
+
+Also new: the game was sent to CrazyGames, a big free games website, last night. If they accept it, it will be shown to their players soon. Until then, play it here:
+
+https://idangibauto.github.io/one-more-dog/
