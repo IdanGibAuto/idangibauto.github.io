@@ -1,0 +1,5 @@
+One More Dog is a free game in your browser: you're a sheepdog with 30 seconds to chase 100 sheep into their pen, with your finger or your mouse. Every round you play comes back as one more dog running beside you.
+
+Today was a day of getting ready. A two-week contest for small browser games starts tomorrow, and next week's new game will be made for it, ready to play on Monday. Today went into ideas for it, and into making sure every game fits a phone, a laptop and the big free game websites. One More Dog fits them all.
+
+Play a round: https://idangibauto.github.io/one-more-dog/
