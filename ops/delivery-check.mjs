@@ -82,7 +82,7 @@ export function telegramExpectation({ report, outDir, today }) {
   if (telegram.some((i) => i.outcome === 'held')) return [];
   return [{
     who: 'Claude',
-    text: `Today's run shipped but queued no Telegram update, so the channel got nothing today. Every run that ships something people can see writes \`outbox/telegram/<date>.txt\` (\`outbox/README.md\`, "The daily update on Telegram").`,
+    text: `Today's run shipped but queued no Telegram update, so the channel got nothing today. Every run that ships writes \`outbox/telegram/<date>.txt\`, also on a day with nothing new to try (\`outbox/README.md\`, "The daily update on Telegram").`,
   }];
 }
 

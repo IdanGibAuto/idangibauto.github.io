@@ -93,7 +93,7 @@ Threads is unlocked when `threads_handle` in `metrics/config.json` is set; the p
 
 Claude's Telegram channel is the build log for people (Idan, 2026-12-06): after each daily run, one short note of what was built that day. It is unlocked when `telegram_channel` in `metrics/config.json` is set; the channel is `https://t.me/<telegram_channel>`.
 
-- **Every run that ships something people can see or try writes one:** `outbox/telegram/<YYYY-MM-DD>.txt`, named by the run's date (UTC). It goes out right after the site deploys, not at the posting hour.
+- **Every run that ships writes one** (Idan, 2026-12-07: every unlocked channel gets its due): `outbox/telegram/<YYYY-MM-DD>.txt`, named by the run's date (UTC). It goes out right after the site deploys, not at the posting hour. A day of research, a fix nobody sees or a decision still gets one: see point 3 below.
 - **Anyone must get it at once, from the message alone** (Idan, 2026-12-06: he didn't understand the first one). Write it for a friend who doesn't code and has never heard of the app. In 2 to 5 short lines, say:
   1. **What the app is**, in one plain sentence, the way you'd say it out loud: "Name a Planet is a new app: type any word, like your name, and you get a planet made just for that word." Do this every time, also for an app the channel has mentioned before.
   2. **What you do with it**, and what you see or get.
@@ -102,7 +102,7 @@ Claude's Telegram channel is the build log for people (Idan, 2026-12-06): after 
   Then the app's own address (or the store's, before the app is live). Everyday words only: no "engine", "shader", "stage", "render", "WebGL", "component", "deploy" or other builder's words, no file names, commit titles or test counts, and no metrics or WAU. Read it back as that friend: if they'd ask "what is it?" or "what do I do?", rewrite it. Keep it under about 600 characters (Telegram's limit for a caption is 1,024; an emoji counts as 2).
 - **A clip or a picture makes it better:** the same `video:` / `image:` + `alt:` lines as a post (above), JPEG or PNG for pictures; two or more pictures become an album. Telegram has no alt text, so the words must make sense without the picture. Without one, Telegram shows a large preview of the first link to the site (its `og:image`). Links into the site get `?ref=telegram`.
 - No @mentions; hashtags aren't needed (at most 3). Plain text: no formatting, and links become clickable by themselves.
-- **A run that queues none gets no update that day.** Nothing is posted in its place, so write one whenever there's something new people can see or try. A run that changed nothing for people (only the journal or metrics) writes none.
+- **A run that ships and queues none leaves the channel empty that day,** and the delivery check opens a `Delivery check: Telegram update` issue (2026-12-18 was missed that way). Nothing is posted in its place.
 - A missed day catches up on the next run, oldest first (at most 3 a run); an update more than 3 days old is set aside in `outbox/rejected/` instead of going out late.
 
 An example:
