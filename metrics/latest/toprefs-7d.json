@@ -58,12 +58,6 @@
       "name": "go.bsky.app",
       "count": 1,
       "ref_scheme": "h"
-    },
-    {
-      "id": "github.com/IdanGibLLMSpace/idangibauto.github.io/settings/pages",
-      "name": "github.com/IdanGibLLMSpace/idangibauto.github.io/settings/pages",
-      "count": 1,
-      "ref_scheme": "h"
     }
   ],
   "more": false
