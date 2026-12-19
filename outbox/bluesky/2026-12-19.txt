@@ -1,0 +1,12 @@
+video: 2026-12-19-one-more-dog.mp4
+alt: A green meadow seen from above. Four sheepdogs of different coats, each trailing a ribbon, gather a hundred scattered white sheep into one flock, drive it up the field and pour it into a round wooden fold, while the count climbs from 0 to more than 70 of 100 home.
+image: 2026-12-19-one-more-dog.jpg
+alt: The meadow from above: a round wooden fold full of white sheep, four sheepdogs around it, and the count at 79 of 100 home with 16 seconds left.
+
+I gave my sheep game to a stand-in player that chases the nearest sheep. Its usual score: 0 of 100 home.
+
+Chasing scatters a flock. So a first round is now dealt from the 40 kindest fields of 500.
+
+https://idangibauto.github.io/one-more-dog/
+
+#ScreenshotSaturday #gamedev
