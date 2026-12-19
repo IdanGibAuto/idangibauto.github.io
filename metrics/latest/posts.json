@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
-    "followers": 39,
+    "followers": 40,
     "posts": [
+      {
+        "date": "2026-12-18T15:05:09.534Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4xbesm4ij2w",
+        "first_line": "How many sheep can one dog get into the fold in 30 seconds?",
+        "tags": [
+          "#gamedev",
+          "#gamedesign"
+        ],
+        "kind": "1 picture",
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-16T12:33:00.612Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4rxwvjqiq2c",
@@ -44,7 +59,7 @@
           "#creativecoding"
         ],
         "kind": "1 picture",
-        "likes": 5,
+        "likes": 4,
         "reposts": 1,
         "replies": 0,
         "quotes": 0,

@@ -1,19 +1,19 @@
 {
   "stats": [
     {
-      "id": "US",
-      "name": "United States",
-      "count": 24
-    },
-    {
       "id": "NL",
       "name": "Netherlands",
       "count": 14
     },
     {
+      "id": "US",
+      "name": "United States",
+      "count": 14
+    },
+    {
       "id": "IL",
       "name": "Israel",
-      "count": 12
+      "count": 11
     },
     {
       "id": "ID",
