@@ -283,14 +283,17 @@ export function createChairView(
     ctx.translate(x + buzz, y);
     ctx.rotate(-0.5);
     // The handle, up and away from the blade, then the blade's ring: what it cuts is the ring.
+    // roundRect is missing in Safari before 16: a plain rectangle there.
+    const block = (x0: number, y0: number, w: number, h: number, corner: number) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, corner);
+      else ctx.rect(x0, y0, w, h);
+      ctx.fill();
+    };
     ctx.fillStyle = '#2b2d42';
-    ctx.beginPath();
-    ctx.roundRect(-r * 0.55, -r * 3.4, r * 1.1, r * 2.9, r * 0.45);
-    ctx.fill();
+    block(-r * 0.55, -r * 3.4, r * 1.1, r * 2.9, r * 0.45);
     ctx.fillStyle = '#ef476f';
-    ctx.beginPath();
-    ctx.roundRect(-r * 0.3, -r * 2.9, r * 0.6, r * 0.9, r * 0.25);
-    ctx.fill();
+    block(-r * 0.3, -r * 2.9, r * 0.6, r * 0.9, r * 0.25);
     ctx.restore();
     ctx.strokeStyle = pointer.down ? '#ffffff' : 'rgba(255,255,255,0.75)';
     ctx.lineWidth = S * 0.006;
