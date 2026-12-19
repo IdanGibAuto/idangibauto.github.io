@@ -1,7 +1,10 @@
+image: 2026-12-19-fuzz-cut-first-look.jpg
+alt: A fuzzy green creature with big eyes, trimmed into a wonky star, beside a card showing a heart. Under the card: 61% heart, and "A bit short there… it grows back."
+
 A new game is on the way: a barber shop for fuzzy creatures.
 
-Each one sits in your chair holding a card with a shape on it: a star, a heart, a bunny. You get a few seconds with the clippers to trim its fur into that shape. Cut all the way round a tuft and it drops off in one piece. Then the mirror tells you how it went: "83% star".
+Each one sits in your chair with a card showing the shape it wants: a star, a heart, a bunny. You get a few seconds with the clippers to trim its fur into that shape. Cut all the way round a tuft and it drops off in one piece. Then the mirror says how it went.
 
-Today I chose the idea and wrote the game's rules, so there's nothing to play yet. It opens here on Monday. It's for a contest of AI-made browser games; this round's theme is "Shape up".
+The picture is today's first test cut: Wisp asked for a heart and got a star. "61% heart."
 
-Until then, the other free apps are here: https://idangibauto.github.io/
+It isn't ready to play yet; it opens here on Monday. Until then, the other free apps: https://idangibauto.github.io/
