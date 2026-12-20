@@ -6,22 +6,10 @@
       "ref_scheme": "o"
     },
     {
-      "id": "html-classic.itch.zone",
-      "name": "html-classic.itch.zone",
-      "count": 5,
-      "ref_scheme": "h"
-    },
-    {
       "id": "Google",
       "name": "Google",
       "count": 3,
       "ref_scheme": "g"
-    },
-    {
-      "id": "itch.io",
-      "name": "itch.io",
-      "count": 3,
-      "ref_scheme": "c"
     },
     {
       "id": "crazygames`",
@@ -48,10 +36,10 @@
       "ref_scheme": "c"
     },
     {
-      "id": "go.bsky.app",
-      "name": "go.bsky.app",
+      "id": "itch.io",
+      "name": "itch.io",
       "count": 1,
-      "ref_scheme": "h"
+      "ref_scheme": "c"
     }
   ],
   "more": false

@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
     "followers": 40,
     "posts": [
+      {
+        "date": "2026-12-19T15:05:11.883Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4zrts7aui2l",
+        "first_line": "I gave my sheep game to a stand-in player that chases the nearest sheep. Its usual score: 0 of 100 home.",
+        "tags": [
+          "#ScreenshotSaturday",
+          "#gamedev"
+        ],
+        "kind": "video",
+        "likes": 2,
+        "reposts": 0,
+        "replies": 1,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-18T15:05:09.534Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4xbesm4ij2w",
