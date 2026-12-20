@@ -1,0 +1,228 @@
+/* Fuzz Cut: the stage's layout and its own art (the shop wall behind the chair, the card, the coins).
+   The customer is drawn in a canvas (view.ts) and looks the same in light and dark. */
+
+.fc-stage {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fc-chair-wrap {
+  position: relative;
+  width: 100%;
+  /* Square, and never taller than the screen, so the whole customer stays in view while a finger cuts. */
+  max-width: calc(100svh - 7rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-box);
+  /* The shop: a striped wall, a round mirror's glow behind the customer, a tiled floor at the foot. */
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.55) 0 33%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(to bottom, transparent 0 88%, #d9c7a7 88% 100%),
+    repeating-linear-gradient(90deg, #f6e9d3 0 26px, #f1dfc2 26px 52px);
+  box-shadow: 0 18px 40px -22px rgba(64, 40, 18, 0.55);
+}
+.fc-chair-wrap::after {
+  /* The mirror's rim. */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 67%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0.45rem solid rgba(181, 132, 79, 0.35);
+  pointer-events: none;
+}
+.fc-chair {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fc-chair:focus-visible {
+  outline: 2px solid rgba(64, 40, 18, 0.6);
+  outline-offset: -4px;
+}
+
+.fc-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(29, 27, 46, 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* The day's row: five portraits over the chair once the day is done. */
+.fc-row {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2%;
+  padding: 4%;
+  background: rgba(246, 233, 211, 0.92);
+}
+.fc-portrait {
+  width: 30%;
+  margin: 0;
+  text-align: center;
+  color: #2a2233;
+  animation: fc-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.fc-portrait:nth-child(2) { animation-delay: 90ms; }
+.fc-portrait:nth-child(3) { animation-delay: 180ms; }
+.fc-portrait:nth-child(4) { animation-delay: 270ms; }
+.fc-portrait:nth-child(5) { animation-delay: 360ms; }
+.fc-portrait img {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 14px -8px rgba(64, 40, 18, 0.6);
+}
+.fc-portrait figcaption {
+  font-size: clamp(0.7rem, 2.4vw, 0.95rem);
+  line-height: 1.2;
+}
+@keyframes fc-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.fc-side {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+.fc-order {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.fc-card {
+  width: 5.5rem;
+  height: 5.5rem;
+  flex: none;
+  padding: 0.5rem;
+  border-radius: 0.9rem;
+  background: #fffdf8;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+  transform: rotate(-4deg);
+}
+.fc-who {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.fc-clock {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  row-gap: 0.35rem;
+}
+.fc-clock progress {
+  grid-column: 1 / -1;
+}
+.fc-seconds {
+  font-size: 2.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.fc-hurry {
+  color: var(--color-error);
+}
+
+.fc-mirror {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+.fc-percent {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  animation: fc-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.fc-percent span {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.fc-words {
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.fc-coins {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.fc-coin {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #f2b632 55%, #b77b12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  animation: fc-pop 300ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.fc-coin:nth-child(2) { animation-delay: 110ms; }
+.fc-coin:nth-child(3) { animation-delay: 220ms; }
+.fc-coin:nth-child(4) { animation-delay: 330ms; }
+.fc-coin:nth-child(5) { animation-delay: 440ms; }
+.fc-coin-none {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 25%, transparent);
+  animation: none;
+}
+
+/* A desk, a laptop, itch.io's 960 x 640 player and CrazyGames' 16:9: the chair beside the words. */
+@media (min-width: 720px) {
+  .fc-stage {
+    grid-template-columns: auto minmax(15rem, 20rem);
+    justify-content: center;
+    column-gap: 1.5rem;
+  }
+  .fc-chair-wrap {
+    width: calc(100svh - 7rem);
+    max-width: calc(100vw - 25rem);
+  }
+  .fc-card {
+    width: 7rem;
+    height: 7rem;
+  }
+}
+
+/* Short screens (CrazyGames' 800 x 450, a laptop in a frame): tighter words. */
+@media (max-height: 560px) and (min-width: 720px) {
+  .fc-side { gap: 0.45rem; }
+  .fc-card { width: 4.5rem; height: 4.5rem; }
+  .fc-percent { font-size: 2rem; }
+  .fc-seconds { font-size: 1.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-portrait,
+  .fc-percent,
+  .fc-coin {
+    animation: none;
+  }
+}

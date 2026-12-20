@@ -6,28 +6,13 @@
     <meta name="robots" content="noindex" />
     <title>Fuzz Cut: the lab (not a page of the site)</title>
     <!-- A workbench for the game while it is being made. Only the dev server shows it:
-         the build makes pages from index.html files, and this isn't one. No analytics here. -->
-    <style>
-      body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f3ead9; color: #1d1b2e; display: grid; place-items: center; min-height: 100vh; }
-      main { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 16px; }
-      #chair { width: min(78vh, 92vw, 560px); aspect-ratio: 1; cursor: none; }
-      #card { width: 150px; height: 150px; background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-      #side { display: grid; gap: 10px; justify-items: center; }
-      #percent { font-size: 34px; font-weight: 800; }
-      button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 1px solid #1d1b2e; background: #fff; cursor: pointer; }
-    </style>
+         the build makes pages from index.html files, and this isn't one. No analytics here.
+         It shows the real stage (Stage.tsx) in the site's theme, without the frame. -->
+    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <link rel="stylesheet" href="/fuzz-cut/src/app.css" />
   </head>
-  <body>
-    <main>
-      <canvas id="chair"></canvas>
-      <div id="side">
-        <div id="who"></div>
-        <canvas id="card" width="300" height="300"></canvas>
-        <div id="percent"></div>
-        <div id="words"></div>
-        <button id="next">Next customer</button>
-      </div>
-    </main>
-    <script type="module" src="./src/lab.ts"></script>
+  <body class="bg-base-100 text-base-content">
+    <main class="mx-auto max-w-6xl p-4"><div id="lab"></div></main>
+    <script type="module" src="./src/lab.tsx"></script>
   </body>
 </html>

@@ -177,7 +177,7 @@ describe('a day at the chair', () => {
       expect(shapeOf(day[0].shape).level).toBe('easy');
       expect(shapeOf(day[4].shape).level).toBe('hard');
       for (const c of day) {
-        expect(c.seconds).toBeGreaterThanOrEqual(15);
+        expect(c.seconds).toBeGreaterThanOrEqual(12);
         expect(c.coat).toBeGreaterThanOrEqual(0);
         expect(c.coat).toBeLessThan(6);
       }
@@ -220,7 +220,7 @@ describe('a stand-in barber, to size the rounds', () => {
   });
 
   it('once round the shape fits in the time in the chair', () => {
-    // A hand moves the clippers about one unit a second; the shortest day gives 18 seconds.
+    // A hand moves the clippers about one unit a second; the shortest customer gives 12 seconds, twice round and more.
     for (const r of results) expect(r.perfect.travelled, r.shape.id).toBeLessThan(6);
   });
 

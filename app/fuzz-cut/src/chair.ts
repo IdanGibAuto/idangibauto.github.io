@@ -327,7 +327,8 @@ export interface Customer {
 
 export const CUSTOMERS_A_DAY = 5;
 const LEVELS: Level[] = ['easy', 'medium', 'medium', 'hard', 'hard'];
-const SECONDS = [24, 22, 20, 20, 18];
+/** Seconds in the chair, from the first cut. Once round a shape is 2 to 3 units of travel and a careful hand does about one a second, so these leave time for a second pass and a few repairs, and no more: the clock is what makes it a game. Only shown and timed: changing these changes no link. */
+const SECONDS = [16, 15, 14, 13, 12];
 const NAMES = ['Mop', 'Bramble', 'Tuft', 'Moss', 'Fizz', 'Dandy', 'Burr', 'Pom', 'Thistle', 'Wisp', 'Shag', 'Noodle', 'Bristle', 'Plume', 'Fern', 'Scruff'];
 
 /** The day's five customers: the same for everyone who has the seed, easy first. */

@@ -1,7 +1,7 @@
 // The chair on a screen: the coat drawn from the grid with a soft, furry edge, a face that
 // watches the clippers, tufts that drop when they are cut loose, and the clippers themselves.
 // A 2D canvas and nothing else. All the rules are in chair.ts; this only draws and listens.
-import { CLIPPERS, FACE, N, type Grid, type Tuft, coatOf, cutStroke, rng, shed } from './chair';
+import { CLIPPERS, FACE, N, type Grid, type Tuft, coatOf, cutStroke, rng, shapeOf, shed, targetOf } from './chair';
 
 /** A coat's colours: its body, its shade and its shine. Canvas art, so not theme colours. */
 export const COATS = [
@@ -10,7 +10,7 @@ export const COATS = [
   { body: '#f08fb4', shade: '#c85f8a', shine: '#ffc9dd' }, // candyfloss
   { body: '#8ed081', shade: '#5a9f55', shine: '#c9f0bd' }, // moss
   { body: '#b79cf0', shade: '#8367c7', shine: '#ded0ff' }, // lilac
-  { body: '#f4ead7', shade: '#cdbb9b', shine: '#ffffff' }, // cream
+  { body: '#a97c5a', shade: '#7a5338', shine: '#dcb898' }, // cocoa (a cream coat vanished on the shop's cream wall)
 ];
 
 /**
@@ -35,6 +35,31 @@ export function feather(data: Uint8ClampedArray, w: number, h: number, fur: (i: 
   }
 }
 
+/** The card a customer holds up: their shape, soft-edged, in a colour, on a canvas of any size. */
+export function drawCard(canvas: HTMLCanvasElement, shapeId: string, colour: string) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width;
+  const target = targetOf(shapeOf(shapeId));
+  const small = document.createElement('canvas');
+  small.width = small.height = N;
+  const sctx = small.getContext('2d')!;
+  const data = sctx.createImageData(N, N);
+  feather(data.data, N, N, (i, j) => target[j * N + i]);
+  sctx.putImageData(data, 0, 0);
+  ctx.clearRect(0, 0, W, W);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  // The shape fills the card: the middle 80% of the grid is where every shape lives.
+  ctx.drawImage(small, -W * 0.06, -W * 0.06, W * 1.12, W * 1.12);
+  for (let i = 0; i < 2; i++) ctx.drawImage(canvas, 0, 0);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, W, W);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 export interface ChairView {
   /** The fur as it is now. */
   grid: Grid;
@@ -42,7 +67,14 @@ export interface ChairView {
   destroy(): void;
   /** Stops the clippers (time is up); the coat stays on screen. */
   freeze(): void;
+  /** A small picture of the customer as they look now, without the clippers, for the day's row. */
+  portrait(px?: number): string;
 }
+
+/** Where the chair sits in the canvas: a margin round it, more below, so a tuft can fall out of the coat before it fades. */
+const K = 0.84;
+const OX = (1 - K) / 2;
+const OY = 0.03;
 
 interface Falling {
   sprite: HTMLCanvasElement;
@@ -59,7 +91,7 @@ interface Falling {
 
 export function createChairView(
   canvas: HTMLCanvasElement,
-  opts: { seed: number; coat: number; calm?: boolean; onCut?: (grid: Grid, tufts: Tuft[]) => void },
+  opts: { seed: number; coat: number; calm?: boolean; onCut?: (grid: Grid, tufts: Tuft[], cleared: number) => void },
 ): ChairView {
   const ctx = canvas.getContext('2d')!;
   const grid = coatOf(opts.seed);
@@ -200,13 +232,42 @@ export function createChairView(
     }
     if (tufts.length && tufts[0].cells > 60) flinch = 1;
     dirty = true;
-    opts.onCut?.(grid, tufts);
+    opts.onCut?.(grid, tufts, cleared);
   }
 
   const place = (e: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
-    return { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height };
+    return { x: ((e.clientX - box.left) / box.width - OX) / K, y: ((e.clientY - box.top) / box.height - OY) / K };
   };
+  // Keys: the arrows move the clippers, the space bar holds them down.
+  const held = { x: 0, y: 0, space: false };
+  const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const onKey = (e: KeyboardEvent) => {
+    const down = e.type === 'keydown';
+    const arrow = ARROWS[e.key];
+    if (arrow) {
+      if (down) {
+        if (arrow[0]) held.x = arrow[0];
+        if (arrow[1]) held.y = arrow[1];
+      } else {
+        if (arrow[0] && held.x === arrow[0]) held.x = 0;
+        if (arrow[1] && held.y === arrow[1]) held.y = 0;
+      }
+    } else if (e.key === ' ') {
+      held.space = down;
+      if (!down) last = null;
+    } else return;
+    if (!pointer.seen) pointer = { ...pointer, seen: true };
+    e.preventDefault();
+  };
+  const onBlur = () => {
+    held.x = held.y = 0;
+    held.space = false;
+  };
+  canvas.tabIndex = 0;
+  canvas.addEventListener('keydown', onKey);
+  canvas.addEventListener('keyup', onKey);
+  canvas.addEventListener('blur', onBlur);
   const onDown = (e: PointerEvent) => {
     canvas.setPointerCapture?.(e.pointerId);
     const p = place(e);
@@ -230,46 +291,48 @@ export function createChairView(
   canvas.addEventListener('pointercancel', onUp);
   canvas.style.touchAction = 'none';
 
-  function face(S: number) {
+  /** The face. `still` draws it looking out, smiling, for the day's row of portraits. */
+  function face(c: CanvasRenderingContext2D, S: number, still = false) {
     const cx = FACE.x * S;
     const cy = FACE.y * S;
-    const dx = pointer.x - FACE.x;
-    const dy = pointer.y - FACE.y;
+    const dx = still ? 0 : pointer.x - FACE.x;
+    const dy = still ? 0.3 : pointer.y - FACE.y;
     const far = Math.hypot(dx, dy) || 1;
-    const near = pointer.seen ? Math.max(0, 1 - (far - FACE.r) / 0.22) : 0; // 1 when the clippers are at the face
-    const blink = !opts.calm && clock % 3.7 < 0.12;
+    const near = pointer.seen && !still && !frozen ? Math.max(0, 1 - (far - FACE.r) / 0.22) : 0; // 1 when the clippers are at the face
+    const fl = still ? 0 : flinch;
+    const blink = !still && !opts.calm && clock % 3.7 < 0.12;
     for (const side of [-1, 1]) {
       const ex = cx + side * 0.047 * S;
       const ey = cy - 0.018 * S;
-      const r = (0.034 + near * 0.006 + flinch * 0.006) * S;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, r, blink ? r * 0.12 : r, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const r = (0.034 + near * 0.006 + fl * 0.006) * S;
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.ellipse(ex, ey, r, blink ? r * 0.12 : r, 0, 0, Math.PI * 2);
+      c.fill();
       if (!blink) {
-        ctx.fillStyle = '#1d1b2e';
-        ctx.beginPath();
-        ctx.arc(ex + (dx / far) * r * 0.42, ey + (dy / far) * r * 0.42, r * (0.5 - near * 0.12), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(ex + (dx / far) * r * 0.42 - r * 0.16, ey + (dy / far) * r * 0.42 - r * 0.18, r * 0.13, 0, Math.PI * 2);
-        ctx.fill();
+        c.fillStyle = '#1d1b2e';
+        c.beginPath();
+        c.arc(ex + (dx / far) * r * 0.42, ey + (dy / far) * r * 0.42, r * (0.5 - near * 0.12), 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(ex + (dx / far) * r * 0.42 - r * 0.16, ey + (dy / far) * r * 0.42 - r * 0.18, r * 0.13, 0, Math.PI * 2);
+        c.fill();
       }
     }
     // The mouth: a small smile that turns into an "o" as the clippers come near or a big tuft drops.
-    const worry = Math.max(near, flinch);
-    ctx.strokeStyle = '#1d1b2e';
-    ctx.fillStyle = '#1d1b2e';
-    ctx.lineWidth = S * 0.008;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
+    const worry = Math.max(near, fl);
+    c.strokeStyle = '#1d1b2e';
+    c.fillStyle = '#1d1b2e';
+    c.lineWidth = S * 0.008;
+    c.lineCap = 'round';
+    c.beginPath();
     if (worry > 0.55) {
-      ctx.ellipse(cx, cy + 0.058 * S, 0.014 * S, (0.012 + worry * 0.012) * S, 0, 0, Math.PI * 2);
-      ctx.fill();
+      c.ellipse(cx, cy + 0.058 * S, 0.014 * S, (0.012 + worry * 0.012) * S, 0, 0, Math.PI * 2);
+      c.fill();
     } else {
-      ctx.arc(cx, cy + 0.035 * S, 0.03 * S, Math.PI * (0.2 + worry * 0.2), Math.PI * (0.8 - worry * 0.2));
-      ctx.stroke();
+      c.arc(cx, cy + 0.035 * S, 0.03 * S, Math.PI * (0.2 + worry * 0.2), Math.PI * (0.8 - worry * 0.2));
+      c.stroke();
     }
   }
 
@@ -313,9 +376,18 @@ export function createChairView(
     clock += dt;
     flinch = Math.max(0, flinch - dt * 1.6);
     resize();
+    if ((held.x || held.y || held.space) && !frozen) {
+      const step = 0.55 * dt;
+      const len = Math.hypot(held.x, held.y) || 1;
+      pointer.x = Math.max(0, Math.min(1, pointer.x + (held.x / len) * step));
+      pointer.y = Math.max(0, Math.min(1, pointer.y + (held.y / len) * step));
+      if (held.space) clip(pointer.x, pointer.y);
+    }
     if (dirty) paintCoat();
     const S = size;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, S, S);
+    ctx.setTransform(K, 0, 0, K, OX * S, OY * S);
     // A soft shadow under the customer, then the coat, breathing a little.
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.beginPath();
@@ -327,7 +399,7 @@ export function createChairView(
     ctx.scale(breath, 2 - breath);
     ctx.translate(-S * 0.5, -S * 0.5);
     ctx.drawImage(coat, 0, 0);
-    face(S);
+    face(ctx, S);
     ctx.restore();
     falling = falling.filter((f) => f.age < 0.85);
     for (const f of falling) {
@@ -353,9 +425,29 @@ export function createChairView(
     freeze() {
       frozen = true;
       pointer.down = false;
+      onBlur();
+    },
+    portrait(px = 160) {
+      // The coat and a smiling face, without the clippers or anything falling.
+      if (!size) resize();
+      if (dirty) paintCoat();
+      const out = document.createElement('canvas');
+      out.width = out.height = size;
+      const o = out.getContext('2d')!;
+      o.drawImage(coat, 0, 0);
+      face(o, size, true);
+      const small = document.createElement('canvas');
+      small.width = small.height = px;
+      const s = small.getContext('2d')!;
+      s.imageSmoothingQuality = 'high';
+      s.drawImage(out, 0, 0, px, px);
+      return small.toDataURL('image/png');
     },
     destroy() {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('keydown', onKey);
+      canvas.removeEventListener('keyup', onKey);
+      canvas.removeEventListener('blur', onBlur);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
