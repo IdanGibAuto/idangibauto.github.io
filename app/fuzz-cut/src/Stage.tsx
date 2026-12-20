@@ -109,7 +109,7 @@ export function Stage() {
         if (cleared) soundRef.current?.snip();
         if (tufts.length && tufts[0].cells >= 6) soundRef.current?.thump(tufts[0].cells);
         if (!startedAt.current) {
-          startedAt.current = performance.now();
+          startedAt.current = 1;
           setPhase('cut');
           once('start');
         }
@@ -126,19 +126,25 @@ export function Stage() {
     };
   }, [customer, calm, n]);
 
-  // The clock runs from the first cut.
+  // The clock runs from the first cut, on animation frames: it stops while the tab is hidden.
   useEffect(() => {
     if (phase !== 'cut' || !customer) return;
-    const tick = setInterval(() => {
-      const gone = (performance.now() - startedAt.current) / 1000;
-      const rest = Math.max(0, customer.seconds - gone);
-      setLeft(rest);
-      if (rest <= 0) {
-        clearInterval(tick);
-        finish();
+    let raf = 0;
+    let start = 0;
+    let shown = -1;
+    const loop = (t: number) => {
+      if (!start) start = t;
+      const rest = Math.max(0, customer.seconds - (t - start) / 1000);
+      const tenth = Math.ceil(rest * 10);
+      if (tenth !== shown) {
+        shown = tenth;
+        setLeft(rest);
       }
-    }, 100);
-    return () => clearInterval(tick);
+      if (rest <= 0) finish();
+      else raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
   }, [phase, customer, finish]);
 
   // The day is done: the link carries it.

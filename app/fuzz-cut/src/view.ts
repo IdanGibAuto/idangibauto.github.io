@@ -371,7 +371,7 @@ export function createChairView(
   }
 
   function frame(now: number) {
-    const dt = Math.min(0.05, (now - then) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - then) / 1000));
     then = now;
     clock += dt;
     flinch = Math.max(0, flinch - dt * 1.6);

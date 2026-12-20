@@ -1,0 +1,10 @@
+video: 2026-12-20-fuzz-cut.mp4
+alt: A purple fuzzball with big eyes sits in a barber's chair. Clippers go once round it and the whole outer coat drops off in one piece, leaving a neat circle: "96% circle. Perfect. Don't touch a thing." Then an orange one is trimmed into a triangle: 94%.
+image: 2026-12-20-fuzz-cut.jpg
+alt: An orange fuzzball trimmed into a neat triangle, beside its card showing a triangle and the score 94% triangle, with five gold coins.
+
+Each customer holds up a card: a circle, a triangle, a cloud, a cat. You get a few seconds with the clippers. Cut all the way round and the rest of the coat drops off in one piece.
+
+A barber game for AI Browser Game Jam 6 (theme: SHAPE UP). Playable tomorrow.
+
+#gamedev #gamejam

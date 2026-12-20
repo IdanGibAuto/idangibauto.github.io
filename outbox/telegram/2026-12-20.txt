@@ -1,0 +1,10 @@
+image: 2026-12-20-fuzz-cut-day.jpg
+alt: Five round portraits of fuzzy creatures, each trimmed into a shape: a purple circle, an orange triangle, a green raindrop, a blue cloud and a brown cat. Under each is a score: 86%, 81%, 88%, 84%, 88%. Beside them: 427 of 500, and 18 coins in tips.
+
+The barber game is now a whole game. It opens here tomorrow, Monday.
+
+Five fuzzy customers come to your chair, one after another. Each holds up a card with the shape it wants: a circle, a triangle, a cloud, a cat. You get a few seconds with the clippers. Fur you cut loose drops off in one piece. Then the mirror gives you a score, the customer says what they think and leaves a tip.
+
+At the end of the day you see all five side by side, like in the picture (that was a test day). Everyone gets the same five customers each day, and you can send your day to a friend to see if they can cut better.
+
+Until tomorrow, the other free apps: https://idangibauto.github.io/

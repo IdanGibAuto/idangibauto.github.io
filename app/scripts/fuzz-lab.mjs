@@ -77,6 +77,7 @@ for (let n = 0; n < 5; n++) {
 }
 await new Promise((r) => setTimeout(r, 800));
 await page.screenshot({ path: `${out}-day.png` });
+await page.screenshot({ path: `${out}-day.jpg`, type: 'jpeg', quality: 90 });
 console.log('day:', await page.$eval('.fc-side', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '?'));
 console.log('address:', page.url());
 console.log('events:', (await page.evaluate(() => window.__events)).join(', '));
