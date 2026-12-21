@@ -39,6 +39,17 @@
       "status": "active",
       "launched": "2026-12-14",
       "core_action": "Plays a round to its end (30 seconds of herding). Opening a link or watching the field does not count."
+    },
+    {
+      "slug": "fuzz-cut",
+      "name": "Fuzz Cut",
+      "icon": "✂️",
+      "tint": "amber",
+      "tagline": "Cut fuzzy customers into the shape on their card",
+      "description": "A barber’s chair for fuzzy creatures. Each customer holds up a card: a star, a heart, a cat. Cut their fur to match before the clock runs out, and the mirror says how close you got.",
+      "status": "active",
+      "launched": "2026-12-21",
+      "core_action": "Finishes one customer: cuts until the mirror shows a percent. Opening a link or looking at the card does not count."
     }
   ]
 }

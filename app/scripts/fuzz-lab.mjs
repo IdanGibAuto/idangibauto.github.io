@@ -1,11 +1,12 @@
-// Plays a whole day of Fuzz Cut on its lab page (fuzz-cut/lab.html, dev server only) with a
+// Plays a whole day of Fuzz Cut on its page (/fuzz-cut/, on the dev server, which can import its modules) with a
 // scripted, slightly unsteady hand: for each of the five customers it goes once round the card's
 // shape just outside it, presses "Done", and saves a picture of the mirror; then the day's row.
 // Prints what each mirror said and the events a stand-in counter would have got.
 //
 //   cd app && npm install --no-save puppeteer-core
 //   npx vite --port 5173 --strictPort        (in the background)
-//   node scripts/fuzz-lab.mjs <out-prefix> [WIDTHxHEIGHT] [day seed] [wobble] [dark]
+//   node scripts/fuzz-lab.mjs <out-prefix> [WIDTHxHEIGHT] [day seed] [wobble] [dark|light] [og.jpg]
+// With og.jpg it also saves the day’s row and score as a 1200×630 link preview (public/og/).
 import puppeteer from 'puppeteer-core';
 
 const out = process.argv[2] ?? '/tmp/lab';
@@ -13,6 +14,7 @@ const size = (process.argv[3] ?? '1100x700').split('x').map(Number);
 const seed = Number(process.argv[4] ?? 20807);
 const wobble = Number(process.argv[5] ?? 0.02);
 const dark = process.argv[6] === 'dark';
+const og = process.argv[7];
 // Where the chair sits in its canvas (view.ts: K, OX, OY).
 const K = 0.84;
 const OX = (1 - K) / 2;
@@ -25,11 +27,16 @@ if (dark) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-await page.evaluateOnNewDocument(() => {
-  window.__events = [];
-  window.goatcounter = { count: (v) => window.__events.push(v.path) };
+// A stand-in counter that only remembers what the page would have sent; nothing reaches GoatCounter.
+await page.setRequestInterception(true);
+page.on("request", (req) => {
+  const url = req.url();
+  if (url.includes("gc.zgo.at/count.js")) {
+    req.respond({ contentType: "text/javascript", body: "window.goatcounter=Object.assign(window.goatcounter||{},{count:function(v){(window.__events=window.__events||[]).push(v.path)}});" });
+  } else if (url.includes("goatcounter.com")) req.abort();
+  else req.continue();
 });
-await page.goto(`http://localhost:5173/fuzz-cut/lab.html#${seed.toString(36)}`, { waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:5173/fuzz-cut/#${seed.toString(36)}`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('.fc-chair', { timeout: 20000 });
 await new Promise((r) => setTimeout(r, 900));
 await page.screenshot({ path: `${out}-seat.png` });
@@ -79,7 +86,19 @@ await new Promise((r) => setTimeout(r, 800));
 await page.screenshot({ path: `${out}-day.png` });
 await page.screenshot({ path: `${out}-day.jpg`, type: 'jpeg', quality: 90 });
 console.log('day:', await page.$eval('.fc-side', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '?'));
+if (og) {
+  // The stage and the score beside it, cut to a link preview's shape and scaled to 1200 wide.
+  // Only the row and the score: the buttons and the line about the link stay out of the picture.
+  await page.evaluate(() => document.querySelectorAll(".fc-side .btn, .fc-side .text-sm").forEach((e) => (e.style.visibility = "hidden")));
+  const stage = await (await page.$(".fc-stage")).boundingBox();
+  const row = await (await page.$(".fc-row")).boundingBox();
+  const width = stage.width + 24;
+  const height = Math.round(width * 630 / 1200);
+  const top = Math.max(0, row.y + row.height / 2 - height / 2);
+  await page.screenshot({ path: og, type: "jpeg", quality: 88, clip: { x: stage.x - 12, y: top, width, height, scale: 1200 / width } });
+  console.log("link preview:", og);
+}
 console.log('address:', page.url());
-console.log('events:', (await page.evaluate(() => window.__events)).join(', '));
+console.log('events:', ((await page.evaluate(() => window.__events)) ?? []).join(', '));
 if (errors.length) console.log('errors:', errors.join(' | '));
 await browser.close();

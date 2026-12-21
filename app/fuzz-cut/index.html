@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fuzz Cut: give fuzzy customers the shape on their card</title>
+    <meta
+      name="description"
+      content="A barber's chair for fuzzy creatures. Each customer holds up a card with a shape: cut their fur to match before the clock runs out, and the mirror says how close you got. Five customers a day, free in your browser."
+    />
+    <link rel="canonical" href="https://idangibauto.github.io/fuzz-cut/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Fuzz Cut: give fuzzy customers the shape on their card" />
+    <meta property="og:description" content="Each customer holds up a card: a star, a heart, a cat. Cut their fur to match before the clock runs out. Can you beat my day?" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://idangibauto.github.io/fuzz-cut/" />
+    <meta property="og:image" content="https://idangibauto.github.io/og/fuzz-cut.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Five round fuzzy customers in a row, each freshly cut into a shape (a circle, a triangle, a star and more), each with the percent the mirror gave it" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111a27" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <link rel="stylesheet" href="/fuzz-cut/src/app.css" />
+    <!-- The day and its scores are after the # and never reach analytics; the tab's title stays this page's own. -->
+    <script>
+      window.goatcounter = { path: '/fuzz-cut', title: 'Fuzz Cut' };
+    </script>
+    <script data-goatcounter="GOATCOUNTER_ENDPOINT" async src="//gc.zgo.at/count.js"></script>
+  </head>
+  <body>
+    <!-- The page is fuzz-cut/src/App.tsx: rendered here at build time, then hydrated in the browser. -->
+    <div id="root" data-page="/fuzz-cut/src/App.tsx" data-hydrate></div>
+  </body>
+</html>
