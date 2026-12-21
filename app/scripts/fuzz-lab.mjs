@@ -7,6 +7,8 @@
 //   npx vite --port 5173 --strictPort        (in the background)
 //   node scripts/fuzz-lab.mjs <out-prefix> [WIDTHxHEIGHT] [day seed] [wobble] [dark|light] [og.jpg]
 // With og.jpg it also saves the day’s row and score as a 1200×630 link preview (public/og/).
+// Options after those: --cover <file.jpg> [--cover-at <customer 0-4>] saves a 1260×1000 picture of the chair
+// just after that customer’s cut, as the coat drops (an itch.io cover); --jpg saves the pictures as JPEG.
 import puppeteer from 'puppeteer-core';
 
 const out = process.argv[2] ?? '/tmp/lab';
@@ -14,7 +16,11 @@ const size = (process.argv[3] ?? '1100x700').split('x').map(Number);
 const seed = Number(process.argv[4] ?? 20807);
 const wobble = Number(process.argv[5] ?? 0.02);
 const dark = process.argv[6] === 'dark';
-const og = process.argv[7];
+const og = process.argv[7] && !process.argv[7].startsWith("--") ? process.argv[7] : undefined;
+const flag = (name) => process.argv.indexOf(`--${name}`);
+const cover = flag("cover") > 0 ? process.argv[flag("cover") + 1] : undefined;
+const coverAt = flag("cover-at") > 0 ? Number(process.argv[flag("cover-at") + 1]) : 0;
+const ext = flag("jpg") > 0 ? "jpg" : "png";
 // Where the chair sits in its canvas (view.ts: K, OX, OY).
 const K = 0.84;
 const OX = (1 - K) / 2;
@@ -39,7 +45,7 @@ page.on("request", (req) => {
 await page.goto(`http://localhost:5173/fuzz-cut/#${seed.toString(36)}`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('.fc-chair', { timeout: 20000 });
 await new Promise((r) => setTimeout(r, 900));
-await page.screenshot({ path: `${out}-seat.png` });
+await page.screenshot({ path: `${out}-seat.${ext}` });
 
 for (let n = 0; n < 5; n++) {
   // The outline of this customer's shape, ray by ray from the face, worked out in the page.
@@ -71,19 +77,26 @@ for (let n = 0; n < 5; n++) {
     await new Promise((r) => setTimeout(r, 8));
   }
   await page.mouse.up();
-  if (n === 0) await page.screenshot({ path: `${out}-cut.png` });
+  if (cover && n === coverAt) {
+    // The chair only, cut to itch.io’s cover shape (630×500) at twice its size, as the coat falls.
+    await new Promise((r) => setTimeout(r, 260));
+    const c = await (await page.$(".fc-chair")).boundingBox();
+    const h = c.width * 500 / 630;
+    await page.screenshot({ path: cover, type: "jpeg", quality: 88, clip: { x: c.x, y: c.y + (c.height - h) * 0.4, width: c.width, height: h, scale: 1260 / c.width } });
+  }
+  if (n === 0) await page.screenshot({ path: `${out}-cut.${ext}` });
   await new Promise((r) => setTimeout(r, 500));
   const done = await page.$('.fc-side .btn-outline');
   if (done) await done.click();
   await new Promise((r) => setTimeout(r, 900));
-  if (n === 0 || n === 4) await page.screenshot({ path: `${out}-mirror-${n}.png` });
+  if (n === 0 || n === 4) await page.screenshot({ path: `${out}-mirror-${n}.${ext}` });
   console.log(n, await page.$eval('.fc-who', (e) => e.textContent).catch(() => '?'), '|', await page.$eval('.fc-mirror', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => 'no mirror'));
   const next = await page.$('.fc-mirror .btn-primary');
   if (next) await next.click();
   await new Promise((r) => setTimeout(r, 700));
 }
 await new Promise((r) => setTimeout(r, 800));
-await page.screenshot({ path: `${out}-day.png` });
+await page.screenshot({ path: `${out}-day.${ext}` });
 await page.screenshot({ path: `${out}-day.jpg`, type: 'jpeg', quality: 90 });
 console.log('day:', await page.$eval('.fc-side', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '?'));
 if (og) {

@@ -1,0 +1,8 @@
+image: 2026-12-21-fuzz-cat.jpg
+alt: A round brown fuzzy creature, freshly cut into the shape of a cat, with the clippers still beside its ear
+
+New game today: Fuzz Cut. You are a barber for fuzzy little creatures. Each one shows you a card with a shape, like a star, a heart or a cat, and you cut their fur into that shape before the time runs out. Then the mirror tells you how close you got.
+
+There are five customers a day, the same five for everyone. When you finish, send your day to a friend and they get your scores to beat.
+
+https://idangibauto.github.io/fuzz-cut/

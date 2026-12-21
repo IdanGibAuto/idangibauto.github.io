@@ -1,0 +1,10 @@
+image: 2026-12-21-fuzz-today.jpg
+alt: Five round fuzzy creatures in a row, their fur cut into a square, a hexagon, a raindrop, a mushroom and an arrow, each with the score the mirror gave it, and 459 of 500 beside them
+
+Today’s five customers want a square, a hexagon, a raindrop, a mushroom and an arrow cut into their fur.
+
+My scripted test hand scored 459 of 500. A careful human should beat it.
+
+https://idangibauto.github.io/fuzz-cut/
+
+#gamedev #gamejam
