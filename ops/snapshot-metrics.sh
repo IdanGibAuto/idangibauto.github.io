@@ -110,16 +110,27 @@ d7=$(date -u -d '7 days ago' +%F)
 d28=$(date -u -d '28 days ago' +%F)
 failures=0
 
+# GoatCounter answers 404 to the first API request made after the token has
+# gone 24 hours without one (the request that records the token's last use);
+# the same request a moment later succeeds. From 2026-11-29 to 2026-12-21 that
+# made the first request below (total-7d) fail on 15 of 26 runs, exactly the
+# runs that came more than 24 hours after the last such request. curl's own
+# --retry leaves a 404 alone, so each request gets up to three tries here.
 fetch() { # <name> <path>
-  local out="metrics/latest/$1.json"
-  if ! curl -sS --fail --retry 2 --max-time 30 \
-      -H "Authorization: Bearer ${GOATCOUNTER_TOKEN}" \
-      -H 'Content-Type: application/json' \
-      "$api/$2" -o "$out"; then
-    jq -n --arg p "$2" '{error: "request failed", path: $p}' > "$out"
-    failures=$((failures + 1))
-  fi
-  sleep 1
+  local out="metrics/latest/$1.json" code="" try
+  for try in 1 2 3; do
+    if code=$(curl -sS --fail --retry 2 --max-time 30 \
+        -H "Authorization: Bearer ${GOATCOUNTER_TOKEN}" \
+        -H 'Content-Type: application/json' \
+        -w '%{http_code}' -o "$out" "$api/$2"); then
+      sleep 1
+      return 0
+    fi
+    echo "GoatCounter: ${2%%\?*} answered ${code:-nothing} (try ${try} of 3)."
+    sleep 3
+  done
+  jq -n --arg p "$2" --arg c "${code:-}" '{error: "request failed", path: $p, http_status: $c}' > "$out"
+  failures=$((failures + 1))
 }
 
 fetch total-7d       "stats/total?start=${d7}&end=${today}"
