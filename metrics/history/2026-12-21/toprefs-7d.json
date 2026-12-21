@@ -1,0 +1,46 @@
+{
+  "stats": [
+    {
+      "name": "",
+      "count": 13,
+      "ref_scheme": "o"
+    },
+    {
+      "id": "Google",
+      "name": "Google",
+      "count": 3,
+      "ref_scheme": "g"
+    },
+    {
+      "id": "crazygames`",
+      "name": "crazygames`",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "games.crazygames.com",
+      "name": "games.crazygames.com",
+      "count": 2,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "crazygames",
+      "name": "crazygames",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "bluesky",
+      "name": "bluesky",
+      "count": 1,
+      "ref_scheme": "c"
+    }
+  ],
+  "more": false
+}

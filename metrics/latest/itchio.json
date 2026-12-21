@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "account": "https://idangibauto.itch.io/",
   "pages": [
     {
@@ -8,9 +8,19 @@
       "url": "https://idangibauto.itch.io/name-a-planet",
       "published": true,
       "kind": "html",
-      "views": 22,
+      "views": 24,
       "plays_or_downloads": 0,
       "published_at": "2026-12-08T07:49:41Z"
+    },
+    {
+      "slug": "one-more-dog",
+      "title": "One More Dog",
+      "url": "https://idangibauto.itch.io/one-more-dog",
+      "published": true,
+      "kind": "html",
+      "views": 3,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-20T14:47:28Z"
     },
     {
       "slug": "pass-the-card",
@@ -18,12 +28,10 @@
       "url": "https://idangibauto.itch.io/pass-the-card",
       "published": true,
       "kind": "html",
-      "views": 12,
+      "views": 13,
       "plays_or_downloads": 0,
       "published_at": "2026-12-03T07:44:35Z"
     }
   ],
-  "apps_without_page": [
-    "one-more-dog"
-  ]
+  "apps_without_page": []
 }

@@ -1,0 +1,4 @@
+{
+  "error": "request failed",
+  "path": "stats/total?start=2026-12-14&end=2026-12-21"
+}
