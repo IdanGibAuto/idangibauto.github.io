@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
-    "followers": 39,
+    "followers": 40,
     "posts": [
+      {
+        "date": "2026-12-21T15:05:06.318Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n56srhtlks2f",
+        "first_line": "Today’s five customers want a square, a hexagon, a raindrop, a mushroom and an arrow cut into their fur.",
+        "tags": [
+          "#gamedev",
+          "#gamejam"
+        ],
+        "kind": "1 picture",
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-20T15:05:12.586Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n54ccqdkaz2a",

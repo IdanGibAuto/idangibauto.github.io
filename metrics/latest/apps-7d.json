@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "period": "last 7 days",
-  "analytics": "partial",
+  "analytics": "ok",
   "note": "Visitor numbers are summed per page, so one person who opened two pages of an app counts twice in \"visitors\". \"wau\" is exact: unique visitors of that core-action event.",
   "site": {
-    "wau": 3,
-    "store_visitors": 2,
+    "wau": 6,
+    "store_visitors": 4,
     "about_visitors": 1
   },
   "apps": [
@@ -28,18 +28,36 @@
       "name": "Name a Planet",
       "status": "active",
       "launched": "2026-12-07",
-      "wau": 0,
-      "visitors": 3,
-      "events": {}
+      "wau": 1,
+      "visitors": 2,
+      "events": {
+        "turn": 1
+      }
     },
     {
       "slug": "one-more-dog",
       "name": "One More Dog",
       "status": "active",
       "launched": "2026-12-14",
-      "wau": 2,
+      "wau": 3,
       "visitors": 10,
-      "events": {}
+      "events": {
+        "start": 1
+      }
+    },
+    {
+      "slug": "fuzz-cut",
+      "name": "Fuzz Cut",
+      "status": "active",
+      "launched": "2026-12-21",
+      "wau": 3,
+      "visitors": 11,
+      "events": {
+        "start": 3,
+        "day": 2,
+        "joined": 1,
+        "share": 1
+      }
     }
   ],
   "unassigned_events": {}
