@@ -1,0 +1,11 @@
+image: 2026-12-22-fuzz-drop.jpg
+alt: A round green fuzzy creature mid-haircut: the clippers have just closed a loop round a cat-shaped head, and the whole outer coat is falling away in one piece
+
+Close the loop and the whole coat falls off in one piece.
+
+The game only keeps fur still joined to the face. Everything else drops.
+
+Today's five customers:
+https://idangibauto.github.io/fuzz-cut/
+
+#gamedev #gamejam
