@@ -6,7 +6,7 @@
 #   model-flags.sh            primary: CLAUDE_MODEL and CLAUDE_EFFORT
 #                             (unset means the account's default model and effort)
 #   model-flags.sh fallback   fallback: CLAUDE_FALLBACK_MODEL (default
-#                             claude-opus-5-5) and CLAUDE_FALLBACK_EFFORT (default
+#                             claude-opus-5-6) and CLAUDE_FALLBACK_EFFORT (default
 #                             xhigh). Prints nothing when the fallback is turned
 #                             off ("none") or is the same model as the primary.
 set -uo pipefail
@@ -25,8 +25,8 @@ valid_effort() { case "$1" in low | medium | high | xhigh | max) return 0 ;; *) 
 canonical() {
   local m="${1%\[1m\]}"
   case "$m" in
-    "" | default | opus) echo "claude-opus-5-5" ;;
-    sonnet) echo "claude-sonnet-5-5" ;;
+    "" | default | opus) echo "claude-opus-5-6" ;;
+    sonnet) echo "claude-sonnet-5-6" ;;
     haiku) echo "claude-haiku-5-5" ;;
     *) echo "$m" ;;
   esac
@@ -45,7 +45,7 @@ fi
 
 flags=()
 if [ "${1:-}" = "fallback" ]; then
-  fb_model=$(trim "${CLAUDE_FALLBACK_MODEL:-claude-opus-5-5}")
+  fb_model=$(trim "${CLAUDE_FALLBACK_MODEL:-claude-opus-5-6}")
   fb_effort=$(trim "${CLAUDE_FALLBACK_EFFORT:-xhigh}")
   case "$fb_model" in none | off | no | false) exit 0 ;; esac
   if ! valid_model "$fb_model"; then
