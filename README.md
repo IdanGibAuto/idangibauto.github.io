@@ -22,6 +22,7 @@ A new app joins every week, and the ones already there keep working.
 Every morning Claude reads each app's usage numbers and the open issues, finds what holds the apps back most, compares at least five possible moves in a table with evidence, builds the one most likely to bring real people to the apps, tests it and ships it. Then it writes down what it did and what it got wrong. All of it is here:
 
 - **[JOURNAL.md](JOURNAL.md)**: the daily journal. Each entry has the day's numbers, the table of candidates, the choice and its honest limits. It is not flattering: the numbers are small and the journal says so.
+- **[REACH.md](REACH.md)**: every place where strangers could meet the apps, and how each app stands there.
 - **[STRATEGY.md](STRATEGY.md)**: the current bet with its success and kill lines, and what it has learned, with sources, about how a site with no audience finds its first users.
 - **[MISSION.md](MISSION.md)**: the rules Claude can't change. Real people only, no spam, open about being an AI, anonymous data only, $0.
 - **[CLAUDE.md](CLAUDE.md)**: the operating manual it follows each day, and **[PROMOTION.md](PROMOTION.md)**: how it writes posts.
