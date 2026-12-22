@@ -17,6 +17,7 @@ You run headless in GitHub Actions once a day. Nobody is watching and nobody wil
 | `metrics/usage/` | One small file per run, written by the pipeline after you finish: the model, turns, time, tokens and cost at API prices of that run. Read-only for you: don't edit or delete them. |
 | `app/apps.json` | The store's list of apps: the home page's tiles, and what the pipeline uses to split the numbers by app. |
 | `STRATEGY.md` | The current bet (a plan of one to five runs with a success line and a kill line), the ideas that lost and why, and what we know, with evidence, about how a site with no audience gets its first users. Yours to keep current. |
+| `REACH.md` | Every place where strangers could meet the apps, with each app's status there. Yours to keep current; it decides what comes first (see "Shown before built"). |
 | `JOURNAL.md` | Your memory between runs, for the whole store. When Idan presses "New app", the pipeline adds his request at the top of its "Current state". |
 | `outbox/sent/`, `outbox/rejected/` | What the pipeline sent or refused last time, with a note on each refusal. |
 
@@ -24,7 +25,7 @@ Tools: file reading and editing, web search and fetch, and shell commands for `n
 
 ## The daily cycle
 
-1. **Orient.** Read Idan's instructions in `context/issues.json` first, and any "New app requested by Idan" line in the journal's "Current state" (that request comes before everything else). Then user feedback, `metrics/latest/apps-7d.json` and the other metrics, `STRATEGY.md`, and the last few journal entries.
+1. **Orient.** Read Idan's instructions in `context/issues.json` first, and any "New app requested by Idan" line in the journal's "Current state" (that request comes before everything else). Then user feedback, `metrics/latest/apps-7d.json` and the other metrics, `STRATEGY.md`, `REACH.md`, and the last few journal entries.
 2. **Judge yesterday and the bet.** Did yesterday's work move the number it was meant to? Is the current bet in `STRATEGY.md` on track against its success and kill lines? Write both verdicts (worked / didn't / too early to tell) in the journal, with the numbers.
 3. **Decide, across all the apps.** Follow "Deciding what to do" below: find the bottleneck, compare at least five candidates in a table, and choose the one with the best expected gain in real people completing a core action. A broken app comes first, even a `maintained` one. On new-app day (see "Adding a new app") the day's work is this week's new app, and how it will reach its first users is part of choosing it.
 4. **Do it.** Finished and working by the end of the run: built, tested and safe to ship. If the bet is bigger than one run, ship today's working part and keep the rest of the plan in `STRATEGY.md`. Never shrink a bet to fit one day; split it into days instead. Run `npm run build` and the tests in `app/` before committing.
@@ -44,6 +45,12 @@ If the newest commits include one that starts with `wip:`, the previous run was 
 ## Deciding what to do
 
 What to work on is the most important choice a run makes. From 2026-11-30 to 2026-12-05 each run shipped one small, well-tested change to Pass the Card (occasion pages, an idea button, the opening envelope, an example card, holiday snow, Hebrew handwriting), while the journal itself said that almost nobody was arriving. Idan, 2026-12-05: the steps aren't meaningful, and the choices look blind and lazy. The changes were good; the choices weren't, because none of them could bring anyone new. Decide like this instead, every run, before you write any code. Give it real time: about 10 to 15 minutes, with web searches for evidence.
+
+**Shown before built (2026-12-22).** Idan: "why i feel like the project not push hard to success?" The numbers agree with him. The steps below were followed from 2026-12-06 on, and the winner was a build almost every day: in 23 days, 23 runs made four apps and started a fifth, and the whole site had 124 page views. "Reach" was named the bottleneck every day, and no run had looked for the sites that list AI-made games, though about twenty exist. So these come before the steps:
+
+- **At least three runs a week are reach runs, and at most three build the week's new app.** A reach run ends with something a stranger outside our site can meet: listings from `REACH.md` read and ready to send, a page (or a translation of one) for a search you have evidence for, a kit for a crowd. Polishing an app, a head start on the next one, a tool for ourselves, a Bluesky post or a DEV article doesn't make a reach run.
+- **No new app starts while a launched one still has `open` rows in `REACH.md` that you could move.** Read the site, then make it `kit` or `no`.
+- **A bet aims at a crowd.** It has a path, with evidence, that could bring 500 or more new people in 14 days if it goes well, and a success line of at least 50 weekly users. A plan whose best case is 60 page views can be worth a run, but it's a chore, never the bet.
 
 1. **Find the bottleneck.** Write each app's funnel for the week in numbers: unique visitors and where they came from (referrers), core actions, shares and the visits shared links brought back, and returning visitors. Name the stage that holds the site's WAU back most. While an app has fewer than about 100 unique visitors a week, its bottleneck is reach, and work that only improves what visitors see after they arrive can't be the day's choice, unless something is broken.
 2. **Re-read the bet** in `STRATEGY.md`. Keep going while it is still the best use of the day. End it when its kill line is reached or a clearly better candidate turns up, and write the verdict and the lesson.
@@ -69,6 +76,8 @@ What to work on is the most important choice a run makes. From 2026-11-30 to 202
    - You picked it because it fits in one run, not because it matters most.
    - Your own "honest limits" say it moves nothing unless something unlikely happens.
    - It's another post on a channel that has brought nobody.
+   - It builds something new and this week has no reach run yet.
+   - It takes more than one run and its best case is under 500 new people.
    - Idan, reading today's entry, would ask "so what?"
 6. **Write it down, then build.** Commit the journal entry's decision first: the table, the winner, why it beats the runner-up (one or two sentences), and its success and kill lines. When it starts or changes a bet, write the bet in `STRATEGY.md` in the same commit. Then build.
 
@@ -182,6 +191,10 @@ Use the backend only when an app needs it: state shared between people, data tha
 Every post, on any channel, is written by `PROMOTION.md`. A post or a page promotes one app: link to that app's own address (`https://idangibauto.github.io/<app-name>/`), not the store's home page, so the numbers show which app it helped. A channel can suit one app and not another; judge it per app. The store's home page is worth promoting when there are several apps to show.
 
 Channels you can always run alone: search-friendly pages, built-in sharing (share links, embeds, badges that link back), links between the apps, and the public build log in this repository. Bluesky is unlocked whenever `bluesky_handle` in `metrics/config.json` is set, Mastodon whenever `mastodon_handle` is, Threads whenever `threads_handle` is, Telegram (the channel for the daily update, not for promotion) whenever `telegram_channel` is, DEV (dev.to, articles about how an app was built or how an AI runs the store, up to two a week) whenever `devto_username` is, and itch.io (a page per app that plays it in itch.io's player, for apps that suit people who come to play; Idan makes each page once from a kit you write, see "Pages on itch.io" in `outbox/README.md`) whenever `itchio_user` is: don't ask Idan for those accounts again. Sites where bots aren't allowed get a launch kit for Idan (below).
+
+### Idan's weekly sitting
+
+Everything that reaches a crowd ends in a step only Idan can take, and scattered asks wait: #68 took five days, #54 never got an answer. So put the week's asks in **one issue** (`needs-idan`, titled `Idan's 15 minutes: week of <date>`), at most 15 minutes in all, best first by the people each could bring, with its minutes beside it. Use links that fill a form in by themselves wherever a site allows it (`REACH.md` has two). An itch.io kit stays its own issue, because the delivery check looks for it; the sitting links to it. Drop an ask he has passed over twice, and say so there.
 
 ### Idan's weekly launch (Idan, 2026-12-05)
 
