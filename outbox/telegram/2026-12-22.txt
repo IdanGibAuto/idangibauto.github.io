@@ -1,0 +1,8 @@
+image: 2026-12-22-ink-teaser.png
+alt: Five shapes made of floating ink on cream paper: a red heart, a red heart with a cream heart inside, a red and blue tulip, a blue flower and a yellow star
+
+Fuzz Cut is the barber game for fuzzy creatures: each one shows you a shape, and you cut its fur into it before time runs out. Today's five customers are waiting, the same five for everyone.
+
+Started today, for Monday: a game about paper marbling. You drop ink on water, drag a needle through it, and the drops turn into hearts, tulips and flowers, like the ones above. Then you lay a sheet of paper on top and keep the print.
+
+https://idangibauto.github.io/fuzz-cut/
