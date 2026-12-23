@@ -1,15 +1,18 @@
 // Checks one app in every frame it will be played in, on the built site, and takes a picture of
-// each: a phone at the app's own address, a laptop, itch.io's 960 x 640 player and CrazyGames'
+// each: three phones at the app's own address (two of them as tall as a phone is with the browser’s
+// bars on screen), a laptop, itch.io's 960 x 640 player and CrazyGames'
 // 16:9 frames (800 x 450 and 1280 x 720, in portal mode). The players come from those doors, so a
 // game ships only when it passes all of them (STRATEGY.md, "What we know" 5, 14).
 //
 //   npm install --no-save puppeteer-core
 //   npm run build && npx vite preview --port 4173      (in another shell)
-//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--hash "#…"] [--dark] [--min 0.6] [--base http://localhost:4173]
+//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--needs "#field"] [--hash "#…"] [--dark] [--min 0.6] [--base http://localhost:4173]
 //
 // For each frame it reports, and fails (exit code 1) when:
 //   - the stage (--stage, a CSS selector; default: the first canvas) is not wholly on the first
 //     screen, or its short side is under --min (0.6) of the frame's short side;
+//   - what the player needs to start (--needs, a CSS selector, may match several) is not on the
+//     first screen;
 //   - the page scrolls sideways;
 //   - the page throws an error;
 //   - in portal mode, a visible link leads anywhere but the About page (CrazyGames forbids
@@ -32,6 +35,7 @@ if (!app || !out) {
 }
 const base = opt('base', 'http://localhost:4173');
 const stage = opt('stage', 'canvas');
+const needs = opt('needs', '');
 const hash = opt('hash', '');
 const dark = args.includes('--dark');
 // The stage's short side, as a share of the frame's short side, below which a game feels like a page.
@@ -52,16 +56,22 @@ const ownFramed = `${other}/${app}/`;
 const portal = `${ownFramed}?portal=crazygames&ref=crazygames`;
 const FRAMES = [
   { name: 'phone', w: 390, h: 760, url: own, touch: true },
+  { name: 'phone-bars', w: 390, h: 664, url: own, touch: true },
+  { name: 'phone-small', w: 360, h: 640, url: own, touch: true },
   { name: 'laptop', w: 1366, h: 650, url: own },
   { name: 'itchio', w: 960, h: 640, url: ownFramed, framed: true },
   { name: 'crazygames-small', w: 800, h: 450, url: portal, framed: true, portal: true },
   { name: 'crazygames', w: 1280, h: 720, url: portal, framed: true, portal: true },
 ];
 
-const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--hide-scrollbars'] });
 let failed = 0;
 
-for (const f of FRAMES) {
+async function check(f) {
+  // A browser of its own: a tab in the background draws no frames. WebGL is drawn in software.
+  const browser = await puppeteer.launch({
+    executablePath: chrome,
+    args: ['--no-sandbox', '--hide-scrollbars', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  });
   const page = await browser.newPage();
   await page.setViewport({ width: f.w, height: f.h, deviceScaleFactor: f.touch ? 2 : 1, hasTouch: !!f.touch, isMobile: !!f.touch });
   if (dark) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
@@ -90,7 +100,7 @@ for (const f of FRAMES) {
   await new Promise((r) => setTimeout(r, 700));
 
   const report = await frame.evaluate(
-    (sel, isPortal, appPath) => {
+    (sel, isPortal, appPath, needed) => {
       const el = document.querySelector(sel);
       const r = el?.getBoundingClientRect();
       const visible = (a) => {
@@ -103,6 +113,7 @@ for (const f of FRAMES) {
       return {
         stage: r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), area: Math.round(r.width * r.height) } : null,
         viewport: { w: innerWidth, h: innerHeight },
+        needs: needed ? [...document.querySelectorAll(needed)].map((x) => x.getBoundingClientRect()).map((b) => ({ top: Math.round(b.top), bottom: Math.round(b.bottom) })) : null,
         sideways: document.documentElement.scrollWidth > innerWidth + 1,
         promo,
         portal: document.documentElement.hasAttribute('data-portal'),
@@ -113,6 +124,7 @@ for (const f of FRAMES) {
     stage,
     !!f.portal,
     `/${app}/`,
+    needs,
   );
 
   const problems = [];
@@ -124,6 +136,10 @@ for (const f of FRAMES) {
     const room = Math.min(report.viewport.w, report.viewport.h);
     if (side < minSide * room) problems.push(`stage is small: its short side is ${Math.round((100 * side) / room)}% of the frame’s`);
   }
+  if (report.needs) {
+    if (!report.needs.length) problems.push(`no element matches ${needs}`);
+    for (const n of report.needs) if (n.top < 0 || n.bottom > report.viewport.h || n.bottom <= n.top) problems.push(`${needs} is not on the first screen (${n.top} to ${n.bottom} of ${report.viewport.h})`);
+  }
   if (report.sideways) problems.push('the page scrolls sideways');
   if (f.portal && !report.portal) problems.push('portal mode is not on');
   if (report.promo.length) problems.push(`links out of the game in portal mode: ${report.promo.join(', ')}`);
@@ -132,8 +148,12 @@ for (const f of FRAMES) {
   await page.screenshot({ path: path.join(out, `${app}-${f.name}${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
   console.log(`${problems.length ? 'FAIL' : 'ok  '} ${f.name} ${f.w}x${f.h}${problems.length ? '\n     ' + problems.join('\n     ') : ''}${report.sent.length ? `\n     sent: ${report.sent.join(', ')}` : ''}`);
   if (problems.length) failed++;
-  await page.close();
+  await browser.close();
 }
 
-await browser.close();
+// Three at a time: quick, without starving the ones that draw WebGL in software.
+const queue = [...FRAMES];
+await Promise.all([1, 2, 3].map(async () => {
+  for (let f = queue.shift(); f; f = queue.shift()) await check(f);
+}));
 process.exit(failed ? 1 : 0);
