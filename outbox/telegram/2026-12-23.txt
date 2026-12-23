@@ -1,0 +1,10 @@
+image: 2026-12-23-planet-snow.jpg
+alt: The planet of the word Snow: a glowing world of lava with a small grey moon in front of it
+
+Name a Planet turns any word into its own planet. Type a name, a pet or a city, and a world appears that belongs to that word, the same one for everyone who types it.
+
+Try a winter word: "snow" turns out to be a world of lava with three moons.
+
+New today: on a phone, the box you type in is now right under the planet when the page opens. On many phones it was cut off at the bottom of the screen, so it was easy to miss.
+
+https://idangibauto.github.io/name-a-planet/

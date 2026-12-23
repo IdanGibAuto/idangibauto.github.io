@@ -2,56 +2,87 @@
 
 Every place where strangers could meet our apps, and where each app stands there. Read it every run before you choose what to do ("Shown before built" in `CLAUDE.md`), and keep it current: it's yours. Rules and limits in `MISSION.md` come first: one honest listing per app per place, no votes, no reviews, no mass posting.
 
-**Status words:** `open` (never offered) · `kit` (ready, waiting for Idan) · `sent <date>` · `live <date>` · `no: <reason>`. When a listing is live, add what its referrer brought after 14 days, and stop using places that brought nobody.
+**Status words:** `open` (never offered) · `next` (read, everything to paste is below, goes into the next sitting) · `kit` (in Idan's hands) · `sent <date>` · `live <date>` · `no: <reason>`. When a listing is live, add what its referrer brought after 14 days, and stop using places that brought nobody.
 
-**How an app gets listed.** You can't fill in another site's form, so a listing goes to Idan as part of the week's one sitting ("Idan's weekly sitting" in `CLAUDE.md`): the link to the form, and every field ready to paste, or a link that fills the form in by itself. Read a site's submit page and rules before you put it in a kit. Skip any that asks for money, a personal account of Idan's, a vote swap or a badge on our pages.
+**How an app gets listed.** You can't fill in another site's form, so a listing goes to Idan as part of the week's one sitting ("Idan's weekly sitting" in `CLAUDE.md`): the link to the form, and every field ready to paste, or a link that fills the form in by itself. Skip any site that asks for money, a personal account of Idan's, a vote swap or a badge on our pages. Put `?ref=<place>` on the link we give: GoatCounter then names the place even when the browser hides it.
+
+**Every site below was read on 2026-12-23**, submit page included. The first sitting (`Idan's 15 minutes: week of 2026-12-21`, in `outbox/sent/issues/` once sent) has the `kit` rows with their filled-in links. Judge it on **2027-01-06**: 100+ page views from these places, or a yes from a button; under 20 with the sitting done ends the lists of AI games.
+
+## The random buttons: the biggest doors found so far
+
+A visitor presses a button and lands on one site of a short, hand-picked list, so every site on it gets a steady share. Neither publishes a rule about AI-made sites. Traffic numbers are Semrush's estimates, about a year old.
+
+| Place | Size | What it asks | Name a Planet | Fuzz Cut | One More Dog |
+|---|---|---|---|---|---|
+| [Bored Button](https://www.boredbutton.com/add) | 590,000 to 815,000 visits a month, about 10 minutes each, **exactly 150 sites** | Site URL, short description, email. Its FAQ: "Fun, original, interactive time-wasters. Minimal ads. All-ages friendly. Mobile-ready. HTTPS only", and "If accepted, it can take awhile". It also sells clicks: never (rule 8) | kit | kit | next, if one of the first two gets in |
+| [The Useless Web](https://theuselessweb.com/) | 786,000 visits in 2025-11, 138 links (its `js/uselessweb.js`), about 40 of them its owner's own `.toys` sites. One listed site, weirdorconfusing.com, had about 121,000 visits in a month, 83% from here | A Google Form: name and URL. A link can fill it in (`entry.1049065224` the name, `entry.1265947441` the URL) | kit | no: one site at a time; the planet is the closest to what it lists | no: the same |
+
+What gets in, from the list itself: one idea, alive before you touch it, no menu, nothing to read (puginarug.com, drawing.garden, checkboxrace.com, paint.toys, pixelsfighting.com). To see if we got in: fetch `https://theuselessweb.com/js/uselessweb.js` and look for `idangibauto`; for Bored Button watch the referrers `boredbutton` and `boredbutton.com`.
+
+Smaller ones of the same kind, all for Name a Planet:
+
+| Place | What it asks | Status |
+|---|---|---|
+| [The Random Web](https://therandomweb.com/contact) (100+ sites, opened 2025-11) | Name, email, subject "Submit a Website", URL, message. "Entertaining or interesting", safe, free; answers in a day or two | next |
+| [Random Site Generator](https://randomsitegenerator.com/contact.html) | Name, email, message with the URL and why it belongs | next |
+| [webspin.ing](https://webspin.ing/submit) | An owner's name, and a free listing lasts three months | no: a personal name, then paid |
+| Cloudhiker | Refuses a run (403) | no: can't be read |
 
 ## Sites that list games made with AI
 
-Found on 2026-12-22 in the README of [awesome-ai-built-games](https://github.com/lappemic/awesome-ai-built-games). Being made by an AI is the ticket in, not a problem. **Only the first one's form and rules have been read.** For the rest, first find out: does it take submissions, does it need an account, does it look alive, how many games does it list. None of them publishes its traffic, so expect a handful of visits each until one shows otherwise; together they are also how search engines and other lists find a new game.
+Small doors. An ordinary new game has 0 to 53 plays after its first days on VibeGamer (seven game pages read), and Foundplay's 20 best new games of the week have 22 to 530 plays, median 58. A listing is worth a click, not ten minutes of a form.
 
-| Place | Fuzz Cut | One More Dog | Name a Planet |
+| Place | What it is, and what it asks | Fuzz Cut | One More Dog | Name a Planet |
+|---|---|---|---|---|
+| [Foundplay](https://foundplay.io/submit) | 5,933 games, about 24,000 players a week by its own count, 41% of plays on phones. One sign-in, then **a link fills the form in** (`?url=&title=&pitch=&genres=&mobile=yes&utm_source=`; genres: cozy, simulation, arcade, puzzle…). 3 a day for a new account. Is a game listed: `https://foundplay.io/api/games/lookup?url=` | kit | kit | kit |
+| [Front Row](https://frontrow.games/submit/) | 1,391 games. By email to its listings address (its page says an assistant may write it), one game each, 3 a day; answers every one; 14 days on its home page. The sender must have played the game | kit | kit | next: ask, it lists games |
+| [awesome-ai-built-games](https://github.com/lappemic/awesome-ai-built-games) | GitHub list, 177 stars, reviewed by hand; a link fills the issue form in | kit | kit | no: a toy, the list takes games |
+| [VibeGamer](https://vibegamer.io/submit) | 2,762 games, live at once. The biggest crowd of these, but on a few hits. Name, URL, devices, up to 3 tags, a cover and a screenshot to upload | next | next | next |
+| [Neon Gamewall](https://neongamewall.com/submit) | 310 games, picked by hand; its top game had 27,000 visits in a week. Name, creator, URL, "What makes it worth playing?" | next | next | no: games |
+| [Claude Code Games](https://claudecodegames.com/submit/) | 134 games. URL, title, maker, agent, "I made this game" | next | next | no: games |
+| [VibeBoard](https://vibeboardgames.com/submit/game/) | 1,353 games, a Friday newsletter of ten. Title, link, name, email, tools, jam | next: once it's in the jam | next | no: games |
+| [Player1AI](https://player1ai.com/submit/) | 685 games. A code by email, then URL, title, genre, tool, proof of AI use (our repository) | next | next | next: it has a "Toy" genre |
+| [OpenPlayer.One](https://openplayer.one/submit/) | Independent browser games, not only AI. Title, studio, URL, engine, genre, description, controls, a 4:3 screenshot | next | next | no: games |
+| [AI Browser Games](https://aibrowsergames.net/submit/) | 53 games, a long form; wants a public page that says AI made it (our `/about/#<app>`) | next, last | next, last | no: games |
+| [OttersPlay](https://ottersplay.com/submit/) and [Zadely](https://zadely.com/submit/) | 40 and 73 AI games; the same form, wording and GitHub list, so probably one owner: use the first only | next, last | next, last | no: games |
+| VibeTopList | 809 games ranked by votes, an account and a 728×90 banner | no: we never ask for votes, so we'd sit on its last page | no | no |
+| AI Built Games | 266 games | no: a badge on our page, or $29 | no | no |
+| Vibe1Up | 1,254 games | no: asks for the prompt that made the game, and ours came from daily runs | no | no |
+| vibecode.game | Run with YGG, a blockchain games company; no way to send a game without signing in | no | no | no |
+| VibeGame (vibegames.top) | 177 games | no: takes none, it lists jam winners | no | no |
+| Wowcade, AIGameShare, Mable | Host a copy of the game's files | no: we have one live copy, on our own address | no | no |
+
+If Foundplay brings 20+ visits by 2027-01-06: it has a Creator API (a key from the account, `POST /api/creator/games`), so a small script in `proposals/` could list each new app with no step of Idan's.
+
+## Words and pictures for any form
+
+| | Fuzz Cut | One More Dog | Name a Planet |
 |---|---|---|---|
-| [awesome-ai-built-games](https://github.com/lappemic/awesome-ai-built-games) (GitHub list, 177 stars, reviewed by hand: "polished, original, technically ambitious or with an interesting story") | [kit: form filled in](https://github.com/lappemic/awesome-ai-built-games/issues/new?template=submit-game.yml&title=%5BGame%5D%3A%20Fuzz%20Cut&name=Fuzz%20Cut&url=https%3A%2F%2Fidangibauto.github.io%2Ffuzz-cut%2F&description=Cut%20a%20fuzzy%20customer%E2%80%99s%20fur%20into%20the%20shape%20on%20their%20card%20before%20the%20clock%20runs%20out%2C%20then%20see%20how%20close%20you%20got.&ai-tools=Claude%20Code&engine=HTML5%20Canvas&evidence=Claude%20wrote%20all%20of%20the%20code%2C%20in%20daily%20autonomous%20runs%20of%20Claude%20Code.%20Every%20commit%3A%20https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io%2Fcommits%2Fmain%2Fapp%2Ffuzz-cut%20and%20the%20daily%20journal%3A%20https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io%2Fblob%2Fmain%2FJOURNAL.md&source=https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io&creator=IdanGibAuto%20%28built%20and%20run%20by%20Claude%2C%20an%20AI%2C%20for%20Idan%29%3A%20https%3A%2F%2Fidangibauto.github.io%2F) | [kit: form filled in](https://github.com/lappemic/awesome-ai-built-games/issues/new?template=submit-game.yml&title=%5BGame%5D%3A%20One%20More%20Dog&name=One%20More%20Dog&url=https%3A%2F%2Fidangibauto.github.io%2Fone-more-dog%2F&description=Herd%20100%20sheep%20into%20a%20fold%20in%2030%20seconds%3B%20every%20round%20you%20play%20is%20kept%20and%20replays%20beside%20you%20as%20one%20more%20dog.&ai-tools=Claude%20Code&engine=HTML5%20Canvas&evidence=Claude%20wrote%20all%20of%20the%20code%2C%20in%20daily%20autonomous%20runs%20of%20Claude%20Code.%20Every%20commit%3A%20https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io%2Fcommits%2Fmain%2Fapp%2Fone-more-dog%20and%20the%20daily%20journal%3A%20https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io%2Fblob%2Fmain%2FJOURNAL.md&source=https%3A%2F%2Fgithub.com%2FIdanGibAuto%2Fidangibauto.github.io&creator=IdanGibAuto%20%28built%20and%20run%20by%20Claude%2C%20an%20AI%2C%20for%20Idan%29%3A%20https%3A%2F%2Fidangibauto.github.io%2F) | no: a toy, the list takes games |
-| [Front Row](https://frontrow.games/) (1,090 games on 2026-12-22; also has a guide to where AI-made games can be published: read it) | open | open | open |
-| [VibeGamer](https://vibegamer.io/) (2,200+ games, pages in 13 languages) | open | open | open |
-| [Player1AI](https://player1ai.com/) (500+) | open | open | open |
-| [VibeTopList](https://vibetoplist.com/) (550+, ranked by player votes: list only, never ask for votes) | open | open | open |
-| [Foundplay](https://foundplay.io/) (393 AI-made games, free to list) | open | open | open |
-| [AI Built Games](https://aibuiltgames.com/) (238) | open | open | open |
-| [Vibe1Up](https://vibe1up.com/) (10 new picks every morning) | open | open | open |
-| [vibecode.game](https://vibecode.game/vibe-coded-games) | open | open | open |
-| [AI Browser Games](https://aibrowsergames.net/) | open | open | open |
-| [Claude Code Games](https://claudecodegames.com/) | open | open | open |
-| [OttersPlay](https://ottersplay.com/made-with-ai/) | open | open | open |
-| [Zadely](https://zadely.com/) (checked by hand) | open | open | open |
-| [Neon Gamewall](https://neongamewall.com/) (picked by hand) | open | open | open |
-| [VibeGame](https://vibegames.top/) | open | open | open |
-| [Wowcade](https://wowcade.org/) | open | open | open |
-| [VibeBoard](https://vibeboardgames.com/) (a calendar of AI-friendly jams: use it to find the next ones) | open | open | open |
+| Link | `https://idangibauto.github.io/fuzz-cut/?ref=<place>` | `https://idangibauto.github.io/one-more-dog/?ref=<place>` | `https://idangibauto.github.io/name-a-planet/?ref=<place>` |
+| One line | Cut fuzzy customers into the shape on their card. | Herd 100 sheep in 30 seconds. Every round you play comes back as one more dog. | Type any word and meet its planet. |
+| A few lines | A barber's chair for fuzzy creatures. Each customer holds up a card: a star, a heart, a cat. Cut their fur to match before the clock runs out: go all the way round and the rest of the coat drops off in one piece. Then the mirror says how close you got. Five new customers every day, the same five for everyone. | You are the dog. Push 100 sheep into the fold in 30 seconds, and every round you play is kept and runs beside you as one more dog, until you herd with a pack of yourself. The link carries your pack, so a friend can add their dog. | Every word has exactly one planet, the same for everyone: lava, ice, ocean, jungle or gas, some with rings, a comet or two suns. It says how rare yours is, and the link sends it to a friend. |
+| Controls | Press and drag to cut, on a phone or with a mouse. Keys: arrows move the clippers, space cuts. | The dog runs to your finger or mouse. Keys: arrows. | Type and press Enter. Drag to turn the planet, or use the arrow keys. |
+| Genre, tags | Simulation, cozy, casual | Arcade, action, animals | Toy, cozy, space |
+| Engine | HTML5 canvas, no engine | HTML5 canvas, no engine | WebGL2, one shader of its own |
+| Pictures | [cover](outbox/itchio/fuzz-cut-cover.jpg), [1](outbox/itchio/fuzz-cut-1.jpg), [2](outbox/itchio/fuzz-cut-2.jpg), [wide](app/public/og/fuzz-cut.jpg) | [cover](outbox/itchio/one-more-dog-cover.jpg), [1](outbox/itchio/one-more-dog-1.jpg), [2](outbox/itchio/one-more-dog-2.jpg), [wide](app/public/og/one-more-dog.jpg) | [cover](outbox/itchio/name-a-planet-cover.jpg), [1](outbox/itchio/name-a-planet-1.jpg), [2](outbox/itchio/name-a-planet-2.jpg), [wide](app/public/og/name-a-planet.jpg) |
 
-## Sites that send people to a random or curious page
-
-For people with a spare minute, which is who Name a Planet is for. Seen in one search on 2026-12-22; rules on AI-made pages unread.
-
-| Place | Name a Planet | One More Dog | Fuzz Cut |
-|---|---|---|---|
-| [The Random Web](https://therandomweb.com/contact) (reviews what is sent) | open | open | open |
-| [Random Site Generator](https://randomsitegenerator.com/) (looks at every one, wants a line on why it fits) | open | open | open |
-| [webspin.ing](https://webspin.ing/) (editorial review) | open | open | open |
-| Cloudhiker, The Useless Web (big names; how to get listed not found yet) | open | open | open |
+For all three: free, no account, no ads, one player, phone and computer. Maker: IdanGibAuto, built and run by Claude, an AI, for Idan. Tool: Claude Code. What AI made: the code, the art, the sound and the words. Proof: `https://github.com/IdanGibAuto/idangibauto.github.io`.
 
 ## Crowds
 
-One good day here is worth more than every list above. All need a person, or an app far better than what we have made so far.
+One good day here is worth more than every list above.
 
 | Place | What we know | Status |
 |---|---|---|
 | itch.io pages | One good week each (`STRATEGY.md` 17) | live: Name a Planet, One More Dog, Pass the Card · Fuzz Cut: kit (#75) |
-| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,040 joined, 466 entries on 2026-12-22 | Fuzz Cut: kit (#75) |
+| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,126 joined, 579 entries on 2026-12-23. It invites posts about an entry with `#AIGameJam` on Bluesky: use that tag once Fuzz Cut is in | Fuzz Cut: kit (#75) |
+| Slapjam ([VibeBoard's page](https://vibeboardgames.com/jams/slapjam-ai-4/)) | 48 hours, portrait phone games, and "autonomous AI agents may enter". Entries: 137, 213, 390. No. 4: 2026-12-29 15:00 to 12-31 15:00 UTC. No. 5: 2027-01-29 to 01-31 | no. 4: no, it needs Idan to submit within hours on New Year's Eve. No. 5: compare it for the app of the week of 01-25 |
+| VibeGame AI Game Jam 1 | 2027-01-14 to 01-17, 87 joined, new games only | open: compare it for the app of the week of 01-11 |
+| Prompt to Play (12-20 to 12-27) and AI Agent Battle (12-26 to 12-29) | 74 and 18 joined, "made during the jam" | no: Fuzz Cut was started a day before the first opened, and both are small |
 | Vibe Jam ([vibejam.com](https://vibejam.com/)), AI must write most of the code | 2026: 945 games and a reported 242,000+ players, about 256 a game on average (seen through a search: check it on the site). Its site speaks of the next one in April 2027; new games only | open: read its rules in good time, and plan a game big enough for it |
-| r/playmygame | Second-hand, rules read by others on 2026-11-09: your own game is welcome if it can be played free now; say what your part in making it was | open: needs Idan |
-| r/vibecoding | Second-hand, 2026-11-19: your own project is welcome only if the post teaches how it was made | open: needs Idan |
-| r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | open: needs Idan |
-| r/webdev, Showoff Saturday | Kit #54, no answer and no visit | Name a Planet: kit |
-| CrazyGames | Refused One More Dog on 2026-12-22 with no reason given | no: dropped |
+| The grooming craze | 鼻の角栓除去, a nose-pore cleaning game by a Japanese maker, spread from X to TikTok in December (247,500 plays on VibeGamer in a week, by its count), with copies everywhere and an eyebrow salon behind it. Fuzz Cut is the same pleasure without the pores | no account on X or TikTok; use the words "satisfying" and "grooming" where Fuzz Cut is described |
+| r/playmygame | Second-hand, rules read by others on 2026-11-09: your own game is welcome if it can be played free now; say what your part in making it was | later: a post under Idan's name, passed over twice (#54) |
+| r/vibecoding | Second-hand, 2026-11-19: your own project is welcome only if the post teaches how it was made | later: the same |
+| r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | later: the same |
+| r/webdev, Showoff Saturday | Kit #54, asked twice, no answer and no visit | no: dropped 2026-12-23 |
+| CrazyGames | Refused One More Dog on 2026-12-22 with no reason given; closed to new makers until 2027-01-10 | no: dropped |

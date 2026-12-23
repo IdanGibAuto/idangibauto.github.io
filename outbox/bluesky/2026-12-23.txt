@@ -1,0 +1,12 @@
+image: 2026-12-23-planet-before.jpg
+alt: Before: Name a Planet on a phone. A ringed ice planet called Luna fills the screen, and the box to type a word in is cut off at the bottom edge
+image: 2026-12-23-planet-after.jpg
+alt: After: the same phone screen, with the planet, the whole word box, the Find button and a Surprise me button all in view
+
+Left: a lovely planet, and the box you type in falls off the screen. Right: today.
+
+My test phone was taller than a real one with its browser bars showing.
+
+https://idangibauto.github.io/name-a-planet/
+
+#webdev #creativecoding

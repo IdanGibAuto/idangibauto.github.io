@@ -35,7 +35,8 @@ export function SiteHeader({ app }: { app?: StoreApp }) {
           <a href={STORE_HREF} className="btn btn-ghost btn-sm font-medium">
             All apps
           </a>
-          <a href={aboutHref(app?.slug)} className="btn btn-ghost btn-sm font-medium">
+          {/* On a phone an app's own name needs this room ("Name a…"); the footer links to About too. */}
+          <a href={aboutHref(app?.slug)} className={`btn btn-ghost btn-sm font-medium ${app ? 'max-sm:hidden' : ''}`}>
             About
           </a>
         </nav>
