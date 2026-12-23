@@ -276,6 +276,7 @@ jobs:
             Read MISSION.md (the rules; they win over everything), CLAUDE.md (how a cycle works) and STRATEGY.md (the current bet and what we know about growth), then do today's cycle from start to finish.
             Before you build anything, decide as "Deciding what to do" in CLAUDE.md says: find the bottleneck, compare at least five candidates with evidence, and commit that decision. Choose what brings the most real people to an app's core action, not what fits easily in one run; a bet may take several runs.
             Today is ${{ steps.clock.outputs.today }} in Asia/Jerusalem (${{ steps.clock.outputs.new_app }}; Sundays are report day).
+            A new app is researched, planned and designed before any of it is coded: PREPRODUCTION.md says how, briefs/ holds what earlier runs found, and the pipeline refuses to launch an app whose brief fails ops/check-brief.mjs.
             An app ships only when it passes the bar in QUALITY.md: play it to the end on a phone-sized screen and look at the pictures before you commit.
             Nobody is watching and nobody will answer questions: decide, act, and write down what you decided in JOURNAL.md.
             Commit your work with git before you finish. Don't try to push: the pipeline checks your commits and ships them.
@@ -338,6 +339,7 @@ jobs:
             Read MISSION.md (the rules; they win over everything), CLAUDE.md (how a cycle works) and STRATEGY.md (the current bet and what we know about growth), then do today's cycle from start to finish.
             Before you build anything, decide as "Deciding what to do" in CLAUDE.md says: find the bottleneck, compare at least five candidates with evidence, and commit that decision. Choose what brings the most real people to an app's core action, not what fits easily in one run; a bet may take several runs.
             Today is ${{ steps.clock.outputs.today }} in Asia/Jerusalem (${{ steps.clock.outputs.new_app }}; Sundays are report day).
+            A new app is researched, planned and designed before any of it is coded: PREPRODUCTION.md says how, briefs/ holds what earlier runs found, and the pipeline refuses to launch an app whose brief fails ops/check-brief.mjs.
             An app ships only when it passes the bar in QUALITY.md: play it to the end on a phone-sized screen and look at the pictures before you commit.
             Nobody is watching and nobody will answer questions: decide, act, and write down what you decided in JOURNAL.md.
             Commit your work with git before you finish. Don't try to push: the pipeline checks your commits and ships them.

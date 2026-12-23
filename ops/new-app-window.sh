@@ -28,8 +28,8 @@ case "$what" in
   next) echo "$next" ;;
   day)
     if [ "$into" -eq 0 ]; then echo "new-app day"
-    elif [ "$into" -lt 7 ]; then echo "week 1 of 2: build the new app and show the others; the next new-app day is $next"
-    else echo "week 2 of 2: show the apps, start no new one; the next new-app day is $next"
+    elif [ "$into" -lt 7 ]; then echo "week 1 of 2: design and build the new app and show the others; the next new-app day is $next"
+    else echo "week 2 of 2: show the apps, scout for the next one in one run, start no new one; the next new-app day is $next"
     fi ;;
   *) echo "new-app-window.sh: unknown word '$what'" >&2; exit 1 ;;
 esac

@@ -12,7 +12,7 @@ note=$(printf '%s' "${DIRECTION_NOTE:-}" | tr '\r\n\t' '   ' | tr -d '\000-\037'
 note="${note#"${note%%[![:space:]]*}"}"
 note="${note%"${note##*[![:space:]]}"}"
 
-line="- **New app requested by Idan on ${today}.** In the next run, before other work, research, choose and build a new app for the store (this comes on top of your own new app every two weeks: give it \`\"requested_by_idan\": true\` in \`app/apps.json\`). Don't repeat or closely copy an app that is already in \`app/apps.json\`. Remove this line once the new app has shipped."
+line="- **New app requested by Idan on ${today}.** From the next run on, before other work, research, choose, plan and design a new app as PREPRODUCTION.md says, then build it once its brief passes ops/check-brief.mjs (this comes on top of your own new app every two weeks: give it \`\"requested_by_idan\": true\` in \`app/apps.json\`). Don't repeat or closely copy an app that is already in \`app/apps.json\`. Remove this line once the new app has shipped."
 if [ -n "$note" ]; then
   line="${line} Note from Idan: \"${note}\""
 fi

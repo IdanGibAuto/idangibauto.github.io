@@ -1,6 +1,6 @@
 // The new-app limit in guard.sh: one app of Claude's own every two weeks, in
 // windows that start on Monday 2026-12-28 (new-app-window.sh), plus the apps
-// Idan asks for. Each test builds a small git repository and runs the guard.
+// Idan asks for, each with a complete brief (check-brief.mjs). Each test builds a small git repository and runs the guard.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -8,12 +8,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { SCREENS, sampleBrief } from './brief.sample.mjs'
 
 const ops = dirname(fileURLToPath(import.meta.url))
 const TAG = 'VLggYZMFdEfIuKBPd70NtVpqQX-PVGxG_rbzrk9CiCM'
 
 /** Runs the guard over a run that takes the store from `before` to `after` on `today`. */
-function guard({ before, after, today, journal = '# Journal\n' }) {
+function guard({ before, after, today, journal = '# Journal\n', brief = sampleBrief }) {
   const dir = mkdtempSync(join(tmpdir(), 'guard-'))
   const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' }).trim()
   const write = (apps) => {
@@ -24,6 +25,9 @@ function guard({ before, after, today, journal = '# Journal\n' }) {
     for (const { slug } of apps) {
       mkdirSync(join(dir, 'app', slug), { recursive: true })
       writeFileSync(join(dir, 'app', slug, 'index.html'), slug)
+      mkdirSync(join(dir, 'briefs', slug), { recursive: true })
+      for (const name of SCREENS) writeFileSync(join(dir, 'briefs', slug, `${name}.jpg`), 'x')
+      if (brief) writeFileSync(join(dir, `briefs/${slug}.md`), brief(slug))
     }
     git('add', '-A')
     git('commit', '-q', '-m', 'x')
@@ -81,6 +85,14 @@ test('an app Idan asked for comes on top, and does not use up the two weeks', ()
 
 test('two new apps in one run are refused', () => {
   refused(guard({ before: [fuzz], after: [fuzz, marbling, app('twin', '2026-12-28')], today: '2026-12-28' }), /2 new apps added in one run/)
+})
+
+test('an app whose brief is missing or unfinished is refused, also one Idan asked for', () => {
+  const run = { before: [fuzz], after: [fuzz, marbling], today: '2026-12-28' }
+  refused(guard({ ...run, brief: null }), /its brief isn't complete .*briefs\/marbling\.md isn't there/)
+  refused(guard({ ...run, brief: (slug) => sampleBrief(slug).replace('## 4. Prototypes', '## Notes') }), /there is no "## 4\. Prototypes"/)
+  const asked = app('asked', '2027-01-05', { requested_by_idan: true })
+  refused(guard({ before: [marbling], after: [marbling, asked], today: '2027-01-05', journal: '- **New app requested by Idan on 2027-01-05.** Build it.\n', brief: null }), /new app "asked": its brief isn't complete/)
 })
 
 test('new-app-window.sh says where in the two weeks a day is', () => {

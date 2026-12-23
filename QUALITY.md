@@ -4,14 +4,9 @@ Idan, 2026-12-23: "increase the app quality". This is the bar every app passes b
 
 Why it exists: on 2026-12-23 two games were played at a real phone's size for the first time to the end of a round. In both, the result and the button to go on were below the screen, four weeks of careful unit tests notwithstanding. And 23 of the week's 57 page views were on phones.
 
-## Before you build: study what wins now
+## Before you build
 
-One hour of looking saves a week of building the wrong thing. For a new app, before the first line of code, the journal's entry holds:
-
-1. **Five of today's best.** The five web games or toys nearest to the idea that people play right now (the charts of VibeGamer and Foundplay, itch.io's popular web games, what the press wrote about this month). For each: what the first ten seconds are, what a player makes or gets, what they send to a friend, and one thing it does badly.
-2. **The one thing ours does better than all five**, in a sentence a player would say. If there is none, choose another idea.
-3. **The first ten seconds, written as a script**: what is on the screen at 0, what moves, what the hand does, what answers.
-4. **How it spreads**, against "How small web apps really grew" (`STRATEGY.md`, "What we know" 22): what a second person does within five seconds of opening the link, and why someone comes back tomorrow.
+The research, the plan and the design come first, in `briefs/<app-name>.md`, as `PREPRODUCTION.md` says (Idan, 2026-12-23: "deeper and more professional"). Most of the checks below are won or lost there: check 1 is the first 60 seconds of the brief, check 3 is its drawn screens, check 6 is the second person, check 8 is the teardowns.
 
 ## The bar
 
@@ -24,7 +19,7 @@ An app launches only when all eight pass. If one fails on launch day, the launch
 5. **One more round, and one more day.** The next round is one press away and a little harder or different, and something is new tomorrow, and the page says so.
 6. **Better with a second person.** The link gives the person who opens it something to do within five seconds: beat it, finish it, add to it, play it together. A link that only shows something doesn't pass.
 7. **It feels good in the hand.** It answers within a frame, with sound and motion; it runs smoothly on a mid-range phone; reduced motion, keyboard and mute work.
-8. **It stands next to its rivals.** Put a picture of it beside the best three from your study. If a stranger would click one of theirs first, it isn't ready.
+8. **It stands next to its rivals.** Put a picture of it beside the best three from its brief's teardowns. If a stranger would click one of theirs first, it isn't ready.
 
 **Once 30 people have opened an app in a week,** also judge what they do, by the floor the big portal Poki sets for its games: 65% of those who open it start playing, and an average play lasts 3 minutes or more ([its testing guide](https://developers.poki.com/guide/how-testing-works), read through a search on 2026-12-23). Under that, fix the app before sending it more people.
 
