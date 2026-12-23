@@ -36,10 +36,11 @@ export const DOG_SPEED = 12;
 /**
  * Each round's goal, by the dogs working in it (1, 2, … 6, then all of them). Only shown: it changes
  * nothing a link plays. Set from stand-ins on the kind fields (2026-12-17): a newcomer's sweep from
- * below gets a median of 24 home with one dog, 31 with two, 35 with three, so the first goals are
- * reachable by someone who does what the hint says, and the last is the whole flock.
+ * below gets a median of 24 home with one dog, 31 with two, 35 with three. Played on the real page
+ * by a scripted pointer (2026-12-23) the same sweep got 13 to 18, so the first goal is 10: someone
+ * who does what the hint says wins their first round. The last is the whole flock.
  */
-export const GOALS: readonly number[] = [20, 30, 40, 50, 70, 100];
+export const GOALS: readonly number[] = [10, 25, 40, 55, 75, 100];
 
 export function goalFor(dogs: number): number {
   return GOALS[Math.min(Math.max(1, Math.floor(dogs)), GOALS.length) - 1];
@@ -109,6 +110,21 @@ export const KIND_FIELDS: readonly number[] = [
 /** A field for a new flock, from a number in [0, 1). */
 export function kindField(r: number): number {
   return KIND_FIELDS[Math.min(KIND_FIELDS.length - 1, Math.floor(Math.max(0, r) * KIND_FIELDS.length))];
+}
+
+/**
+ * The kind fields where the demo's stand-in dog (view.ts) gets most of the flock home in its 23
+ * seconds: a first visit starts on one of these, so what it watches is what it then plays.
+ */
+export const DEMO_FIELDS: readonly number[] = [
+  1309757276, 226010632, 1204993649, 1697034193, 1718615642, 1126909542,
+  2366824400, 2140813768, 1479265250, 204429183, 1788458060, 2218897875,
+  3184541132, 3402310075, 2114134248, 4168622220, 2767441077, 3006791469,
+];
+
+/** The field of a first visit, from a number in [0, 1). */
+export function firstField(r: number): number {
+  return DEMO_FIELDS[Math.min(DEMO_FIELDS.length - 1, Math.floor(Math.max(0, r) * DEMO_FIELDS.length))];
 }
 
 /** A round with a live dog. `live: false` only replays the pack (what a link's receiver watches first). */

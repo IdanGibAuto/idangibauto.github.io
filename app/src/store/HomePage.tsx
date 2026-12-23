@@ -1,25 +1,39 @@
-// The store's home page (/): every app in apps.json, in its order. Static: no
+// The store's home page (/): every app in apps.json, the newest first. Static: no
 // JavaScript is sent for this page.
 import { AppIcon, Container, FEEDBACK_URL, HeartIcon, PageShell, PlusIcon, SPONSOR_URL, appHref } from '../ui';
 import { isNew, type StoreApp } from './apps';
 import { APPS } from './registry';
 
-function AppTile({ app, fresh }: { app: StoreApp; fresh: boolean }) {
+/** A big tile: the app's own link-preview picture (public/og/<slug>.jpg, which every app has), then its name. */
+function AppTile({ app, fresh, first }: { app: StoreApp; fresh: boolean; first: boolean }) {
   return (
     <a
       href={appHref(app.slug)}
-      className="flex h-full items-center gap-3.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary/50 hover:bg-base-200/60 sm:gap-4 sm:p-5"
+      className="group flex h-full flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 transition-[border-color,box-shadow,transform] duration-200 hover:border-primary/50 hover:shadow-xl motion-safe:hover:-translate-y-0.5"
     >
-      <AppIcon app={app} size="lg" />
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-display text-lg leading-tight font-bold">{app.name}</span>
-          {fresh && <span className="badge badge-secondary badge-sm font-semibold">New</span>}
-        </span>
-        <span className="mt-1 block text-[0.95rem] leading-snug text-base-content/70">{app.tagline}</span>
+      <span className="block aspect-[1200/630] overflow-hidden bg-base-200">
+        <img
+          src={`/og/${app.slug}.jpg`}
+          alt=""
+          width={1200}
+          height={630}
+          loading={first ? 'eager' : 'lazy'}
+          decoding="async"
+          className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+        />
       </span>
-      <span className="app-open btn btn-primary btn-sm rounded-full px-4" aria-hidden="true">
-        Open
+      <span className="flex flex-1 items-center gap-3.5 p-4 sm:p-5">
+        <AppIcon app={app} size="md" />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display text-lg leading-tight font-bold">{app.name}</span>
+            {fresh && <span className="badge badge-secondary badge-sm font-semibold">New</span>}
+          </span>
+          <span className="mt-0.5 block text-[0.95rem] leading-snug text-base-content/70">{app.tagline}</span>
+        </span>
+        <span className="app-open btn btn-primary btn-sm rounded-full px-4" aria-hidden="true">
+          Open
+        </span>
       </span>
     </a>
   );
@@ -77,12 +91,13 @@ function SponsorBand() {
 export default function HomePage() {
   // "New" badges are decided when the site is built, which happens every day.
   const today = new Date();
+  const newestFirst = [...APPS].sort((a, b) => b.launched.localeCompare(a.launched));
   return (
     <PageShell>
       <Container>
-        <section className="pt-14 pb-10 sm:pt-24 sm:pb-14">
-          <h1 className="text-6xl leading-[0.95] font-bold tracking-tight sm:text-8xl">Free apps</h1>
-          <p className="mt-5 max-w-xl text-lg text-base-content/70 sm:text-xl">
+        <section className="pt-8 pb-6 sm:pt-14 sm:pb-10">
+          <h1 className="text-5xl leading-[0.95] font-bold tracking-tight sm:text-7xl">Free apps</h1>
+          <p className="mt-3 max-w-xl text-lg text-base-content/70 sm:mt-4 sm:text-xl">
             Small web apps, free to use. No account, no ads, nothing to install.
           </p>
         </section>
@@ -91,21 +106,21 @@ export default function HomePage() {
           <h2 id="apps-title" className="sr-only">
             The apps
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {APPS.map((app) => (
+          <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+            {newestFirst.map((app, i) => (
               <li key={app.slug}>
-                <AppTile app={app} fresh={isNew(app, today)} />
+                <AppTile app={app} fresh={isNew(app, today)} first={i < 2} />
               </li>
             ))}
-            <li>
-              <SuggestTile />
-            </li>
           </ul>
         </section>
 
-        <aside aria-label="Sponsor" className="mt-4">
-          <SponsorBand />
-        </aside>
+        <div className="mt-4 grid gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
+          <SuggestTile />
+          <aside aria-label="Sponsor">
+            <SponsorBand />
+          </aside>
+        </div>
       </Container>
     </PageShell>
   );

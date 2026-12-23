@@ -8,7 +8,9 @@ import {
   createRound,
   decodePack,
   encodePack,
+  DEMO_FIELDS,
   KIND_FIELDS,
+  firstField,
   kindField,
   goalFor,
   SHEEP,
@@ -22,6 +24,7 @@ import {
   type Pack,
   type Round,
 } from './game';
+import { demoTick } from './view';
 
 /** Plays a whole round with the stand-in player from flock.ts driving the live dog. */
 function play(pack: Pack, lane: [number, number] = [0, 1]): Round {
@@ -135,12 +138,12 @@ describe('a pack in a link', () => {
 
 describe('goals', () => {
   it('rise with the dogs and end at the whole flock', () => {
-    expect(goalFor(1)).toBe(20);
-    expect(goalFor(2)).toBe(30);
+    expect(goalFor(1)).toBe(10);
+    expect(goalFor(2)).toBe(25);
     for (let d = 2; d <= MAX_DOGS + 1; d++) expect(goalFor(d)).toBeGreaterThanOrEqual(goalFor(d - 1));
     expect(goalFor(MAX_DOGS)).toBe(SHEEP);
     expect(goalFor(MAX_DOGS + 1)).toBe(SHEEP);
-    expect(goalFor(0)).toBe(20);
+    expect(goalFor(0)).toBe(10);
   });
 });
 
@@ -164,5 +167,22 @@ describe('kind fields', () => {
     expect(kindField(0)).toBe(KIND_FIELDS[0]);
     expect(kindField(0.9999)).toBe(KIND_FIELDS[KIND_FIELDS.length - 1]);
     expect(new Set(KIND_FIELDS).size).toBe(KIND_FIELDS.length);
+  });
+});
+
+describe('the demo a first visit watches', () => {
+  it('starts on kind fields, and its dog gets most of the flock home there', () => {
+    for (const seed of DEMO_FIELDS) expect(KIND_FIELDS).toContain(seed);
+    for (const seed of [DEMO_FIELDS[0], DEMO_FIELDS[8], DEMO_FIELDS[17]]) {
+      const round = createRound(newPack(seed));
+      while (round.tick < 1380) demoTick(round);
+      expect(scoreOf(round).home).toBeGreaterThanOrEqual(50);
+    }
+  });
+
+  it('deals every first field, and only those', () => {
+    expect(firstField(0)).toBe(DEMO_FIELDS[0]);
+    expect(firstField(0.9999)).toBe(DEMO_FIELDS[DEMO_FIELDS.length - 1]);
+    expect(firstField(1)).toBe(DEMO_FIELDS[DEMO_FIELDS.length - 1]);
   });
 });

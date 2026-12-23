@@ -60,6 +60,47 @@ export function drawCard(canvas: HTMLCanvasElement, shapeId: string, colour: str
   ctx.globalCompositeOperation = 'source-over';
 }
 
+/**
+ * The card's shape as a line, the size of the chair's square: white with a dark edge, so it reads on
+ * the fur and on the wall. The shape is drawn a little larger, then hollowed out by itself.
+ */
+function outlineOf(shapeId: string, px: number): HTMLCanvasElement {
+  const { inside } = shapeOf(shapeId);
+  const layer = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = px;
+    return c;
+  };
+  const shape = layer();
+  const s = shape.getContext('2d')!;
+  const image = s.createImageData(px, px);
+  for (let j = 0; j < px; j++) {
+    for (let i = 0; i < px; i++) {
+      if (inside((i + 0.5) / px - FACE.x, FACE.y - (j + 0.5) / px)) image.data[(j * px + i) * 4 + 3] = 255;
+    }
+  }
+  s.putImageData(image, 0, 0);
+  const line = (width: number, colour: string) => {
+    const c = layer();
+    const g = c.getContext('2d')!;
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      g.drawImage(shape, Math.cos(a) * width, Math.sin(a) * width);
+    }
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(shape, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = colour;
+    g.fillRect(0, 0, px, px);
+    return c;
+  };
+  const out = layer();
+  const o = out.getContext('2d')!;
+  o.drawImage(line(px * 0.012, 'rgba(29,27,46,0.55)'), 0, 0);
+  o.drawImage(line(px * 0.0075, '#ffffff'), 0, 0);
+  return out;
+}
+
 export interface ChairView {
   /** The fur as it is now. */
   grid: Grid;
@@ -67,6 +108,8 @@ export interface ChairView {
   destroy(): void;
   /** Stops the clippers (time is up); the coat stays on screen. */
   freeze(): void;
+  /** The mirror: the card's shape drawn over the coat, so the misses show, and a hop from a customer who likes it. */
+  reveal(shapeId: string, percent: number): void;
   /** A small picture of the customer as they look now, without the clippers, for the day's row. */
   portrait(px?: number): string;
 }
@@ -124,6 +167,10 @@ export function createChairView(
   let then = performance.now();
   let clock = 0;
   let flinch = 0;
+  /** The card's outline over the coat once the mirror is up, when it went up, and how happy the customer is (0 to 1). */
+  let outline: HTMLCanvasElement | null = null;
+  let shownAt = 0;
+  let joy = 0;
 
   function resize() {
     const box = canvas.getBoundingClientRect();
@@ -393,13 +440,23 @@ export function createChairView(
     ctx.beginPath();
     ctx.ellipse(S * 0.5, S * 0.93, S * 0.3, S * 0.035, 0, 0, Math.PI * 2);
     ctx.fill();
-    const breath = opts.calm ? 1 : 1 + Math.sin(clock * 2.2) * 0.006 + flinch * 0.012;
+    // In the mirror: two hops from a happy customer, higher the better the cut, a sag from the others.
+    const since = outline ? clock - shownAt : 0;
+    const hopping = outline && joy > 0 && !opts.calm && since > 0.25 && since < 1.45;
+    const hop = hopping ? Math.abs(Math.sin(((since - 0.25) / 0.6) * Math.PI)) * joy * 0.055 * (since < 0.85 ? 1 : 0.55) : 0;
+    const sag = outline && joy === 0 && !opts.calm ? Math.min(1, since * 2) * 0.025 : 0;
+    const breath = (opts.calm ? 1 : 1 + Math.sin(clock * 2.2) * 0.006 + flinch * 0.012) + sag - hop * 0.35;
     ctx.save();
-    ctx.translate(S * 0.5, S * 0.5);
+    ctx.translate(S * 0.5, S * (0.5 - hop + sag * 0.8));
     ctx.scale(breath, 2 - breath);
     ctx.translate(-S * 0.5, -S * 0.5);
     ctx.drawImage(coat, 0, 0);
     face(ctx, S);
+    if (outline) {
+      ctx.globalAlpha = opts.calm ? 1 : Math.min(1, since / 0.3);
+      ctx.drawImage(outline, 0, 0, S, S);
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
     falling = falling.filter((f) => f.age < 0.85);
     for (const f of falling) {
@@ -426,6 +483,11 @@ export function createChairView(
       frozen = true;
       pointer.down = false;
       onBlur();
+    },
+    reveal(shapeId: string, percent: number) {
+      outline = outlineOf(shapeId, Math.max(320, size));
+      shownAt = clock;
+      joy = percent >= 75 ? Math.min(1, 0.45 + (percent - 75) / 35) : 0;
     },
     portrait(px = 160) {
       // The coat and a smiling face, without the clippers or anything falling.

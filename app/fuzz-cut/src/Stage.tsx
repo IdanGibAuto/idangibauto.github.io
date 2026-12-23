@@ -31,7 +31,9 @@ const article = (name: string) => (/^[aeiou]/.test(name) ? `an ${name}` : `a ${n
 
 export function Stage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLCanvasElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
   const viewRef = useRef<ChairView | null>(null);
   const soundRef = useRef<ReturnType<typeof createSound> | null>(null);
   const startedAt = useRef(0);
@@ -81,14 +83,22 @@ export function Stage() {
 
   const customer = day[n];
 
+  // The customer in the mirror, and the next one, are the point: never leave them above the screen.
+  const backToChair = () => {
+    const wrap = wrapRef.current;
+    if (wrap && wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
   const finish = useCallback(() => {
     const view = viewRef.current;
     if (!view || !customer || finished.current) return;
     finished.current = true;
     view.freeze();
+    backToChair();
     const v = mirror(view.grid, targetOf(shapeOf(customer.shape)));
     const tip = tipFor(v.percent);
     const cut: Cut = { percent: v.percent, tip, words: wordsFor(v), portrait: view.portrait(160) };
+    view.reveal(customer.shape, v.percent);
     setCuts((c) => [...c, cut]);
     setPhase('mirror');
     soundRef.current?.coins(tip);
@@ -163,7 +173,13 @@ export function Stage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
+  // The way on has the focus (Enter goes on), without the page jumping to it.
+  useEffect(() => {
+    if (phase === 'mirror') nextRef.current?.focus({ preventScroll: true });
+  }, [phase]);
+
   const next = () => {
+    backToChair();
     if (n + 1 >= day.length) {
       setPhase('done');
       return;
@@ -215,11 +231,24 @@ export function Stage() {
 
   return (
     <div className="fc-stage" data-phase={phase}>
-      <div className="fc-chair-wrap">
+      <div className="fc-chair-wrap" ref={wrapRef}>
+        <div className="fc-top">
+          <span className="fc-day">
+            {seed === null ? 'Fuzz Cut' : dayName(seed)}
+            <span className="fc-dots" role="img" aria-label={phase === 'done' ? 'All five done' : `Customer ${n + 1} of ${day.length || 5}`}>
+              {Array.from({ length: day.length || 5 }, (_, i) => (
+                <i key={i} data-now={phase !== 'done' && i === n ? '' : undefined} data-done={cuts[i] ? '' : undefined} />
+              ))}
+            </span>
+          </span>
+          <button type="button" className="fc-sound" onClick={toggleSound} aria-pressed={soundOn}>
+            Sound {soundOn ? 'on' : 'off'}
+          </button>
+        </div>
         <canvas ref={canvasRef} className="fc-chair" aria-label={customer && shape ? `${customer.name}, a fuzzy customer, in the chair. Drag across the fur to cut it, or use the arrow keys and hold the space bar.` : 'The chair'} />
         {phase === 'seat' && customer && (
           <p className="fc-hint" aria-hidden="true">
-            Press and drag to cut
+            {shape ? `Press and drag: cut ${article(shape.name)}` : 'Press and drag to cut'}
           </p>
         )}
         {phase === 'done' && (
@@ -237,13 +266,6 @@ export function Stage() {
       </div>
 
       <div className="fc-side">
-        <div className="flex items-center justify-between gap-2 text-sm text-base-content/70">
-          <span>{seed === null ? 'Fuzz Cut' : `${dayName(seed)} · ${phase === 'done' ? 'all done' : `customer ${n + 1} of ${day.length || 5}`}`}</span>
-          <button type="button" className="btn btn-ghost btn-xs rounded-full" onClick={toggleSound} aria-pressed={soundOn}>
-            Sound {soundOn ? 'on' : 'off'}
-          </button>
-        </div>
-
         {phase !== 'done' && (
           <>
             <div className="fc-order">
@@ -258,14 +280,16 @@ export function Stage() {
             {phase !== 'mirror' && (
               <div className="fc-clock" aria-live="off">
                 <span className={`fc-seconds ${phase === 'cut' && seconds <= 5 ? 'fc-hurry' : ''}`}>{seconds}</span>
-                <span className="text-sm text-base-content/70">{phase === 'seat' ? 'seconds, from your first cut' : 'seconds left'}</span>
-                <progress className="progress progress-primary w-full" value={left} max={customer?.seconds ?? 1} />
+                <span className="text-sm text-base-content/70">
+                  seconds<span className="fc-long">{phase === 'seat' ? ', from your first cut' : ' left'}</span>
+                </span>
               </div>
             )}
+            {phase !== 'mirror' && <progress className="fc-bar progress progress-primary w-full" value={left} max={customer?.seconds ?? 1} aria-hidden="true" />}
 
-            {phase === 'seat' && <p className="text-sm text-base-content/80">Cut round the shape on the card. Fur cut loose falls off in one piece. The face can’t be cut.</p>}
+            {phase === 'seat' && <p className="fc-how text-sm text-base-content/80">Cut round the shape on the card. Fur cut loose falls off in one piece. The face can’t be cut.</p>}
             {phase === 'cut' && (
-              <button type="button" className="btn btn-outline rounded-full" onClick={finish}>
+              <button type="button" className="fc-how btn btn-outline rounded-full" onClick={finish}>
                 Done, show the mirror
               </button>
             )}
@@ -287,7 +311,7 @@ export function Stage() {
                     Theirs: {rival[n]}%. {last.percent > rival[n] ? 'You cut it better.' : last.percent < rival[n] ? 'They cut it better.' : 'A tie.'}
                   </p>
                 )}
-                <button type="button" className="btn btn-primary rounded-full" onClick={next} autoFocus>
+                <button type="button" className="fc-next btn btn-primary rounded-full" onClick={next} ref={nextRef}>
                   {n + 1 >= day.length ? 'See your day' : 'Next customer'}
                 </button>
               </div>
@@ -296,7 +320,7 @@ export function Stage() {
         )}
 
         {phase === 'done' && (
-          <div className="fc-mirror">
+          <div className="fc-mirror fc-over">
             <p className="fc-percent">
               {total(percents)} <span>of 500</span>
             </p>
@@ -320,7 +344,7 @@ export function Stage() {
                 </button>
               </div>
             )}
-            {!portal && <p className="text-sm text-base-content/70">Whoever opens it gets the same five customers and your scores to beat.</p>}
+            {!portal && <p className="text-sm text-base-content/70">Whoever opens it gets the same five and your scores to beat. Five new customers sit down tomorrow.</p>}
             <button type="button" className="btn btn-ghost rounded-full" onClick={anotherDay}>
               <ShuffleIcon className="h-4 w-4" /> Another five customers
             </button>
