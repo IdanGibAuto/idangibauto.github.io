@@ -51,24 +51,26 @@ if git cat-file -e "$BASE_SHA:app/apps.json" 2> /dev/null; then
     git cat-file -e "HEAD:app/$slug/index.html" 2> /dev/null || problems+=("app/$slug/index.html is gone (apps are never removed)")
   done
 
-  # One new app a week (Monday to Sunday, Asia/Jerusalem time), chosen by
-  # Claude, plus any app Idan asked for with "New app" (marked
-  # "requested_by_idan": true). "launched" in app/apps.json is the date that
-  # counts. Never two new apps in one run.
+  # One new app every two weeks (windows of 14 days from Monday 2026-12-28,
+  # Asia/Jerusalem time: new-app-window.sh), chosen by Claude, plus any app Idan
+  # asked for with "New app" (marked "requested_by_idan": true). "launched" in
+  # app/apps.json is the date that counts. Never two new apps in one run.
   new_slugs=$(comm -13 <(printf '%s\n' $before | sort -u) <(printf '%s\n' $after | sort -u) | grep . || true)
   new_count=$(printf '%s\n' "$new_slugs" | grep -c . || true)
   if [ "$new_count" -gt 1 ]; then
     problems+=("$new_count new apps added in one run ($(echo $new_slugs)); add one at a time")
   elif [ "$new_count" -eq 1 ]; then
-    dow=$(TZ=Asia/Jerusalem date +%u)
-    week_start=$(TZ=Asia/Jerusalem date -d "-$((dow - 1)) days" +%F)
+    window="$(dirname "$0")/new-app-window.sh"
+    window_start=$(bash "$window" start ${GUARD_TODAY:-})
+    window_next=$(bash "$window" next ${GUARD_TODAY:-})
+    [ -n "$window_start" ] || problems+=("could not work out the two-week window for new apps (new-app-window.sh)")
     requested=$(git show "HEAD:app/apps.json" | jq -r --arg s "$new_slugs" '.apps[] | select(.slug == $s) | .requested_by_idan == true' 2> /dev/null || echo false)
     if [ "$requested" = "true" ]; then
       git show "$BASE_SHA:JOURNAL.md" 2> /dev/null | grep -q '^- \*\*New app requested by Idan on ' \
         || problems+=("new app \"$new_slugs\" is marked requested_by_idan, but the journal has no \"New app requested by Idan\" line")
     else
-      weekly=$(git show "$BASE_SHA:app/apps.json" | jq -r --arg w "$week_start" '[.apps[]? | select((.launched // "") >= $w and .requested_by_idan != true) | .slug] | join(", ")' 2> /dev/null || true)
-      [ -z "$weekly" ] || problems+=("new app \"$new_slugs\": this week's new app ($weekly) already launched on or after $week_start; the next one waits for Monday")
+      already=$(git show "$BASE_SHA:app/apps.json" | jq -r --arg w "$window_start" '[.apps[]? | select((.launched // "") >= $w and .requested_by_idan != true) | .slug] | join(", ")' 2> /dev/null || true)
+      [ -z "$already" ] || problems+=("new app \"$new_slugs\": these two weeks' new app ($already) already launched on or after $window_start; the next one waits for Monday $window_next")
     fi
   fi
 fi
