@@ -26,7 +26,7 @@ export interface StoreApp {
   launched: string;
   /**
    * Optional: true when Idan asked for this app with "New app". Such an app
-   * comes on top of Claude's one new app a week (the pipeline's guard checks).
+   * comes on top of Claude's one new app every two weeks (the pipeline's guard checks).
    */
   requested_by_idan?: boolean;
   /** What counts as this app's core action (its `core-action/<slug>` event). */
