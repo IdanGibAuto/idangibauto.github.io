@@ -23,6 +23,9 @@
 //   --click "#start"    click this before recording (may repeat, in order).
 //   --type "#title=Hi"  type into a field before recording (may repeat).
 //   --wait 600          ms to wait after loading and clicking, before recording.
+//   --before act.mjs    a module like --script's that runs BEFORE recording:
+//                       to play the app up to the moment the clip is about
+//                       (a later round, a finished drawing).
 //   --script act.mjs    a module whose default export runs WHILE recording:
 //                       export default async ({ page, sleep, width, height }) => { … }
 //                       (width and height in CSS pixels). Use it to drag,
@@ -71,6 +74,7 @@ function parseArgs(argv) {
     else if (a === '--click') opts.click.push(next());
     else if (a === '--type') opts.type.push(next());
     else if (a === '--wait') opts.wait = Number(next());
+    else if (a === '--before') opts.before = next();
     else if (a === '--script') opts.script = next();
     else if (a === '--poster') opts.poster = next();
     else if (a === '--sheet') opts.sheet = next();
@@ -85,7 +89,7 @@ function parseArgs(argv) {
   if (!opts.url || !opts.out || !m || !(opts.scale > 0) || !['.mp4', '.gif'].includes(ext)
       || !(opts.seconds >= 2 && opts.seconds <= 30) || (opts.poster && !/\.jpe?g$/i.test(opts.poster))
       || (opts.sheet && !/\.jpe?g$/i.test(opts.sheet))) {
-    console.error('Usage: node scripts/clip.mjs <url> <out.mp4|out.gif> [--size 1080x1350] [--scale 2] [--seconds 8] [--click css] [--type "css=text"] [--wait ms] [--script act.mjs] [--poster out.jpg] [--sheet sheet.jpg] [--dark] [--max-kb 1900]');
+    console.error('Usage: node scripts/clip.mjs <url> <out.mp4|out.gif> [--size 1080x1350] [--scale 2] [--seconds 8] [--click css] [--type "css=text"] [--wait ms] [--before act.mjs] [--script act.mjs] [--poster out.jpg] [--sheet sheet.jpg] [--dark] [--max-kb 1900]');
     process.exit(2);
   }
   // H.264 in yuv420p needs even sides.
@@ -128,11 +132,15 @@ if (!chrome) {
   process.exit(1);
 }
 ffmpeg(['-version']);
-const act = opts.script ? (await import(pathToFileURL(path.resolve(opts.script)).href)).default : null;
-if (opts.script && typeof act !== 'function') {
-  console.error(`${opts.script} must export a default async function ({ page, sleep, width, height }).`);
+async function loadAct(file) {
+  if (!file) return null;
+  const run = (await import(pathToFileURL(path.resolve(file)).href)).default;
+  if (typeof run === 'function') return run;
+  console.error(`${file} must export a default async function ({ page, sleep, width, height }).`);
   process.exit(2);
 }
+const act = await loadAct(opts.script);
+const before = await loadAct(opts.before);
 
 const css = { width: Math.round(opts.width / opts.scale), height: Math.round(opts.height / opts.scale) };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'));
@@ -190,8 +198,12 @@ try {
   let seconds;
   if (opts.steady) {
     const step = () => page.evaluate(() => window.__clipStep());
+    const unseen = async (ms) => {
+      for (let i = 0; i < Math.round(ms / (1000 / 60)); i++) await step();
+    };
+    if (before) await before({ page, sleep: unseen, width: css.width, height: css.height });
     // The wait, in the page's time: it settles before the clip starts.
-    for (let i = 0; i < Math.round(opts.wait / (1000 / 60)); i++) await step();
+    await unseen(opts.wait);
     const capture = async () => {
       await step();
       await step();
@@ -205,6 +217,7 @@ try {
     while (frames.length < Math.min(30, opts.seconds) * FPS) await capture();
     seconds = frames.length / FPS;
   } else {
+    if (before) await before({ page, sleep, width: css.width, height: css.height });
     await sleep(opts.wait);
     // Chrome sends a frame each time the page paints; the clip holds the last
     // one between paints, so a still moment costs nothing.

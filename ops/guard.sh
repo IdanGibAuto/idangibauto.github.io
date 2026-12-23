@@ -72,6 +72,10 @@ if git cat-file -e "$BASE_SHA:app/apps.json" 2> /dev/null; then
       already=$(git show "$BASE_SHA:app/apps.json" | jq -r --arg w "$window_start" '[.apps[]? | select((.launched // "") >= $w and .requested_by_idan != true) | .slug] | join(", ")' 2> /dev/null || true)
       [ -z "$already" ] || problems+=("new app \"$new_slugs\": these two weeks' new app ($already) already launched on or after $window_start; the next one waits for Monday $window_next")
     fi
+    # Its research, plan and design were done before the build (Idan,
+    # 2026-12-23): briefs/<app>.md has every part PREPRODUCTION.md asks for.
+    brief=$(node "$(dirname "$0")/check-brief.mjs" "$new_slugs" 2>&1) \
+      || problems+=("new app \"$new_slugs\": its brief isn't complete (PREPRODUCTION.md): $(printf '%s' "$brief" | head -6 | tr '\n' ' ')")
   fi
 fi
 
