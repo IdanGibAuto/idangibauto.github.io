@@ -29,7 +29,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : args[i + 1];
 };
-if (!app || !out) {
+if (!app || !out || out.startsWith('--')) {
   console.error('Usage: node scripts/frames.mjs <app-name> <out-dir> [--stage <selector>] [--hash "#…"] [--dark] [--base <url>]');
   process.exit(2);
 }

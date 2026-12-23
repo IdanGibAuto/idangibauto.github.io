@@ -6,7 +6,7 @@
 //   cd app && npm install --no-save puppeteer-core
 //   npx vite --port 5173 --strictPort        (in the background)
 //   node scripts/fuzz-lab.mjs <out-prefix> [WIDTHxHEIGHT] [day seed] [wobble] [dark|light] [og.jpg]
-// With og.jpg it also saves the day’s row and score as a 1200×630 link preview (public/og/).
+// With og.jpg it also saves the day’s row and score as a 1200×630 picture; the link preview itself (public/og/) is drawn by fuzz-cover.mjs.
 // Options after those: --cover <file.jpg> [--cover-at <customer 0-4>] saves a 1260×1000 picture of the chair
 // just after that customer’s cut, as the coat drops (an itch.io cover); --jpg saves the pictures as JPEG.
 import puppeteer from 'puppeteer-core';

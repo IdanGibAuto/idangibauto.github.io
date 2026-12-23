@@ -129,7 +129,7 @@ Two themes, `idangibauto` (light) and `idangibauto-dark` (used when the device a
 
 ## Rules
 
-- Mobile first: design for a 390 px wide phone, then add `sm:` and `lg:` for larger screens. Check both, in light and in dark.
+- Mobile first: design for a 390 px wide phone, then add `sm:` and `lg:` for larger screens. Check both, in light and in dark. With the browser’s bars showing, a phone gives a page only about 390 × 664, or 360 × 640: what a visitor needs to start must be on that first screen. `node scripts/frames.mjs <app> <out-dir> --stage <selector> --needs <selector>` checks it.
 - Every control has a visible label or an `aria-label`, works with the keyboard and shows the focus ring. Don't remove outlines.
 - In the frame and the controls, motion only as an answer to what the person did (opening, saving). Respect `prefers-reduced-motion` everywhere.
 - In the frame and the controls: no separators made of dots or dashes between links, no all-caps labels, no decorative gradients. An app's stage (below) has its own art.
