@@ -6,13 +6,17 @@
 //
 //   npm install --no-save puppeteer-core
 //   npm run build && npx vite preview --port 4173      (in another shell)
-//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--needs "#field"] [--hash "#…"] [--dark] [--min 0.6] [--base http://localhost:4173]
+//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--needs "#field"] [--play scripts/acts/<app>.mjs] [--only phone,phone-small] [--hash "#…"] [--dark] [--min 0.6] [--base http://localhost:4173]
 //
 // For each frame it reports, and fails (exit code 1) when:
 //   - the stage (--stage, a CSS selector; default: the first canvas) is not wholly on the first
 //     screen, or its short side is under --min (0.6) of the frame's short side;
 //   - what the player needs to start (--needs, a CSS selector, may match several) is not on the
 //     first screen;
+//   - with --play, a round played to its end leaves the result or the button to go on off the
+//     screen: --play names an act in scripts/acts/ that plays one round, and says which elements
+//     (its `result`) a player must see then without scrolling. It also saves a picture of that
+//     moment (<app>-<frame>-result.jpg);
 //   - the page scrolls sideways;
 //   - the page throws an error;
 //   - in portal mode, a visible link leads anywhere but the About page (CrazyGames forbids
@@ -21,6 +25,7 @@
 // The itch.io and CrazyGames frames load the app in an iframe on another origin, as they do.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const args = process.argv.slice(2);
@@ -30,7 +35,7 @@ const opt = (name, fallback) => {
   return i === -1 ? fallback : args[i + 1];
 };
 if (!app || !out || out.startsWith('--')) {
-  console.error('Usage: node scripts/frames.mjs <app-name> <out-dir> [--stage <selector>] [--hash "#…"] [--dark] [--base <url>]');
+  console.error('Usage: node scripts/frames.mjs <app-name> <out-dir> [--stage <selector>] [--needs <selector>] [--play scripts/acts/<app>.mjs] [--only <frames>] [--hash "#…"] [--dark] [--base <url>]');
   process.exit(2);
 }
 const base = opt('base', 'http://localhost:4173');
@@ -40,6 +45,9 @@ const hash = opt('hash', '');
 const dark = args.includes('--dark');
 // The stage's short side, as a share of the frame's short side, below which a game feels like a page.
 const minSide = Number(opt('min', '0.6'));
+// One round, played: { default: async ({ frame, page, sleep }) => string[] of problems, result: selector }.
+const act = opt('play', '') ? await import(pathToFileURL(path.resolve(opt('play', ''))).href) : null;
+const only = opt('only', '') ? opt('only', '').split(',') : null;
 fs.mkdirSync(out, { recursive: true });
 
 const chrome = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
@@ -146,13 +154,29 @@ async function check(f) {
   for (const e of errors) problems.push(`page error: ${e}`);
 
   await page.screenshot({ path: path.join(out, `${app}-${f.name}${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
+  if (act) {
+    problems.push(...(await act.default({ frame, page, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) })));
+    const seen = await frame.evaluate((sel) => {
+      return sel.split(',').map((x) => {
+        const el = document.querySelector(x.trim());
+        const b = el?.getBoundingClientRect();
+        return { sel: x.trim(), found: !!el, top: Math.round(b?.top ?? 0), bottom: Math.round(b?.bottom ?? 0), h: innerHeight };
+      });
+    }, act.result);
+    for (const e of seen) {
+      if (!e.found) problems.push(`after a round, nothing matches ${e.sel}`);
+      else if (e.top < 0 || e.bottom > e.h + 1) problems.push(`after a round, ${e.sel} is not on the screen (${e.top} to ${e.bottom} of ${e.h})`);
+    }
+    for (const e of errors) if (!problems.includes(`page error: ${e}`)) problems.push(`page error: ${e}`);
+    await page.screenshot({ path: path.join(out, `${app}-${f.name}-result${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
+  }
   console.log(`${problems.length ? 'FAIL' : 'ok  '} ${f.name} ${f.w}x${f.h}${problems.length ? '\n     ' + problems.join('\n     ') : ''}${report.sent.length ? `\n     sent: ${report.sent.join(', ')}` : ''}`);
   if (problems.length) failed++;
   await browser.close();
 }
 
 // Three at a time: quick, without starving the ones that draw WebGL in software.
-const queue = [...FRAMES];
+const queue = FRAMES.filter((f) => !only || only.includes(f.name));
 await Promise.all([1, 2, 3].map(async () => {
   for (let f = queue.shift(); f; f = queue.shift()) await check(f);
 }));

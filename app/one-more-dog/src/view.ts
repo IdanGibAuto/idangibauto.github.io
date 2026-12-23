@@ -8,8 +8,8 @@
 // The meadow is the app's own art: an evening field seen from above, long shadows, a wooden
 // fold, and a ribbon behind every dog in its coat's colour. It looks the same in light and dark.
 
-import { TICKS_PER_SECOND, pathAt, rng, type Vec } from './flock';
-import { createRound, nextPack, scoreOf, secondsLeft, tickRound, type Pack, type Round, type Score } from './game';
+import { PATH_EVERY, TICKS_PER_SECOND, drover, pathAt, rng, type Vec } from './flock';
+import { DEMO_FIELDS, createRound, nextPack, scoreOf, secondsLeft, tickRound, type Pack, type Round, type Score } from './game';
 
 /** A coat for each dog of a pack, in the order they joined: body, patch, ribbon. */
 export const COATS: { body: string; patch: string; ribbon: string; name: string }[] = [
@@ -48,6 +48,24 @@ export interface GameView {
   destroy(): void;
 }
 
+/** Three times as fast as a round: long enough to see the whole idea in about eight seconds. */
+const DEMO_SPEED = 3;
+/** The demo's length in ticks (the flock is well on its way home by then), and the pause before each showing, in ms. */
+const DEMO_TICKS = 1380;
+const DEMO_PAUSE = 1100;
+
+/** One tick of the demo: the stand-in runs at a steady dog's pace to the far side of the farthest sheep. */
+export function demoTick(round: Round): void {
+  if (!round.dog) return;
+  const pace = 9;
+  const to = drover(round.flock, round.dog, [0, 1], pace);
+  const dx = to.x - round.dog.x;
+  const dy = to.y - round.dog.y;
+  const far = Math.hypot(dx, dy) || 1;
+  const reach = pace * PATH_EVERY;
+  tickRound(round, { x: round.dog.x + (dx / far) * reach, y: round.dog.y + (dy / far) * reach });
+}
+
 const KEYS: Record<string, [number, number]> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
@@ -66,6 +84,11 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   const calm = !!opts.calm;
 
   let round = createRound(opts.pack);
+  // The demo: on a first visit's field (DEMO_FIELDS), before the first touch, a stand-in dog works
+  // that same field at DEMO_SPEED times the speed (never with reduced motion), so the page shows what to do instead of only saying it. The played round never sees it.
+  let demo: Round | null = null;
+  let waited = 0;
+  let shown = round;
   let started = false;
   let pointer: Vec | null = null;
   let reported = false;
@@ -112,6 +135,11 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   function begin() {
     if (started || round.over) return;
     started = true;
+    demo = null;
+    shown = round;
+    owed = 0;
+    facing = [];
+    dust = [];
     opts.onStart?.();
   }
 
@@ -157,6 +185,32 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     resize();
     const dt = last ? Math.min(100, now - last) : 0;
     last = now;
+    if (!calm && !started && !round.over && round.pack.paths.length === 0 && DEMO_FIELDS.includes(round.pack.seed)) {
+      waited += dt;
+      if (!demo && waited > DEMO_PAUSE) {
+        demo = createRound(round.pack);
+        shown = demo;
+        facing = [];
+        owed = 0;
+      }
+      if (demo) {
+        owed += dt * DEMO_SPEED;
+        const tickMs = 1000 / TICKS_PER_SECOND;
+        for (let did = 0; owed >= tickMs && did < 12; did++) {
+          demoTick(demo);
+          owed -= tickMs;
+        }
+        if (owed > 200) owed = 0;
+        if (demo.tick >= DEMO_TICKS) {
+          demo = null;
+          shown = round;
+          waited = 0;
+          owed = 0;
+          facing = [];
+          dust = [];
+        }
+      }
+    }
     if (started && !round.over) {
       owed += dt;
       const tickMs = 1000 / TICKS_PER_SECOND;
@@ -184,7 +238,8 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   }
 
   function draw(now: number) {
-    const { field, flock } = round;
+    const running = started || demo !== null;
+    const { field, flock } = shown;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
     // The meadow: evening light from the top left, mown stripes so movement reads against it.
@@ -224,25 +279,25 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     drawFold();
     // On a fresh field, before the first move: the way the flock should go, from below it up to
     // the fold. Someone who has never herded chases the sheep, and chasing scatters them.
-    if (!started && !round.over && round.pack.paths.length === 0) drawWay(now);
+    if (!started && !shown.over && shown.pack.paths.length === 0) drawWay(now);
 
     // When the round is over, every dog's whole run lies on the grass: the pack's drawing.
-    if (round.over) {
-      for (let g = 0; g < round.pack.paths.length; g++) ribbon(round.pack.paths[g], 0, round.tick, coat(g).ribbon, 0.5, 5);
-      if (round.dog) ribbon(round.path, 0, round.tick, coat(round.pack.paths.length).ribbon, 0.85, 7);
-    } else if (started) {
+    if (shown.over) {
+      for (let g = 0; g < shown.pack.paths.length; g++) ribbon(shown.pack.paths[g], 0, shown.tick, coat(g).ribbon, 0.5, 5);
+      if (shown.dog) ribbon(shown.path, 0, shown.tick, coat(shown.pack.paths.length).ribbon, 0.85, 7);
+    } else if (running) {
       // While it runs, a short ribbon behind each dog.
-      const from = Math.max(0, round.tick - (calm ? 30 : 80));
-      for (let g = 0; g < round.pack.paths.length; g++) ribbon(round.pack.paths[g], from, round.tick, coat(g).ribbon, 0.45, 5);
-      if (round.dog) ribbon(round.path, from, round.tick, coat(round.pack.paths.length).ribbon, 0.8, 7);
+      const from = Math.max(0, shown.tick - (calm ? 30 : 80));
+      for (let g = 0; g < shown.pack.paths.length; g++) ribbon(shown.pack.paths[g], from, shown.tick, coat(g).ribbon, 0.45, 5);
+      if (shown.dog) ribbon(shown.path, from, shown.tick, coat(shown.pack.paths.length).ribbon, 0.8, 7);
     }
 
     // Dust behind sheep on the run.
     if (!calm) {
-      if (started && !round.over) {
+      if (running && !shown.over) {
         for (let i = 0; i < flock.count; i += 3) {
           const k = (i + ((now / 50) | 0)) % flock.count;
-          if (!flock.home[k] && flock.fear[k] > 0.6 && dust.length < 90 && (k + round.tick) % 9 === 0) {
+          if (!flock.home[k] && flock.fear[k] > 0.6 && dust.length < 90 && (k + shown.tick) % 9 === 0) {
             dust.push({ x: flock.pos[k * 2], y: flock.pos[k * 2 + 1] + 6, age: 0 });
           }
         }
@@ -271,13 +326,13 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
 
     for (let i = 0; i < flock.count; i++) drawSheep(i, now);
 
-    const dogs = round.dog ? [...round.ghosts, round.dog] : round.ghosts;
+    const dogs = shown.dog ? [...shown.ghosts, shown.dog] : shown.ghosts;
     if (facing.length !== dogs.length) facing = dogs.map(() => -Math.PI / 2);
     for (let g = 0; g < dogs.length; g++) {
-      const liveDog = round.dog !== null && g === dogs.length - 1;
+      const liveDog = shown.dog !== null && g === dogs.length - 1;
       const ahead = liveDog
-        ? pathAt(round.path, round.tick + 2, field)
-        : pathAt(round.pack.paths[g], round.tick + 2, field);
+        ? pathAt(shown.path, shown.tick + 2, field)
+        : pathAt(shown.pack.paths[g], shown.tick + 2, field);
       if (ahead && Math.hypot(ahead.x - dogs[g].x, ahead.y - dogs[g].y) > 1.2) {
         const want = Math.atan2(ahead.y - dogs[g].y, ahead.x - dogs[g].x);
         let turn = want - facing[g];
@@ -302,9 +357,9 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
 
   /** Chevrons up the middle of the field toward the fold, drifting upward unless motion is reduced. */
   function drawWay(now: number) {
-    const { pen } = round.field;
+    const { pen } = shown.field;
     const top = pen.y + pen.r + 50;
-    const bottom = round.field.h - 110;
+    const bottom = shown.field.h - 110;
     const gap = 90;
     const drift = calm ? 0 : ((now / 22) % gap);
     ctx.save();
@@ -326,7 +381,7 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   }
 
   function drawFold() {
-    const { pen } = round.field;
+    const { pen } = shown.field;
     // Trodden earth, then a ring of fence posts with a gate toward the field.
     const earth = ctx.createRadialGradient(pen.x, pen.y, pen.r * 0.2, pen.x, pen.y, pen.r);
     earth.addColorStop(0, '#e9c98a');
@@ -366,7 +421,7 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   }
 
   function drawSheep(i: number, now: number) {
-    const { flock } = round;
+    const { flock } = shown;
     const x = flock.pos[i * 2];
     const y = flock.pos[i * 2 + 1];
     const vx = flock.vel[i * 2];
@@ -405,7 +460,7 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   function drawDog(at: Vec, heading: number, c: (typeof COATS)[number], liveDog: boolean, now: number) {
     ctx.save();
     ctx.translate(at.x, at.y);
-    if (liveDog && !round.over) {
+    if (liveDog && !shown.over) {
       // How far this dog is felt.
       ctx.globalAlpha = 0.22;
       ctx.strokeStyle = '#fff8dc';
@@ -421,7 +476,7 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     ctx.beginPath();
     ctx.ellipse(8, 11, 20, 11, 0.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = liveDog || round.over ? 1 : 0.88;
+    ctx.globalAlpha = liveDog || shown.over ? 1 : 0.88;
     ctx.rotate(heading);
     const s = liveDog ? 1.12 : 1;
     ctx.scale(s, s);
@@ -471,11 +526,11 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   /** A dog's run between two ticks, as a ribbon that thins toward its older end. */
   function ribbon(path: ArrayLike<number>, from: number, to: number, colour: string, alpha: number, width: number) {
     if (to - from < 2) return;
-    const { field } = round;
+    const { field } = shown;
     ctx.strokeStyle = colour;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const whole = round.over;
+    const whole = shown.over;
     const stepTicks = whole ? 6 : 4;
     let prev = pathAt(path, from, field);
     if (!prev) return;
@@ -518,6 +573,9 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     start(pack: Pack) {
       if (pack.seed !== round.pack.seed) turf = makeTurf(pack.seed);
       round = createRound(pack);
+      demo = null;
+      waited = 0;
+      shown = round;
       started = false;
       reported = false;
       lastHome = 0;

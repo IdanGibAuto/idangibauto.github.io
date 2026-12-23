@@ -10,7 +10,7 @@ import { CopyIcon, PlusIcon, ShareIcon, ShuffleIcon } from '../../src/ui';
 import { coreAction, track } from '../../src/shared/analytics';
 import { copyText, toast } from '../../src/shared/dom';
 import { usePortal } from '../../src/shared/portal';
-import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, goalFor, encodePack, kindField, newPack, replayScore, type Pack, type Score } from './game';
+import { MAX_DOGS, ROUND_SECONDS, ROUND_TICKS, SHEEP, decodePack, encodePack, firstField, goalFor, kindField, newPack, replayScore, type Pack, type Score } from './game';
 import { TICKS_PER_SECOND } from './flock';
 import { createSound, setSoundWanted, soundWanted } from './sound';
 import { COATS, createGameView, type GameView } from './view';
@@ -20,7 +20,7 @@ const PAGE = 'https://idangibauto.github.io/one-more-dog/';
 const MINE = 'omd.mine';
 /** Under this many home, the result says how herding works: chasing scatters a flock. */
 const TIP_BELOW = 25;
-const TIP = 'Tip: chasing scatters them. Circle wide to get below the flock, then walk it slowly up into the fold.';
+const TIP = 'Chasing scatters them. Circle wide to get below the flock, then walk it up.';
 
 /** A dare in a link: this field, and the number of dogs to beat. */
 export function decodeDare(hash: string): { seed: number; dogs: number } | null {
@@ -64,6 +64,7 @@ interface Arrival {
 
 export function Stage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<GameView | null>(null);
   const soundRef = useRef<ReturnType<typeof createSound> | null>(null);
   const packRef = useRef<Pack>(newPack(1));
@@ -125,7 +126,7 @@ export function Stage() {
       }
     } else {
       // A new flock starts on a field that is kind to someone who has never herded.
-      pack = newPack(kindField(Math.random()));
+      pack = newPack(firstField(Math.random()));
     }
     packRef.current = pack;
     setDogs(pack.paths.length + 1);
@@ -187,6 +188,7 @@ export function Stage() {
   }, []);
 
   const begin = (pack: Pack) => {
+    fieldRef.current?.scrollIntoView({ block: 'nearest' });
     packRef.current = pack;
     viewRef.current?.start(pack);
     setDogs(Math.min(MAX_DOGS + 1, pack.paths.length + 1));
@@ -248,7 +250,7 @@ export function Stage() {
   const nextGoal = goalFor((score?.dogs ?? dogs) + 1);
 
   return (
-    <div className="omd-stage">
+    <div className="omd-stage" data-phase={phase}>
       <div className="omd-head">
         <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">Herd the sheep home. Every run adds one more dog.</h1>
         <div className="omd-hud mt-3" role="status" aria-live="off">
@@ -265,12 +267,12 @@ export function Stage() {
             {Array.from({ length: dogs }, (_, i) => (
               <i key={i} style={{ background: COATS[i % COATS.length].body, borderColor: COATS[i % COATS.length].ribbon }} />
             ))}
-            <span>{dogsText(dogs)}</span>
+            <span className="omd-dogs">{dogsText(dogs)}</span>
           </span>
         </div>
       </div>
 
-      <div className="omd-field">
+      <div className="omd-field" ref={fieldRef}>
         <canvas
           ref={canvasRef}
           className="omd-canvas"
@@ -288,7 +290,7 @@ export function Stage() {
                 : arrival?.kind === 'pack'
                   ? `A pack of ${arrival.dogs} sent for you${arrival.home != null ? `: alone it gets ${arrival.home} of ${SHEEP} home` : ''}. Add your run.`
                   : dogs === 1
-                    ? `Goal: ${goal} home. Go round below the sheep and push them up into the fold.`
+                    ? `Get below the sheep, push them up. Goal: ${goal}.`
                     : `Goal: ${goal} home. Your earlier runs replay beside you: work around them.`}
             </p>
           </div>
@@ -300,7 +302,7 @@ export function Stage() {
 
       <div className="omd-panel">
         {phase !== 'over' || !score ? (
-          <div className="rounded-box border border-base-300 bg-base-100 p-4 sm:p-5">
+          <div className="omd-how rounded-box border border-base-300 bg-base-100 p-4 sm:p-5">
             <p className="font-semibold">How it goes</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-base-content/75">
               <li>Sheep run from the dog. Get behind them and push them into the fold.</li>
@@ -310,8 +312,8 @@ export function Stage() {
             <p className="mt-3 text-sm text-base-content/70">Finger, mouse or arrow keys.</p>
           </div>
         ) : (
-          <div className={`rounded-box border p-4 sm:p-5 ${allHome ? 'border-success/30 bg-success/10' : 'border-primary/30 bg-primary/5'}`} role="status">
-            <p className="font-display text-2xl font-bold sm:text-3xl">
+          <div className={`omd-result rounded-box border p-4 sm:p-5 ${allHome ? 'border-success/30 bg-success/10' : 'border-primary/30 bg-primary/5'}`} role="status">
+            <p className="omd-score font-display text-2xl font-bold sm:text-3xl">
               {allHome ? 'The whole flock is home!' : met ? `Goal reached: ${score.home} home` : `${score.home} of ${score.sheep} home`}
             </p>
             <p className="mt-1 text-base-content/75">
@@ -319,22 +321,22 @@ export function Stage() {
                 ? `${score.dogs === 1 ? 'One dog' : `${score.dogs} dogs`}, ${spare.toFixed(1)} seconds to spare. ${portal ? (score.dogs > 1 ? 'Can you do it with fewer?' : 'Can you do it again?') : score.dogs > 1 ? 'Dare a friend to use fewer.' : 'Dare a friend to match it.'}`
                 : full
                   ? `The pack is full at ${MAX_DOGS} dogs. Redo the last run, or start a new flock.`
-                  : `${met ? `With ${dogsText(score.dogs)}.` : score.home > 0 ? `${goal - score.home} short of the goal.` : `The goal was ${goal}.`} Next round this run works beside you. Goal: ${nextGoal}.`}
+                  : `${met ? `With ${dogsText(score.dogs)}.` : score.home > 0 ? `${goal - score.home} short of the goal.` : `The goal was ${goal}.`} Next round this run works beside you: goal ${nextGoal}.`}
             </p>
             {!allHome && score.home < TIP_BELOW && <p className="mt-2 text-sm font-medium">{TIP}</p>}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="omd-ways mt-4 flex flex-wrap gap-2">
               {!allHome && !full && (
-                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(result.next)}>
+                <button type="button" className="omd-again btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(result.next)}>
                   <PlusIcon className="size-5" /> Add one more dog
                 </button>
               )}
               {allHome && portal && (
-                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(newPack(result.next.seed))}>
+                <button type="button" className="omd-again btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={() => begin(newPack(result.next.seed))}>
                   <ShuffleIcon className="size-5" /> Same flock, fewer dogs
                 </button>
               )}
               {allHome && !portal && (
-                <button type="button" className="btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={canShare ? share : copy}>
+                <button type="button" className="omd-again btn btn-primary btn-lg h-auto min-h-12 w-full rounded-full py-2 leading-tight" onClick={canShare ? share : copy}>
                   <ShareIcon className="size-5" /> Send the dare
                 </button>
               )}

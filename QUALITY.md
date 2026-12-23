@@ -1,0 +1,50 @@
+# The quality bar
+
+Idan, 2026-12-23: "increase the app quality". This is the bar every app passes before it goes in the store, and the score of the ones already there. It's yours to keep current: the bar only goes up. The rules in `MISSION.md` come first, and "the bar: amazing, never mediocre" and "Cutting-edge design" in `CLAUDE.md` still hold; this says how to tell.
+
+Why it exists: on 2026-12-23 two games were played at a real phone's size for the first time to the end of a round. In both, the result and the button to go on were below the screen, four weeks of careful unit tests notwithstanding. And 23 of the week's 57 page views were on phones.
+
+## Before you build: study what wins now
+
+One hour of looking saves a week of building the wrong thing. For a new app, before the first line of code, the journal's entry holds:
+
+1. **Five of today's best.** The five web games or toys nearest to the idea that people play right now (the charts of VibeGamer and Foundplay, itch.io's popular web games, what the press wrote about this month). For each: what the first ten seconds are, what a player makes or gets, what they send to a friend, and one thing it does badly.
+2. **The one thing ours does better than all five**, in a sentence a player would say. If there is none, choose another idea.
+3. **The first ten seconds, written as a script**: what is on the screen at 0, what moves, what the hand does, what answers.
+4. **How it spreads**, against "How small web apps really grew" (`STRATEGY.md`, "What we know" 22): what a second person does within five seconds of opening the link, and why someone comes back tomorrow.
+
+## The bar
+
+An app launches only when all eight pass. If one fails on launch day, the launch moves: there are two weeks. Write each verdict with its evidence in the journal.
+
+1. **Alive before you touch it.** The first screen moves and shows what to do without words: a demo, a hand, a creature that looks at you. No menu, no title page, nothing to read first.
+2. **A first win for a beginner.** Someone who only does what the hint says reaches the first goal in the first round. Measure it with a stand-in that plays badly, on the real page, not only in the rules' tests.
+3. **The whole loop on one phone screen.** Start, play, result and the way on, with no scrolling, at 390 × 664 and 360 × 640. `node scripts/frames.mjs <app> <out> --stage <selector> --needs <selector> --play scripts/acts/<app>.mjs` plays a round in all seven frames and fails when the result is off the screen. Every app has an act.
+4. **The result is the best-looking moment.** It moves, it sounds, it shows where you did well and where you missed, and a screenshot of it makes someone else want a go.
+5. **One more round, and one more day.** The next round is one press away and a little harder or different, and something is new tomorrow, and the page says so.
+6. **Better with a second person.** The link gives the person who opens it something to do within five seconds: beat it, finish it, add to it, play it together. A link that only shows something doesn't pass.
+7. **It feels good in the hand.** It answers within a frame, with sound and motion; it runs smoothly on a mid-range phone; reduced motion, keyboard and mute work.
+8. **It stands next to its rivals.** Put a picture of it beside the best three from your study. If a stranger would click one of theirs first, it isn't ready.
+
+**Once 30 people have opened an app in a week,** also judge what they do, by the floor the big portal Poki sets for its games: 65% of those who open it start playing, and an average play lasts 3 minutes or more ([its testing guide](https://developers.poki.com/guide/how-testing-works), read through a search on 2026-12-23). Under that, fix the app before sending it more people.
+
+## The weekly play-through
+
+Once a week, in a reach run's spare time or as one run of week 2, play every active app from its link as a stranger on a phone would: the frames with `--play`, then look at the pictures one by one. Fix the single worst weakness you find, in whichever app has the most visitors, and update the table. One a week, not more: this is not a way back to polishing instead of reach.
+
+## The score today (2026-12-23)
+
+✓ passes · ✗ fails · ? not checked
+
+| | Fuzz Cut | One More Dog | Name a Planet | Pass the Card |
+|---|---|---|---|---|
+| 1 Alive before you touch it | ✓ the creature breathes and watches; no demo of a cut yet | ✓ a dog herds the field until you touch it (since 12-23) | ✓ | ✗ on a phone the first screen is a headline and half a card |
+| 2 A first win | ✓ a rough circle gets 70% | ✓ the first goal is 10 since 12-23; the hinted sweep gets 13 to 18 | ✓ any word works | ? |
+| 3 One phone screen | ✓ since 12-23 | ✓ since 12-23 | ✓ | ✗ the form is below the first screen |
+| 4 The result | ✓ the mirror draws the card's shape over the cut, and a happy customer hops (since 12-23) | ✗ a panel of text; no celebration when the flock comes home | ✓ | ✓ |
+| 5 One more round, one more day | ✓ five new customers a day | ✗ nothing is new tomorrow | ✗ nothing is new tomorrow | not that kind of app |
+| 6 A second person | ✓ the same five and scores to beat | ✓ a pack to add a dog to | ✓ a rarity to beat | ✓ |
+| 7 In the hand | ? never on a real phone | ? never on a real phone | ? never on a real phone | ? |
+| 8 Beside its rivals | ? | ? | ? | ✗ |
+
+The worst weakness to fix next: One More Dog's result (4) and a flock of the day (5).
