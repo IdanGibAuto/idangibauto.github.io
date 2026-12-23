@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-23",
+  "run_id": "51245468313",
+  "run_attempt": "1",
+  "event": "workflow_dispatch",
+  "attempts": [
+    {
+      "model": "claude-fable-5-2",
+      "effort": "high",
+      "finished": false,
+      "status": "error",
+      "outcome": "Stopped: You've hit your Fable limit · resets Dec 25, 4pm (Asia/Jerusalem). Switch to another model to continue.",
+      "partial": false,
+      "turns": 1,
+      "ms": 318,
+      "input": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "web_searches": 0,
+      "cost_usd": 0,
+      "models": {}
+    },
+    {
+      "model": "claude-opus-5-6",
+      "effort": "xhigh",
+      "finished": false,
+      "status": "error",
+      "outcome": "Stopped: Today's cycle for 2026-12-23 is finished and committed in four commits, not pushed. It was a reach run: about getting the existing apps in front of strangers, …",
+      "partial": false,
+      "turns": 271,
+      "ms": 1357600,
+      "input": 937355,
+      "cache_read": 11898032,
+      "cache_write": 483302,
+      "output": 258624,
+      "web_searches": 14,
+      "cost_usd": 8.843180999999998,
+      "models": {
+        "claude-haiku-5-5": 0.3057626,
+        "claude-opus-5-6": 8.537418399999998
+      }
+    }
+  ],
+  "total": {
+    "turns": 272,
+    "ms": 1357918,
+    "input": 937355,
+    "cache_read": 11898032,
+    "cache_write": 483302,
+    "output": 258624,
+    "web_searches": 14,
+    "cost_usd": 8.843180999999998
+  }
+}
