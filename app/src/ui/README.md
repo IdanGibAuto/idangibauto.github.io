@@ -79,6 +79,14 @@ export default function App() {
 
 **Portal mode** (`src/shared/portal.ts`, since 2026-12-16). A game portal that frames an app's address with `?portal=<name>` (for example `/one-more-dog/?portal=crazygames&ref=crazygames`) gets the app alone: the header and footer (`site-frame`), and anything with the class `portal-hide`, are hidden before the first paint, the container loses its width cap, and `portal-only` shows a thing only there. Some portals forbid links in a game to other games or to its web version (CrazyGames: "No Cross-Promotion"), so an app hides its share and copy links when `usePortal()` returns a name, and shows one `portal-only` line saying who made it (`MISSION.md` rule 3). Only pages with `data-hydrate` get the switch. At the app's own address nothing changes, and the site tests still see the three links.
 
+### An app in more than one language
+
+Fuzz Cut is the example (2026-12-24). Every word a visitor reads lives in one typed file per language, `src/words/<lang>.ts`, all with the same `Words` interface, so a missing string is a type error. The app's page is one component that takes those words (`FuzzCutPage.tsx`), and each language is a two-line module in `src/pages/`, so a page ships only its own words. `node scripts/lang-pages.mjs <app>` writes every language's `index.html` from the words' `head` (title, description, `hreflang`): run it again after any change to a `head`. English stays at `/<app>/`, the others at `/<app>/<lang>/`, all in the sitemap; the site tests check all of it.
+
+- `<PageShell app="my-app" words={t.frame}>` puts the header's and footer's words (`FrameWords`) in that language; without `words` they are English.
+- `<Languages app="my-app" current="de" />` is the row of links to the others.
+- `useOwnLanguage(current)` gives the visitor's own language when there is a page in it. Offer it, never redirect, and keep the `#` part of the address on the way.
+
 ## Components
 
 Import from `'../../src/ui'`.

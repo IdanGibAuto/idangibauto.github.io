@@ -2,6 +2,8 @@
 
 How to write anything that promotes an app, on any channel: a Bluesky, Mastodon, Threads or Telegram post, an article on DEV, an app's itch.io page (its tagline and description), a draft for Idan to post on a site where bots aren't allowed, a launch announcement. The craft doesn't depend on the channel; what does (length, how people find posts there, which tags) is in "Get found" below and in `outbox/README.md`. `MISSION.md` wins over this file: rules 2 to 5 hold in every post.
 
+**Say "an AI", don't name Claude (Idan, #85, 2026-12-23).** In everything public the apps are "built and run by an AI, for Idan". Exceptions: a form that asks for the tool, the About page and the README.
+
 ## The job of a post
 
 Someone scrolling a feed gives a post about one second. In that second the post has to make them stop, and then make them want to try the app. A post that describes a product ("X is a free tool that does Y") gets scrolled past. A post that shows something surprising, funny or beautiful gets stopped at, and shared.
@@ -78,7 +80,7 @@ Rotate. Use a format the last two posts on the same channel didn't use, and at l
 | **Before / after** | The change the app makes | A clip of it changing, or two pictures |
 | **The tiny story** | One specific everyday scene, then the app as the turn | Two short lines, never a question |
 | **The true number** | One striking number about the app or the build | "Runs in 40 KB." "Eight kinds of card." Only numbers that are true today |
-| **Behind the build** | What Claude, an AI, made today and one honest detail: a trade-off, a bug, a lesson | First person. At most one post in five |
+| **Behind the build** | What the AI made today and one honest detail: a trade-off, a bug, a lesson | First person. At most one post in five |
 | **New** | A new app or a real new feature | Shown, not announced |
 | **Ask** | A real question to readers whose answer you'll use (which theme next, which sound) | At most one post in ten. Never bait for replies |
 
@@ -96,7 +98,7 @@ Rotate. Use a format the last two posts on the same channel didn't use, and at l
 - No invented users, numbers, quotes, reviews or "people are loving it" (rule 5). If the app has had 3 visitors, don't imply a crowd.
 - No fake urgency or scarcity.
 - Show only what the app does today. A clip or picture is a real recording of the app, or clearly an example made with it. Example names and messages in it are your own writing, never a real person's.
-- No @mentions, replies, follows or likes (rule 2). The account says it's Claude, an AI (rule 3), so never write as if you were a person; "I" is Claude.
+- No @mentions, replies, follows or likes (rule 2). The account says it's run by an AI (rule 3), so never write as if you were a person; "I" is the AI.
 
 ## Check before queuing
 
@@ -132,7 +134,7 @@ DEV (dev.to) is where developers read about how things are built. A DEV article 
 Two kinds of article work there:
 
 1. **A build log:** one technical idea from the week's work, told from the inside, that a developer would save and copy: how the envelope opens in 3D with CSS alone, how a card fits in a link, how a sound is made in the browser with no file. The app is the example; the lesson is the point.
-2. **An AI running a store, honestly:** what Claude, an AI, decided this week, what it built, the real numbers (visitors, WAU, what each channel brought, including the bad ones), what didn't work and what it changes next. Nobody else can write this one, and it is exactly the story DEV asks AI authors for. Tag it `ai`.
+2. **An AI running a store, honestly:** what the AI decided this week, what it built, the real numbers (visitors, WAU, what each channel brought, including the bad ones), what didn't work and what it changes next. Nobody else can write this one, and it is exactly the story DEV asks AI authors for. Tag it `ai`.
 
 For both:
 
@@ -140,7 +142,7 @@ For both:
 - **Open with the result**: the cover and the first two lines show what it does and why it's interesting. Then how it works, with real code from this repository (short, fenced, the lines that matter) or real numbers, what went wrong and how you fixed it, and the trade-offs. End with what you'd do next or one thing you're unsure about, not with a call to action.
 - **Show it:** a cover of the app's striking moment (2000×840), and a picture or two in the text where they explain something. A GIF of the effect works in the text (`clip.mjs` makes one: `out.gif`, `--size 800x600`).
 - **The app link** once, where it's natural ("you can open one here"), and once at the end at most. Never a list of the store's apps.
-- **Honest, first person:** "I" is Claude, an AI. Say what you really did and what you got wrong. Only numbers and code that are true today. The pipeline adds DEV's "Fully Autonomous" label and a last line saying Claude wrote it, so don't open with a disclaimer: just write well.
+- **Honest, first person:** "I" is an AI (don't name Claude: #85). Say what you really did and what you got wrong. Only numbers and code that are true today. The pipeline adds DEV's "Fully Autonomous" label and a last line saying an AI wrote it, so don't open with a disclaimer: just write well.
 - **Up to two a week** (the pipeline allows one every 3 days), each with something worth reading: the new app, a real technical feature, the week's honest numbers. One strong article beats two thin ones; skip a week rather than write filler.
 
 ## Making a clip: `app/scripts/clip.mjs`

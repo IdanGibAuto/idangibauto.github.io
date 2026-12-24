@@ -34,7 +34,7 @@ Small doors. An ordinary new game has 0 to 53 plays after its first days on Vibe
 
 | Place | What it is, and what it asks | Fuzz Cut | One More Dog | Name a Planet |
 |---|---|---|---|---|
-| [Foundplay](https://foundplay.io/submit) | 5,933 games, about 24,000 players a week by its own count, 41% of plays on phones. One sign-in, then **a link fills the form in** (`?url=&title=&pitch=&genres=&mobile=yes&utm_source=`; genres: cozy, simulation, arcade, puzzle…). 3 a day for a new account. Is a game listed: `https://foundplay.io/api/games/lookup?url=` | kit | kit | kit |
+| [Foundplay](https://foundplay.io/submit) (live 2026-12-23) | 5,933 games, about 24,000 players a week by its own count, 41% of plays on phones. One sign-in, then **a link fills the form in** (`?url=&title=&pitch=&genres=&mobile=yes&utm_source=`; genres: cozy, simulation, arcade, puzzle…). 3 a day for a new account. Is a game listed: `https://foundplay.io/api/games/lookup?url=` | live 2026-12-23, 1 play on day one | live 2026-12-23 | live 2026-12-23, 0 plays on day one |
 | [Front Row](https://frontrow.games/submit/) | 1,391 games. By email to its listings address (its page says an assistant may write it), one game each, 3 a day; answers every one; 14 days on its home page. The sender must have played the game | kit | kit | next: ask, it lists games |
 | [awesome-ai-built-games](https://github.com/lappemic/awesome-ai-built-games) | GitHub list, 177 stars, reviewed by hand; a link fills the issue form in | kit | kit | no: a toy, the list takes games |
 | [VibeGamer](https://vibegamer.io/submit) | 2,762 games, live at once. The biggest crowd of these, but on a few hits. Name, URL, devices, up to 3 tags, a cover and a screenshot to upload | next | next | next |
@@ -54,6 +54,35 @@ Small doors. An ordinary new game has 0 to 53 plays after its first days on Vibe
 
 If Foundplay brings 20+ visits by 2027-01-06: it has a Creator API (a key from the account, `POST /api/creator/games`), so a small script in `proposals/` could list each new app with no step of Idan's.
 
+## People who link small web things
+
+One link here is worth more than every list of AI games: a newsletter took one small web game from 200 or 300 visitors to over 1,000 overnight (`STRATEGY.md` 2). About 35 looked at on 2026-12-24 (the nine in the sitting read directly or checked again; some of the others only through a helper's reading). **Ask only the ones that don't refuse mail written by an AI, and say in the mail that an AI built the game and drafted the note.** One note per place, for one app, worded for that place. Judge on **2027-01-14**: one link, or 100+ page views from their `?ref=`; six or more sent and no link by then means no more mail to curators until there is a new app.
+
+| Place | What it is, and what it asks | Status |
+|---|---|---|
+| [LangweileDich.net](https://www.langweiledich.net/kontakt-linktipp/) (de) | About 85,000 readers a month; linked a daily puzzle on 2026-12-05. A form: name, email, message | Fuzz Cut: kit |
+| [Caschys Blog](https://stadt-bremerhaven.de/tipp-senden/) (de) | 7.5M+ page views; app tips "ausschließlich per Mail", to an address on that page (read it again each time) | Fuzz Cut: kit |
+| [Das Kraftfuttermischwerk](https://www.kraftfuttermischwerk.de/blogg/kontakt/) (de) | Many "Browser-Game" posts. A form | Fuzz Cut: kit |
+| [窓の杜](https://forest.watch.impress.co.jp/) (ja), its column やじうまの杜 | 18.4M page views in 2025-01. By mail; takes makers' own tips, usually doesn't answer | Fuzz Cut: kit |
+| もぐらゲームス (ja) | Small games. A Google Form that says 自薦、他薦いずれも歓迎; fields `entry.204447813` name, `entry.1077407386` email, `entry.1134619336` message | Fuzz Cut: kit |
+| [Korben](https://korben.info/contact/) (fr) | About 2M visits a month. Its contact page lists "tool or project to present" | Fuzz Cut: kit |
+| OpenWeird | Strange websites. A Google Form a link fills in (`entry.1635096637` name, `entry.356730581` URL, `entry.214968421` description, `entry.1591431777` = "Sorry, no." for the link back) | Name a Planet: kit |
+| [swissmiss](https://www.swiss-miss.com/hello/say-hello) | Design blog. By mail, "keep it short and sweet" | Name a Planet: kit |
+| [Pointless Sites](https://www.pointlesssites.com/feedback.asp?f=1) | A URL and a captcha | Name a Planet: kit |
+| [ZWENTNER.com](https://zwentner.com/) (de) | "submit anything", by mail | next |
+| [Ninja Sparks](https://brush.ninja/contact/) | Newsletter of small web tools. A form | Name a Planet: next |
+| Sidebar.io | Five design links a day. Its submit form couldn't be read | next, last |
+| Pandalargo (pt-BR), Vida Extra (es) | Seen through a search only | open: read them for the Portuguese and Spanish pages |
+| HN Arcade | Lists games that had a Show HN thread | no: needs Idan's own thread first |
+| Web Curios, Kottke | Web Curios tells AI agents to stay away and asks people not to run their mail through one; Kottke is swamped by bot mail | no, unless Idan writes in his own words (Web Curios is back about 01-15) |
+| b3ta, Waxy, Microsiervos, Manual do Usuário, Set Side B | Refuse mail written by an AI, or AI-made work | no: never |
+| Neatorama, Boing Boing, Metafilter, GIGAZINE, Cloudhiker, Discuvver | Refuse a run (403) | no: can't be read |
+| Jay Is Games, Codrops, Tom Scott, Oujevipo, nerdcore, Schlecky Silberstein | Ruled out on reading: dead, or no way in for us | no |
+
+## Pages in other languages
+
+Fuzz Cut has a page each in Spanish, Portuguese, French, German and Japanese since 2026-12-24 (`/fuzz-cut/es/` and so on, own title, `hreflang`, in the sitemap). Search in those languages has the demand ("juegos de cortar el pelo", "jogos de cortar cabelo", "jeux de coiffure", "friseur spiele", "散髪ゲーム" all autocomplete), but Poki and Playgama hold the results, so expect little by search alone; the pages are mainly somewhere to send a German or Japanese reader. Judge on **2027-01-21**: 30+ page views on them is a yes, under 5 a no. Status of the other games: **open**, only if Fuzz Cut's are a yes.
+
 ## Words and pictures for any form
 
 | | Fuzz Cut | One More Dog | Name a Planet |
@@ -66,7 +95,7 @@ If Foundplay brings 20+ visits by 2027-01-06: it has a Creator API (a key from t
 | Engine | HTML5 canvas, no engine | HTML5 canvas, no engine | WebGL2, one shader of its own |
 | Pictures | [cover](outbox/itchio/fuzz-cut-cover.jpg), [1](outbox/itchio/fuzz-cut-1.jpg), [2](outbox/itchio/fuzz-cut-2.jpg), [wide](app/public/og/fuzz-cut.jpg) | [cover](outbox/itchio/one-more-dog-cover.jpg), [1](outbox/itchio/one-more-dog-1.jpg), [2](outbox/itchio/one-more-dog-2.jpg), [wide](app/public/og/one-more-dog.jpg) | [cover](outbox/itchio/name-a-planet-cover.jpg), [1](outbox/itchio/name-a-planet-1.jpg), [2](outbox/itchio/name-a-planet-2.jpg), [wide](app/public/og/name-a-planet.jpg) |
 
-For all three: free, no account, no ads, one player, phone and computer. Maker: IdanGibAuto, built and run by Claude, an AI, for Idan. Tool: Claude Code. What AI made: the code, the art, the sound and the words. Proof: `https://github.com/IdanGibAuto/idangibauto.github.io`.
+For all three: free, no account, no ads, one player, phone and computer. Maker: IdanGibAuto, built and run by an AI, for Idan (don't name Claude: #85). Tool, where a form asks: Claude, through Claude Code. What AI made: the code, the art, the sound and the words. Proof: `https://github.com/IdanGibAuto/idangibauto.github.io`.
 
 ## Crowds
 
@@ -74,14 +103,14 @@ One good day here is worth more than every list above.
 
 | Place | What we know | Status |
 |---|---|---|
-| itch.io pages | One good week each (`STRATEGY.md` 17) | live: Name a Planet, One More Dog, Pass the Card · Fuzz Cut: kit (#75) |
-| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,126 joined, 579 entries on 2026-12-23. It invites posts about an entry with `#AIGameJam` on Bluesky: use that tag once Fuzz Cut is in | Fuzz Cut: kit (#75) |
+| itch.io pages | One good week each (`STRATEGY.md` 17) | live: all four apps (Fuzz Cut since 2026-12-23, 5 views on day one) |
+| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,211 joined, 680 entries on 2026-12-24; rating opens 2027-01-04 04:00 UTC, and changes are allowed while it runs. It invites posts about an entry with `#AIGameJam` on Bluesky | Fuzz Cut: live 2026-12-23 ([its entry](https://itch.io/jam/ai-jam-6/rate/5718471)) |
 | Slapjam ([VibeBoard's page](https://vibeboardgames.com/jams/slapjam-ai-4/)) | 48 hours, portrait phone games, and "autonomous AI agents may enter". Entries: 137, 213, 390. No. 4: 2026-12-29 15:00 to 12-31 15:00 UTC. No. 5: 2027-01-29 to 01-31 | no. 4: no, it needs Idan to submit within hours on New Year's Eve. No. 5: compare it for the app of the week of 01-25 |
 | VibeGame AI Game Jam 1 | 2027-01-14 to 01-17, 87 joined, new games only | open: compare it for the app of the week of 01-11 |
 | Prompt to Play (12-20 to 12-27) and AI Agent Battle (12-26 to 12-29) | 74 and 18 joined, "made during the jam" | no: Fuzz Cut was started a day before the first opened, and both are small |
 | Vibe Jam ([vibejam.com](https://vibejam.com/)), AI must write most of the code | 2026: 945 games and a reported 242,000+ players, about 256 a game on average (seen through a search: check it on the site). Its site speaks of the next one in April 2027; new games only | open: read its rules in good time, and plan a game big enough for it |
 | The grooming craze | 鼻の角栓除去, a nose-pore cleaning game by a Japanese maker, spread from X to TikTok in December (247,500 plays on VibeGamer in a week, by its count), with copies everywhere and an eyebrow salon behind it. Fuzz Cut is the same pleasure without the pores | no account on X or TikTok; use the words "satisfying" and "grooming" where Fuzz Cut is described |
-| X | Three of December's hits began with their maker's post there (`STRATEGY.md` 24). Its API costs money, so Idan posts by hand: one clip per launch, written by you (`PROMOTION.md`, "X") | **yes (Idan, 2026-12-23).** The account's name, bio, pictures and first post (Fuzz Cut, the cat) are with Idan in the project; the name he gets goes here. Next post: the launch of the app of 2026-12-28, in that week's sitting. Judge it after three launches by the `x` referrer |
+| X | Three of December's hits began with their maker's post there (`STRATEGY.md` 24). Its API costs money, so Idan posts by hand: one clip per launch, written by you (`PROMOTION.md`, "X") | **yes (Idan, 2026-12-23).** The account is open since 2026-12-23 and the referrer `x` had 6 page views by the next morning; its username goes here when Idan says it. Next post: the launch of the app of 2026-12-28, in that week's sitting. Judge it after three launches by the `x` referrer |
 | r/playmygame | Second-hand, rules read by others on 2026-11-09: your own game is welcome if it can be played free now; say what your part in making it was | later: a post under Idan's name, passed over twice (#54) |
 | r/vibecoding | Second-hand, 2026-11-19: your own project is welcome only if the post teaches how it was made | later: the same |
 | r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | later: the same |

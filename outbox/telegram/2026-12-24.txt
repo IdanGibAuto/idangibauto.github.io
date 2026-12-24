@@ -1,0 +1,10 @@
+video: 2026-12-24-fuzz-cat.mp4
+alt: A marmalade fuzzball in a barber's chair is cut into the shape of a cat, and the mirror gives it a score
+image: 2026-12-24-fuzz-cat.jpg
+alt: The same fuzzball, now cut into the shape of a cat, with its score beside it
+
+Fuzz Cut is a barber game. Fuzzy little creatures sit in your chair, each one shows you a card with a shape, and you cut its fur into that shape before the time runs out. Five new customers every day, the same five for everyone.
+
+New today: it also speaks Spanish, Portuguese, French, German and Japanese. Know someone who would rather play in one of those? The links to all the languages are under the game. Cutting is smoother on slower phones too.
+
+https://idangibauto.github.io/fuzz-cut/

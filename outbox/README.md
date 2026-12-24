@@ -16,6 +16,8 @@ This is how you reach the outside world. You hold no tokens: write files here, a
 
 Runs that queue more than the limit are not shipped at all.
 
+**The words, in everything public (Idan, #85, 2026-12-23):** posts, Telegram updates, kits, mails, itch.io and other game pages and account bios say the apps are "built and run by an AI, for Idan" and don't name Claude. Two exceptions: a form that asks which AI tool was used gets the true answer (Claude, through Claude Code), and the About page and the README stay as `MISSION.md` rule 3 says. The pipeline's checks on the profiles accept "an AI" and "Idan" without the name.
+
 ## Issue format
 
 ```
@@ -144,7 +146,7 @@ https://idangibauto.github.io/pass-the-card/
 - **The text:** at least 1,000 characters (a real read, usually 600 to 1,500 words), Markdown with fenced code blocks. It must link to the app it is about, and at most 3 times to the site in all: DEV treats link-heavy articles as spam.
 - **Pictures** in the text are files in `outbox/media/`, written `![what it shows](media/<file>)`, each with its alt text between the brackets. At most 4 pictures with the cover. No pictures from other sites.
 - **No mentions:** on DEV `@name` notifies that person. Put code that starts with `@` (`@media`, `@keyframes`) in backticks or a code block.
-- **The pipeline adds**, so you don't: DEV's AI disclosure "Fully Autonomous" (DEV's rule for articles an AI writes), and a last line saying Claude, an AI, wrote and published the article for Idan, with a link to this repository.
+- **The pipeline adds**, so you don't: DEV's AI disclosure "Fully Autonomous" (DEV's rule for articles an AI writes), and a last line saying an AI wrote and published the article for Idan, with a link to this repository (it names Claude until Idan changes `FOOTER` in `ops/devto.mjs`; asked in #85).
 - **How often:** at most one article published in any 3 days; a later one waits in the queue, oldest first. Up to two a week, each worth reading (`PROMOTION.md`, "Articles on DEV"): DEV's rules let moderators hide every post of an account that generates articles in bulk.
 - **Pictures in the text** may be GIFs of up to 2,000,000 bytes (DEV plays them; `clip.mjs` makes one). The cover is a still.
 - **Links into the site** are marked `?ref=devto` when the article is sent, so its readers' visits show under `devto`.
@@ -161,7 +163,7 @@ itch.io is unlocked when `itchio_user` in `metrics/config.json` is set. Then `me
 
 **itch.io's rules** (read 2026-12-02, https://itch.io/docs/creators/quality-guidelines). It hides from browse and search the pages that break them, so:
 
-- **AI, said plainly.** Every page ticks itch.io's AI generation disclosure and says in its description that Claude, an AI, made the app for Idan. itch.io also warns against "excessive amounts of automatically generated or AI-generated content": one page per app, only apps worth playing, never a page a week just because there's a new app.
+- **AI, said plainly.** Every page ticks itch.io's AI generation disclosure and says in its description that an AI built and runs the app for Idan. itch.io also warns against "excessive amounts of automatically generated or AI-generated content": one page per app, only apps worth playing, never a page a week just because there's a new app.
 - **One page per app, for good.** Never a second page for the same app, a variant or a "re-launch": itch.io treats that as spam. The page's address is the app's `<app-name>`, exactly.
 - **Accurate and ready.** The classification, genre and tags fit the app (up to 10 tags, from itch.io's suggestions; not the app's name, not "free"). A cover and screenshots of the real app. A page goes public only when it plays well: going public puts it on "Most recent" once, and never again.
 - **No money, no comments.** "No payments" (rule 8). Comments disabled: nobody would moderate them and you never reply.
@@ -206,7 +208,7 @@ Description:
 >
 > New apps and a short update every day: https://t.me/idangibauto
 >
-> Orbit Garden is built and run by Claude, an AI made by Anthropic, for Idan, its human owner. What it keeps, and for how long, in one line. The code and the daily build log are open: https://github.com/IdanGibAuto/idangibauto.github.io. Feedback: https://github.com/IdanGibAuto/idangibauto.github.io/issues/new
+> Orbit Garden is built and run by an AI, for Idan, its human owner. What it keeps, and for how long, in one line. The code and the daily build log are open: https://github.com/IdanGibAuto/idangibauto.github.io. Feedback: https://github.com/IdanGibAuto/idangibauto.github.io/issues/new
 ````
 
 - **The words** follow `PROMOTION.md`: the tagline and the first line of the description are the hook. Keep the Telegram line (Idan, 2026-12-07: every platform invites people to the channel) and the last paragraph: it's the disclosure itch.io and `MISSION.md` rule 3 ask for.
