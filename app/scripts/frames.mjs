@@ -6,7 +6,10 @@
 //
 //   npm install --no-save puppeteer-core
 //   npm run build && npx vite preview --port 4173      (in another shell)
-//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--needs "#field"] [--play scripts/acts/<app>.mjs] [--only phone,phone-small] [--hash "#…"] [--dark] [--min 0.6] [--base http://localhost:4173]
+//   (--2d for a game drawn on a 2D canvas, such as Fuzz Cut and One More Dog; leave it out for WebGL)
+//   (an app in another language is <app-name>/<lang>; several go in one run, with a comma between
+//   them: fuzz-cut,fuzz-cut/ja. Never start two runs at once: the starved pages play too slowly)
+//   node scripts/frames.mjs <app-name> <out-dir> [--stage ".omd-canvas"] [--needs "#field"] [--play scripts/acts/<app>.mjs] [--only phone,phone-small] [--hash "#…"] [--dark] [--2d] [--min 0.6] [--base http://localhost:4173]
 //
 // For each frame it reports, and fails (exit code 1) when:
 //   - the stage (--stage, a CSS selector; default: the first canvas) is not wholly on the first
@@ -29,13 +32,13 @@ import { pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const args = process.argv.slice(2);
-const [app, out] = args;
+const [names, out] = args;
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : args[i + 1];
 };
-if (!app || !out || out.startsWith('--')) {
-  console.error('Usage: node scripts/frames.mjs <app-name> <out-dir> [--stage <selector>] [--needs <selector>] [--play scripts/acts/<app>.mjs] [--only <frames>] [--hash "#…"] [--dark] [--base <url>]');
+if (!names || !out || out.startsWith('--')) {
+  console.error('Usage: node scripts/frames.mjs <app-name> <out-dir> [--stage <selector>] [--needs <selector>] [--play scripts/acts/<app>.mjs] [--only <frames>] [--hash "#…"] [--dark] [--2d] [--base <url>]');
   process.exit(2);
 }
 const base = opt('base', 'http://localhost:4173');
@@ -43,6 +46,9 @@ const stage = opt('stage', 'canvas');
 const needs = opt('needs', '');
 const hash = opt('hash', '');
 const dark = args.includes('--dark');
+// A 2D canvas crawls when Chrome emulates a graphics card (20 strokes in Fuzz Cut took 46 seconds on
+// 2026-12-24, so its clock ran out); without one it runs at 60 frames a second. WebGL needs the emulation.
+const gl = args.includes('--2d') ? ['--disable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 // The stage's short side, as a share of the frame's short side, below which a game feels like a page.
 const minSide = Number(opt('min', '0.6'));
 // One round, played: { default: async ({ frame, page, sleep }) => string[] of problems, result: selector }.
@@ -59,26 +65,29 @@ if (!chrome) {
 // Framed pages load the app from [::1] inside a page on localhost: two origins, as on a portal.
 // (vite preview listens on localhost, which is ::1 on the runner; --other changes it.)
 const other = opt('other', base.replace('localhost', '[::1]'));
-const own = `${base}/${app}/`;
-const ownFramed = `${other}/${app}/`;
-const portal = `${ownFramed}?portal=crazygames&ref=crazygames`;
-const FRAMES = [
-  { name: 'phone', w: 390, h: 760, url: own, touch: true },
-  { name: 'phone-bars', w: 390, h: 664, url: own, touch: true },
-  { name: 'phone-small', w: 360, h: 640, url: own, touch: true },
-  { name: 'laptop', w: 1366, h: 650, url: own },
-  { name: 'itchio', w: 960, h: 640, url: ownFramed, framed: true },
-  { name: 'crazygames-small', w: 800, h: 450, url: portal, framed: true, portal: true },
-  { name: 'crazygames', w: 1280, h: 720, url: portal, framed: true, portal: true },
-];
+const framesOf = (app) => {
+  const own = `${base}/${app}/`;
+  const ownFramed = `${other}/${app}/`;
+  const portal = `${ownFramed}?portal=crazygames&ref=crazygames`;
+  return [
+    { name: 'phone', w: 390, h: 760, url: own, touch: true },
+    { name: 'phone-bars', w: 390, h: 664, url: own, touch: true },
+    { name: 'phone-small', w: 360, h: 640, url: own, touch: true },
+    { name: 'laptop', w: 1366, h: 650, url: own },
+    { name: 'itchio', w: 960, h: 640, url: ownFramed, framed: true },
+    { name: 'crazygames-small', w: 800, h: 450, url: portal, framed: true, portal: true },
+    { name: 'crazygames', w: 1280, h: 720, url: portal, framed: true, portal: true },
+  ].map((f) => ({ ...f, app }));
+};
 
 let failed = 0;
 
 async function check(f) {
+  const { app } = f;
   // A browser of its own: a tab in the background draws no frames. WebGL is drawn in software.
   const browser = await puppeteer.launch({
     executablePath: chrome,
-    args: ['--no-sandbox', '--hide-scrollbars', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: ['--no-sandbox', '--hide-scrollbars', ...gl],
   });
   const page = await browser.newPage();
   await page.setViewport({ width: f.w, height: f.h, deviceScaleFactor: f.touch ? 2 : 1, hasTouch: !!f.touch, isMobile: !!f.touch });
@@ -153,7 +162,7 @@ async function check(f) {
   if (report.promo.length) problems.push(`links out of the game in portal mode: ${report.promo.join(', ')}`);
   for (const e of errors) problems.push(`page error: ${e}`);
 
-  await page.screenshot({ path: path.join(out, `${app}-${f.name}${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
+  await page.screenshot({ path: path.join(out, `${app.replaceAll('/', '-')}-${f.name}${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
   if (act) {
     problems.push(...(await act.default({ frame, page, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) })));
     const seen = await frame.evaluate((sel) => {
@@ -168,15 +177,16 @@ async function check(f) {
       else if (e.top < 0 || e.bottom > e.h + 1) problems.push(`after a round, ${e.sel} is not on the screen (${e.top} to ${e.bottom} of ${e.h})`);
     }
     for (const e of errors) if (!problems.includes(`page error: ${e}`)) problems.push(`page error: ${e}`);
-    await page.screenshot({ path: path.join(out, `${app}-${f.name}-result${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
+    await page.screenshot({ path: path.join(out, `${app.replaceAll('/', '-')}-${f.name}-result${dark ? '-dark' : ''}.jpg`), type: 'jpeg', quality: 85 });
   }
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${f.name} ${f.w}x${f.h}${problems.length ? '\n     ' + problems.join('\n     ') : ''}${report.sent.length ? `\n     sent: ${report.sent.join(', ')}` : ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${apps.length > 1 ? `${app} ` : ''}${f.name} ${f.w}x${f.h}${problems.length ? '\n     ' + problems.join('\n     ') : ''}${report.sent.length ? `\n     sent: ${report.sent.join(', ')}` : ''}`);
   if (problems.length) failed++;
   await browser.close();
 }
 
 // Three at a time: quick, without starving the ones that draw WebGL in software.
-const queue = FRAMES.filter((f) => !only || only.includes(f.name));
+const apps = names.split(',');
+const queue = apps.flatMap(framesOf).filter((f) => !only || only.includes(f.name));
 await Promise.all([1, 2, 3].map(async () => {
   for (let f = queue.shift(); f; f = queue.shift()) await check(f);
 }));

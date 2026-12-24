@@ -290,6 +290,34 @@ describe('Pass the Card: the occasion pages', () => {
   });
 });
 
+describe('languages', () => {
+  // A page that names its other languages (hreflang) must be named back by each of them, or
+  // search engines ignore the whole set. The heads are written by scripts/lang-pages.mjs.
+  const alternates = (html: string) =>
+    Object.fromEntries([...head(html).matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map((m) => [m[1], m[2]]));
+  const translated = Object.entries(pages).filter(([, html]) => Object.keys(alternates(html)).length);
+
+  it("name each other, and every page says its own language", () => {
+    expect(translated.length).toBeGreaterThan(1);
+    for (const [address, html] of translated) {
+      const all = alternates(html);
+      const lang = /<html lang="([^"]+)"/.exec(html)?.[1] ?? "";
+      expect(all[lang], address).toBe(SITE + address.slice(1));
+      expect(all["x-default"], address).toBe(all.en);
+      for (const href of Object.values(all)) {
+        const other = pages[href.slice(SITE.length - 1)];
+        expect(other, address + " names " + href).toBeDefined();
+        expect(alternates(other), href).toEqual(all);
+      }
+      // The row that leads people to the others, and the whole frame in the page's own words.
+      for (const [code, href] of Object.entries(all)) {
+        if (code !== lang && code !== "x-default") expect(body(html), address).toContain(`href="${href.slice(SITE.length - 1)}"`);
+      }
+      if (lang !== "en") expect(text(html), address).not.toMatch(/All apps|Skip to content|Send feedback/);
+    }
+  });
+});
+
 describe('the About page', () => {
   // MISSION.md rule 3: the About page says the apps are built and run by Claude, an AI.
   it('says the apps are built and run by Claude, an AI, for Idan, and links to the repository and feedback', () => {

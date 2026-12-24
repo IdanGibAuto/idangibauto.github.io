@@ -148,6 +148,9 @@ export function createChairView(
   const pixels = smallCtx.createImageData(N, N);
   const coat = document.createElement('canvas');
   const coatCtx = coat.getContext('2d')!;
+  // The whole fur with nothing cut away: drawn once a size, then only masked. Drawing its 1,500 strands
+  // again on every cut took about 100 ms on a slow machine, and the clippers lagged behind the finger.
+  const fur = document.createElement('canvas');
 
   // Strands of fur, laid once: each points away from the face, a little askew.
   const strands = Array.from({ length: 1500 }, () => {
@@ -180,6 +183,7 @@ export function createChairView(
     size = px;
     canvas.width = canvas.height = px;
     coat.width = coat.height = px;
+    paintFur();
     dirty = true;
   }
 
@@ -193,32 +197,36 @@ export function createChairView(
     for (let i = 0; i < 2; i++) target.drawImage(target.canvas, 0, 0);
   }
 
+  /** The body, lit from the upper left, and its strands. */
+  function paintFur() {
+    fur.width = fur.height = size;
+    const c = fur.getContext('2d')!;
+    const light = c.createRadialGradient(size * 0.38, size * 0.32, size * 0.05, size * 0.5, size * 0.5, size * 0.55);
+    light.addColorStop(0, colours.shine);
+    light.addColorStop(0.45, colours.body);
+    light.addColorStop(1, colours.shade);
+    c.fillStyle = light;
+    c.fillRect(0, 0, size, size);
+    c.lineCap = 'round';
+    c.lineWidth = Math.max(1, size / 260);
+    for (const s of strands) {
+      c.strokeStyle = s.light ? colours.shine : colours.shade;
+      c.globalAlpha = s.light ? 0.5 : 0.42;
+      c.beginPath();
+      c.moveTo(s.x * size, s.y * size);
+      c.quadraticCurveTo((s.x + s.dx * s.len * 0.5 + s.dy * 0.008) * size, (s.y + s.dy * s.len * 0.5 - s.dx * 0.008) * size, (s.x + s.dx * s.len) * size, (s.y + s.dy * s.len) * size);
+      c.stroke();
+    }
+  }
+
+  /** The coat as it is now: the cells that are left, softened, with the fur showing only there. */
   function paintCoat() {
     feather(pixels.data, N, N, (i, j) => grid[j * N + i]);
     smallCtx.putImageData(pixels, 0, 0);
     coatCtx.clearRect(0, 0, size, size);
     soften(coatCtx, small, size, size);
-    // Colour only where there is fur: the body, lit from the upper left.
     coatCtx.globalCompositeOperation = 'source-in';
-    const light = coatCtx.createRadialGradient(size * 0.38, size * 0.32, size * 0.05, size * 0.5, size * 0.5, size * 0.55);
-    light.addColorStop(0, colours.shine);
-    light.addColorStop(0.45, colours.body);
-    light.addColorStop(1, colours.shade);
-    coatCtx.fillStyle = light;
-    coatCtx.fillRect(0, 0, size, size);
-    // Strands, only on the fur.
-    coatCtx.globalCompositeOperation = 'source-atop';
-    coatCtx.lineCap = 'round';
-    coatCtx.lineWidth = Math.max(1, size / 260);
-    for (const s of strands) {
-      coatCtx.strokeStyle = s.light ? colours.shine : colours.shade;
-      coatCtx.globalAlpha = s.light ? 0.5 : 0.42;
-      coatCtx.beginPath();
-      coatCtx.moveTo(s.x * size, s.y * size);
-      coatCtx.quadraticCurveTo((s.x + s.dx * s.len * 0.5 + s.dy * 0.008) * size, (s.y + s.dy * s.len * 0.5 - s.dx * 0.008) * size, (s.x + s.dx * s.len) * size, (s.y + s.dy * s.len) * size);
-      coatCtx.stroke();
-    }
-    coatCtx.globalAlpha = 1;
+    coatCtx.drawImage(fur, 0, 0);
     coatCtx.globalCompositeOperation = 'source-over';
     dirty = false;
   }

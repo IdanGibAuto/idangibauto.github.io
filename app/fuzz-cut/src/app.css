@@ -115,6 +115,28 @@
   white-space: nowrap;
 }
 
+/* The same game in the visitor's own language, under the sound switch until the first cut. */
+.fc-lang {
+  position: absolute;
+  z-index: 4;
+  top: calc(2.5% + 2.25rem);
+  right: 3%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: #4a3a2a;
+  color: #fffdf8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.fc-lang:focus-visible {
+  outline: 2px solid #4a3a2a;
+  outline-offset: 2px;
+}
+
 /* The day's row: five portraits over the chair once the day is done. */
 .fc-row {
   position: absolute;

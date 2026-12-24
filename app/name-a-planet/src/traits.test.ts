@@ -31,30 +31,29 @@ describe('a word and its planet', () => {
   it('makes every kind of planet, and keeps every number in range', () => {
     const kinds = new Map<string, number>();
     let ringed = 0;
+    // One expect at the end: an expect per number took 4 seconds, near the limit.
+    const wrong: string[] = [];
     for (let i = 0; i < 2000; i++) {
       const p = planetOf(`word ${i}`);
+      const check = (what: string, ok: boolean) => {
+        if (!ok) wrong.push(`word ${i}: ${what}`);
+      };
       kinds.set(p.kind, (kinds.get(p.kind) ?? 0) + 1);
       if (p.rings) {
         ringed++;
-        expect(p.rings.outer).toBeGreaterThan(p.rings.inner);
-        expect(p.rings.inner).toBeGreaterThan(1.2);
+        check('rings have a width', p.rings.outer > p.rings.inner);
+        check('rings clear the planet', p.rings.inner > 1.2);
       }
-      expect(p.moons.length).toBeLessThanOrEqual(3);
-      for (const moon of p.moons) expect(moon.orbit).toBeGreaterThan((p.rings?.outer ?? 1) + 0.3);
-      expect(p.seaLevel).toBeGreaterThanOrEqual(0);
-      expect(p.seaLevel).toBeLessThan(1);
-      expect(p.clouds).toBeGreaterThanOrEqual(0);
-      expect(p.clouds).toBeLessThanOrEqual(1);
-      for (const colour of [...p.palette, p.cloudColor, p.atmosphere]) {
-        for (const channel of colour) {
-          expect(channel).toBeGreaterThanOrEqual(0);
-          expect(channel).toBeLessThanOrEqual(1);
-        }
-      }
-      expect(p.facts.radiusKm).toBeGreaterThan(2000);
-      expect(p.facts.gravity).toBeGreaterThan(0);
-      expect(p.kind === 'gas').toBe(p.bands > 0);
+      check('moons', p.moons.length <= 3);
+      check('moons clear the rings', p.moons.every((moon) => moon.orbit > (p.rings?.outer ?? 1) + 0.3));
+      check('sea level', p.seaLevel >= 0 && p.seaLevel < 1);
+      check('clouds', p.clouds >= 0 && p.clouds <= 1);
+      check('colours', [...p.palette, p.cloudColor, p.atmosphere].every((colour) => [...colour].every((c) => c >= 0 && c <= 1)));
+      check('radius', p.facts.radiusKm > 2000);
+      check('gravity', p.facts.gravity > 0);
+      check('bands are for gas', (p.kind === 'gas') === (p.bands > 0));
     }
+    expect(wrong).toEqual([]);
     expect([...kinds.keys()].sort()).toEqual(['desert', 'garden', 'gas', 'ice', 'jungle', 'lava', 'ocean']);
     for (const count of kinds.values()) expect(count).toBeGreaterThan(80);
     expect(ringed).toBeGreaterThan(150);
@@ -104,17 +103,22 @@ describe('how rare a planet is, and its wonders', () => {
     const tiers: Record<string, number> = {};
     const wonders: Record<string, number> = {};
     const N = 20000;
+    const wrong: string[] = [];
     for (let i = 0; i < N; i++) {
       const p = planetOf(`tier test ${i}`);
+      const check = (what: string, ok: boolean) => {
+        if (!ok) wrong.push(`tier test ${i}: ${what}`);
+      };
       tiers[p.tier] = (tiers[p.tier] ?? 0) + 1;
       for (const w of p.wonders) wonders[w] = (wonders[w] ?? 0) + 1;
-      expect(p.tier).toBe(tierOf(p.oneIn));
-      expect(p.oneIn).toBeGreaterThanOrEqual(2);
-      expect(p.mood.length).toBeGreaterThan(5);
-      if (p.wonders.includes('lightning')) expect(p.kind).toBe('gas');
-      if (p.wonders.includes('glowSeas')) expect(['garden', 'ocean', 'jungle']).toContain(p.kind);
-      expect(p.rare.length).toBeGreaterThanOrEqual(p.wonders.length);
+      check('tier follows from its odds', p.tier === tierOf(p.oneIn));
+      check('odds', p.oneIn >= 2);
+      check('mood', p.mood.length > 5);
+      check('lightning is for gas', !p.wonders.includes('lightning') || p.kind === 'gas');
+      check('glowing seas need a sea', !p.wonders.includes('glowSeas') || ['garden', 'ocean', 'jungle'].includes(p.kind));
+      check('every wonder is listed as rare', p.rare.length >= p.wonders.length);
     }
+    expect(wrong).toEqual([]);
     const share = (t: Tier) => (tiers[t] ?? 0) / N;
     expect(share('Common')).toBeGreaterThan(0.3);
     expect(share('Uncommon')).toBeGreaterThan(0.3);

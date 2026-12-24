@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeDay, dayOf } from './chair';
+import { EN } from './words/en';
 import { dayLink, dayName, freshSeed, shareWords, todaySeed, total, versus } from './play';
 
 describe('a day at the chair, as the page plays it', () => {
@@ -13,10 +14,10 @@ describe('a day at the chair, as the page plays it', () => {
 
   it('names the day', () => {
     const now = Date.UTC(2026, 11, 21, 12);
-    expect(dayName(todaySeed(now), now)).toBe('Today’s five');
-    expect(dayName(todaySeed(now) - 1, now)).toBe('Yesterday’s five');
-    expect(dayName(20000, now)).toBe('Day 20000');
-    expect(dayName(freshSeed(() => 0.5), now)).toBe('A day of five');
+    expect(dayName(EN, todaySeed(now), now)).toBe('Today’s five');
+    expect(dayName(EN, todaySeed(now) - 1, now)).toBe('Yesterday’s five');
+    expect(dayName(EN, 20000, now)).toBe('Day 20000');
+    expect(dayName(EN, freshSeed(() => 0.5), now)).toBe('A day of five');
   });
 
   it('keeps fresh seeds apart from day numbers and inside what a link can carry', () => {
@@ -28,7 +29,7 @@ describe('a day at the chair, as the page plays it', () => {
   });
 
   it('puts the scores in the link and reads them back', () => {
-    const link = dayLink(20443, [91, 80, 74, 62, 55]);
+    const link = dayLink(EN, 20443, [91, 80, 74, 62, 55]);
     expect(link.startsWith('https://idangibauto.github.io/fuzz-cut/#')).toBe(true);
     expect(decodeDay(link.split('#')[1])).toEqual({ seed: 20443, percents: [91, 80, 74, 62, 55] });
     expect(link.length).toBeLessThan(70);
@@ -36,7 +37,7 @@ describe('a day at the chair, as the page plays it', () => {
 
   it('says what was cut, with the total', () => {
     const day = dayOf(20443);
-    const words = shareWords(day, [91, 80, 74, 62, 55]);
+    const words = shareWords(EN, day, [91, 80, 74, 62, 55]);
     expect(words).toContain('91% ');
     expect(words).toContain('362 of 500');
     expect(total([91, 80, 74, 62, 55])).toBe(362);

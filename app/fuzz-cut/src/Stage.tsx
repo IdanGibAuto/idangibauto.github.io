@@ -6,14 +6,15 @@
 //   <seed>.<scores>     a day someone finished: the same five, and their scores to beat
 // Nothing is stored on a server.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CopyIcon, ShareIcon, ShuffleIcon } from '../../src/ui';
+import { CopyIcon, LANGUAGES, ShareIcon, ShuffleIcon, langHref, useOwnLanguage } from '../../src/ui';
 import { coreAction, track } from '../../src/shared/analytics';
 import { copyText, toast } from '../../src/shared/dom';
 import { usePortal } from '../../src/shared/portal';
-import { type Customer, decodeDay, encodeDay, mirror, shapeOf, targetOf, tipFor, wordsFor } from './chair';
+import { type Customer, decodeDay, encodeDay, mirror, moodOf, shapeOf, targetOf, tipFor } from './chair';
 import { customersOf, dayLink, dayName, freshSeed, shareWords, todaySeed, total, versus } from './play';
 import { createSound, setSoundWanted, soundWanted } from './sound';
 import { COATS, createChairView, drawCard, type ChairView } from './view';
+import type { Words } from './words/en';
 
 const APP = 'fuzz-cut';
 const MINE = 'fc.mine';
@@ -27,9 +28,7 @@ interface Cut {
   portrait: string;
 }
 
-const article = (name: string) => (/^[aeiou]/.test(name) ? `an ${name}` : `a ${name}`);
-
-export function Stage() {
+export function Stage({ t }: { t: Words }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLCanvasElement>(null);
@@ -51,6 +50,7 @@ export function Stage() {
   const [canShare, setCanShare] = useState(false);
   const [calm, setCalm] = useState(false);
   const portal = usePortal();
+  const own = useOwnLanguage(t.lang);
 
   const once = (event: string) => {
     if (sent.current[event]) return;
@@ -97,13 +97,13 @@ export function Stage() {
     backToChair();
     const v = mirror(view.grid, targetOf(shapeOf(customer.shape)));
     const tip = tipFor(v.percent);
-    const cut: Cut = { percent: v.percent, tip, words: wordsFor(v), portrait: view.portrait(160) };
+    const cut: Cut = { percent: v.percent, tip, words: t.moods[moodOf(v)], portrait: view.portrait(160) };
     view.reveal(customer.shape, v.percent);
     setCuts((c) => [...c, cut]);
     setPhase('mirror');
     soundRef.current?.coins(tip);
     coreAction(APP);
-  }, [customer]);
+  }, [customer, t]);
 
   // A customer in the chair: a fresh coat on the canvas, their card beside it.
   useEffect(() => {
@@ -202,20 +202,20 @@ export function Stage() {
   };
 
   const percents = cuts.map((c) => c.percent);
-  const link = seed === null ? '' : dayLink(seed, percents);
-  const words = shareWords(day, percents);
+  const link = seed === null ? '' : dayLink(t, seed, percents);
+  const words = shareWords(t, day, percents);
 
   const share = async () => {
     once('share');
     try {
       await navigator.share({ title: 'Fuzz Cut', text: words, url: link });
     } catch {
-      if (await copyText(`${words} ${link}`)) toast('Copied: paste it to a friend');
+      if (await copyText(`${words} ${link}`)) toast(t.copied);
     }
   };
   const copy = async () => {
     once('share');
-    if (await copyText(`${words} ${link}`)) toast('Copied: paste it to a friend');
+    if (await copyText(`${words} ${link}`)) toast(t.copied);
   };
 
   const toggleSound = () => {
@@ -225,7 +225,8 @@ export function Stage() {
   };
 
   const last = cuts[n];
-  const shape = customer ? shapeOf(customer.shape) : null;
+  const shape = customer ? t.shapes[customer.shape] : null;
+  const who = (c: Customer) => t.names?.[c.name] ?? c.name;
   const seconds = Math.ceil(left);
   const vs = rival && phase === 'done' ? versus(percents, rival) : null;
 
@@ -234,30 +235,36 @@ export function Stage() {
       <div className="fc-chair-wrap" ref={wrapRef}>
         <div className="fc-top">
           <span className="fc-day">
-            {seed === null ? 'Fuzz Cut' : dayName(seed)}
-            <span className="fc-dots" role="img" aria-label={phase === 'done' ? 'All five done' : `Customer ${n + 1} of ${day.length || 5}`}>
+            {seed === null ? 'Fuzz Cut' : dayName(t, seed)}
+            <span className="fc-dots" role="img" aria-label={phase === 'done' ? t.allDone : t.customer(n + 1, day.length || 5)}>
               {Array.from({ length: day.length || 5 }, (_, i) => (
                 <i key={i} data-now={phase !== 'done' && i === n ? '' : undefined} data-done={cuts[i] ? '' : undefined} />
               ))}
             </span>
           </span>
           <button type="button" className="fc-sound" onClick={toggleSound} aria-pressed={soundOn}>
-            Sound {soundOn ? 'on' : 'off'}
+            {soundOn ? t.soundOn : t.soundOff}
           </button>
         </div>
-        <canvas ref={canvasRef} className="fc-chair" aria-label={customer && shape ? `${customer.name}, a fuzzy customer, in the chair. Drag across the fur to cut it, or use the arrow keys and hold the space bar.` : 'The chair'} />
+        <canvas ref={canvasRef} className="fc-chair" aria-label={customer ? t.chair(who(customer)) : t.chairEmpty} />
+        {/* Someone whose browser speaks another of our languages: offered until the first cut, with the day in the link. */}
+        {own && !portal && phase === 'seat' && n === 0 && (
+          <a className="fc-lang" href={langHref(APP, own) + location.hash} lang={own} hrefLang={own}>
+            {LANGUAGES[own]} <span aria-hidden="true">→</span>
+          </a>
+        )}
         {phase === 'seat' && customer && (
           <p className="fc-hint" aria-hidden="true">
-            {shape ? `Press and drag: cut ${article(shape.name)}` : 'Press and drag to cut'}
+            {shape ? t.hint(shape.a) : t.hintPlain}
           </p>
         )}
         {phase === 'done' && (
-          <div className="fc-row" aria-label="Your day">
+          <div className="fc-row" aria-label={t.yourDay}>
             {cuts.map((c, i) => (
               <figure key={i} className="fc-portrait">
-                <img src={c.portrait} alt={`${day[i].name}, cut into ${article(shapeOf(day[i].shape).name)}`} width={160} height={160} />
+                <img src={c.portrait} alt={t.portrait(who(day[i]), t.shapes[day[i].shape].a)} width={160} height={160} />
                 <figcaption>
-                  <strong>{c.percent}%</strong> {shapeOf(day[i].shape).name}
+                  <strong>{c.percent}%</strong> {t.shapes[day[i].shape].name}
                 </figcaption>
               </figure>
             ))}
@@ -269,11 +276,11 @@ export function Stage() {
         {phase !== 'done' && (
           <>
             <div className="fc-order">
-              <canvas ref={cardRef} width={240} height={240} className="fc-card" role="img" aria-label={shape ? `The card: ${article(shape.name)}` : 'The card'} />
+              <canvas ref={cardRef} width={240} height={240} className="fc-card" role="img" aria-label={shape ? t.card(shape.a) : t.cardPlain} />
               <div className="min-w-0">
-                <p className="fc-who">{customer ? customer.name : '…'}</p>
-                <p className="text-base-content/80">would like {shape ? <strong>{article(shape.name)}</strong> : '…'}</p>
-                {rival && rival[n] !== undefined && phase !== 'mirror' && <p className="mt-1 text-sm text-base-content/70">The one who sent you got {rival[n]}%</p>}
+                <p className="fc-who">{customer ? who(customer) : '…'}</p>
+                <p className="text-base-content/80">{t.wants[0]}{shape ? <strong>{shape.a}</strong> : '…'}{t.wants[1]}</p>
+                {rival && rival[n] !== undefined && phase !== 'mirror' && <p className="mt-1 text-sm text-base-content/70">{t.rival(rival[n])}</p>}
               </div>
             </div>
 
@@ -281,16 +288,16 @@ export function Stage() {
               <div className="fc-clock" aria-live="off">
                 <span className={`fc-seconds ${phase === 'cut' && seconds <= 5 ? 'fc-hurry' : ''}`}>{seconds}</span>
                 <span className="text-sm text-base-content/70">
-                  seconds<span className="fc-long">{phase === 'seat' ? ', from your first cut' : ' left'}</span>
+                  {t.clock.unit}<span className="fc-long">{phase === 'seat' ? t.clock.seat : t.clock.cut}</span>
                 </span>
               </div>
             )}
             {phase !== 'mirror' && <progress className="fc-bar progress progress-primary w-full" value={left} max={customer?.seconds ?? 1} aria-hidden="true" />}
 
-            {phase === 'seat' && <p className="fc-how text-sm text-base-content/80">Cut round the shape on the card. Fur cut loose falls off in one piece. The face can’t be cut.</p>}
+            {phase === 'seat' && <p className="fc-how text-sm text-base-content/80">{t.how}</p>}
             {phase === 'cut' && (
-              <button type="button" className="fc-how btn btn-outline rounded-full" onClick={finish}>
-                Done, show the mirror
+              <button type="button" className="fc-how fc-done btn btn-outline rounded-full" onClick={finish}>
+                {t.done}
               </button>
             )}
 
@@ -299,20 +306,20 @@ export function Stage() {
                 <p className="fc-percent">
                   {last.percent}% <span>{shape.name}</span>
                 </p>
-                <p className="fc-words">“{last.words}”</p>
-                <p className="fc-coins" aria-label={`${last.tip} coins tip`}>
+                <p className="fc-words">{t.quote[0]}{last.words}{t.quote[1]}</p>
+                <p className="fc-coins" aria-label={t.tip(last.tip)}>
                   {Array.from({ length: 5 }, (_, i) => (
                     <span key={i} className={i < last.tip ? 'fc-coin' : 'fc-coin fc-coin-none'} />
                   ))}
-                  <span className="ml-2 text-sm text-base-content/70">{last.tip === 1 ? '1 coin' : `${last.tip} coins`}</span>
+                  <span className="ml-2 text-sm text-base-content/70">{t.coins(last.tip)}</span>
                 </p>
                 {rival && rival[n] !== undefined && (
                   <p className="text-sm text-base-content/80">
-                    Theirs: {rival[n]}%. {last.percent > rival[n] ? 'You cut it better.' : last.percent < rival[n] ? 'They cut it better.' : 'A tie.'}
+                    {t.theirs(rival[n])} {last.percent > rival[n] ? t.better : last.percent < rival[n] ? t.worse : t.same}
                   </p>
                 )}
                 <button type="button" className="fc-next btn btn-primary rounded-full" onClick={next} ref={nextRef}>
-                  {n + 1 >= day.length ? 'See your day' : 'Next customer'}
+                  {n + 1 >= day.length ? t.seeDay : t.next}
                 </button>
               </div>
             )}
@@ -322,31 +329,31 @@ export function Stage() {
         {phase === 'done' && (
           <div className="fc-mirror fc-over">
             <p className="fc-percent">
-              {total(percents)} <span>of 500</span>
+              {total(percents)} <span>{t.of500}</span>
             </p>
             <p className="text-base-content/80">
-              {cuts.reduce((a, c) => a + c.tip, 0)} coins in tips from five customers.
+              {t.tips(cuts.reduce((a, c) => a + c.tip, 0))}
             </p>
             {vs && (
               <p className="font-medium">
-                {vs.verdict === 'win' ? `You beat their ${vs.theirs}.` : vs.verdict === 'lose' ? `Their ${vs.theirs} stands. So close.` : `A tie at ${vs.theirs}.`}
+                {vs.verdict === 'win' ? t.beat(vs.theirs) : vs.verdict === 'lose' ? t.stands(vs.theirs) : t.tied(vs.theirs)}
               </p>
             )}
             {!portal && (
               <div className="flex flex-wrap gap-2">
                 {canShare ? (
                   <button type="button" className="btn btn-primary rounded-full" onClick={share}>
-                    <ShareIcon className="h-4 w-4" /> Send this day
+                    <ShareIcon className="h-4 w-4" /> {t.send}
                   </button>
                 ) : null}
                 <button type="button" className={`btn rounded-full ${canShare ? 'btn-outline' : 'btn-primary'}`} onClick={copy}>
-                  <CopyIcon className="h-4 w-4" /> Copy link
+                  <CopyIcon className="h-4 w-4" /> {t.copy}
                 </button>
               </div>
             )}
-            {!portal && <p className="text-sm text-base-content/70">Whoever opens it gets the same five and your scores to beat. Five new customers sit down tomorrow.</p>}
+            {!portal && <p className="text-sm text-base-content/70">{t.whoever}</p>}
             <button type="button" className="btn btn-ghost rounded-full" onClick={anotherDay}>
-              <ShuffleIcon className="h-4 w-4" /> Another five customers
+              <ShuffleIcon className="h-4 w-4" /> {t.another}
             </button>
           </div>
         )}

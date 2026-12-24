@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CLIPPERS, CUSTOMERS_A_DAY, FACE, N, REACH, SHAPES,
-  barber, coatEdge, coatOf, cut, cutStroke, dayOf, decodeDay, encodeDay, mirror, shed, shapeOf, targetOf, tipFor, wordsFor,
+  barber, coatEdge, coatOf, cut, cutStroke, dayOf, decodeDay, encodeDay, mirror, moodOf, shed, shapeOf, targetOf, tipFor,
 } from './chair';
+import { EN } from './words/en';
 
 const count = (g: Uint8Array) => g.reduce((n, c) => n + c, 0);
 const at = (i: number) => (i + 0.5) / N;
@@ -150,7 +151,7 @@ describe('the mirror', () => {
     expect(v.bald).toBeGreaterThan(0.1);
     expect(v.shaggy).toBe(0);
     expect(v.percent).toBeLessThan(90);
-    expect(wordsFor(v)).toMatch(/short/);
+    expect(moodOf(v)).toBe('bald');
   });
 
   it('tips more for a better cut, and has words for every cut', () => {
@@ -158,7 +159,7 @@ describe('the mirror', () => {
     for (let p = 0; p <= 100; p++) {
       expect(tipFor(p)).toBeGreaterThanOrEqual(last);
       last = tipFor(p);
-      expect(wordsFor({ percent: p, shaggy: 0.2, bald: 0 }).length).toBeGreaterThan(5);
+      expect(EN.moods[moodOf({ percent: p, shaggy: 0.2, bald: 0 })].length).toBeGreaterThan(5);
     }
     expect(tipFor(0)).toBe(0);
     expect(tipFor(100)).toBe(5);

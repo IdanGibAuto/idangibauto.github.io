@@ -13,7 +13,7 @@ export default async function play({ frame, page, sleep }) {
   await page.mouse.up();
   // The button a player presses: it must be on the screen too, so nothing is scrolled to reach it.
   const done = await frame.evaluate(() => {
-    const b = [...document.querySelectorAll('.fc-side button')].find((x) => /Done/.test(x.textContent));
+    const b = document.querySelector('.fc-done');
     const r = b.getBoundingClientRect();
     const seen = r.top >= 0 && r.bottom <= innerHeight;
     b.click();

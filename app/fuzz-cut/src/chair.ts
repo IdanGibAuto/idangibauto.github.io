@@ -57,7 +57,7 @@ const any = (...parts: Inside[]): Inside => (u, v) => parts.some((p) => p(u, v))
 export type Level = 'easy' | 'medium' | 'hard';
 export interface Shape {
   id: string;
-  /** What the mirror calls it: "83% star". */
+  /** Its English name, for tests and scripts. What the page calls it is `shapes` in words/. */
   name: string;
   level: Level;
   inside: Inside;
@@ -301,15 +301,16 @@ export function tipFor(percent: number): number {
   return percent >= 93 ? 5 : percent >= 85 ? 4 : percent >= 75 ? 3 : percent >= 62 ? 2 : percent >= 48 ? 1 : 0;
 }
 
-/** What the customer says into the mirror. */
-export function wordsFor(v: Verdict): string {
-  if (v.percent >= 93) return 'Perfect. Don’t touch a thing.';
-  if (v.percent >= 85) return 'Sharp. That’s the one.';
-  if (v.bald > v.shaggy * 1.5 && v.bald > 0.08) return 'A bit short there… it grows back.';
-  if (v.percent >= 75) return 'Nice. A little shaggy round the edges.';
-  if (v.percent >= 62) return 'I can sort of see it.';
-  if (v.percent >= 48) return 'Is it… meant to look like that?';
-  return 'I’ll wear a hat.';
+/** How the customer takes it. What they say into the mirror, in each language, is `moods` in words/. */
+export type Mood = 'perfect' | 'sharp' | 'bald' | 'nice' | 'nearly' | 'odd' | 'hat';
+export function moodOf(v: Verdict): Mood {
+  if (v.percent >= 93) return 'perfect';
+  if (v.percent >= 85) return 'sharp';
+  if (v.bald > v.shaggy * 1.5 && v.bald > 0.08) return 'bald';
+  if (v.percent >= 75) return 'nice';
+  if (v.percent >= 62) return 'nearly';
+  if (v.percent >= 48) return 'odd';
+  return 'hat';
 }
 
 // ── A day at the chair ───────────────────────────────────────────────────────────────────
@@ -329,7 +330,7 @@ export const CUSTOMERS_A_DAY = 5;
 const LEVELS: Level[] = ['easy', 'medium', 'medium', 'hard', 'hard'];
 /** Seconds in the chair, from the first cut. Once round a shape is 2 to 3 units of travel and a careful hand does about one a second, so these leave time for a second pass and a few repairs, and no more: the clock is what makes it a game. Only shown and timed: changing these changes no link. */
 const SECONDS = [16, 15, 14, 13, 12];
-const NAMES = ['Mop', 'Bramble', 'Tuft', 'Moss', 'Fizz', 'Dandy', 'Burr', 'Pom', 'Thistle', 'Wisp', 'Shag', 'Noodle', 'Bristle', 'Plume', 'Fern', 'Scruff'];
+export const NAMES = ['Mop', 'Bramble', 'Tuft', 'Moss', 'Fizz', 'Dandy', 'Burr', 'Pom', 'Thistle', 'Wisp', 'Shag', 'Noodle', 'Bristle', 'Plume', 'Fern', 'Scruff'];
 
 /** The day's five customers: the same for everyone who has the seed, easy first. */
 export function dayOf(seed: number): Customer[] {
