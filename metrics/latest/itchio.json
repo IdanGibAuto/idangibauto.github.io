@@ -1,7 +1,17 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "account": "https://idangibauto.itch.io/",
   "pages": [
+    {
+      "slug": "fuzz-cut",
+      "title": "Fuzz Cut",
+      "url": "https://idangibauto.itch.io/fuzz-cut",
+      "published": true,
+      "kind": "html",
+      "views": 5,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-23T08:26:28Z"
+    },
     {
       "slug": "name-a-planet",
       "title": "Name a Planet",
@@ -18,7 +28,7 @@
       "url": "https://idangibauto.itch.io/one-more-dog",
       "published": true,
       "kind": "html",
-      "views": 4,
+      "views": 7,
       "plays_or_downloads": 0,
       "published_at": "2026-12-20T14:47:28Z"
     },
@@ -33,7 +43,5 @@
       "published_at": "2026-12-03T07:44:35Z"
     }
   ],
-  "apps_without_page": [
-    "fuzz-cut"
-  ]
+  "apps_without_page": []
 }

@@ -2,8 +2,26 @@
   "stats": [
     {
       "name": "",
-      "count": 29,
+      "count": 32,
       "ref_scheme": "o"
+    },
+    {
+      "id": "html-classic.itch.zone",
+      "name": "html-classic.itch.zone",
+      "count": 7,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "bing.com",
+      "name": "bing.com",
+      "count": 6,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "boredbutton",
+      "name": "boredbutton",
+      "count": 6,
+      "ref_scheme": "c"
     },
     {
       "id": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
@@ -12,22 +30,22 @@
       "ref_scheme": "h"
     },
     {
-      "id": "bing.com",
-      "name": "bing.com",
-      "count": 4,
-      "ref_scheme": "h"
-    },
-    {
-      "id": "crazygames`",
-      "name": "crazygames`",
+      "id": "x",
+      "name": "x",
       "count": 3,
       "ref_scheme": "c"
     },
     {
-      "id": "games.crazygames.com",
-      "name": "games.crazygames.com",
-      "count": 2,
-      "ref_scheme": "h"
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "x`",
+      "name": "x`",
+      "count": 3,
+      "ref_scheme": "c"
     },
     {
       "id": "github.com",
@@ -36,20 +54,8 @@
       "ref_scheme": "h"
     },
     {
-      "id": "crazygames",
-      "name": "crazygames",
-      "count": 2,
-      "ref_scheme": "c"
-    },
-    {
       "id": "bluesky",
       "name": "bluesky",
-      "count": 1,
-      "ref_scheme": "c"
-    },
-    {
-      "id": "itch.io",
-      "name": "itch.io",
       "count": 1,
       "ref_scheme": "c"
     }

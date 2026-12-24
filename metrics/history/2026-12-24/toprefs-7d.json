@@ -1,0 +1,64 @@
+{
+  "stats": [
+    {
+      "name": "",
+      "count": 32,
+      "ref_scheme": "o"
+    },
+    {
+      "id": "html-classic.itch.zone",
+      "name": "html-classic.itch.zone",
+      "count": 7,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "bing.com",
+      "name": "bing.com",
+      "count": 6,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "boredbutton",
+      "name": "boredbutton",
+      "count": 6,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
+      "name": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
+      "count": 5,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "x",
+      "name": "x",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "x`",
+      "name": "x`",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "github.com",
+      "name": "github.com",
+      "count": 2,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "bluesky",
+      "name": "bluesky",
+      "count": 1,
+      "ref_scheme": "c"
+    }
+  ],
+  "more": false
+}
