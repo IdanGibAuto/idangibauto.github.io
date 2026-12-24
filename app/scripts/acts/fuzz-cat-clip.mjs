@@ -2,7 +2,7 @@
 // the mirror says 98%. Day 12's fourth customer, cut by a scripted hand that
 // wobbles a little. In app/, with `npx vite preview --port 4173` running:
 //
-//   node scripts/clip.mjs "http://localhost:4173/fuzz-cut/#c" out.mp4 --steady --scale 2.4 --seconds 9 \
+//   node scripts/clip.mjs "http://localhost:4173/fuzz-cut/#c" out.mp4 --steady --2d --scale 2.4 --seconds 9 \
 //     --before scripts/acts/fuzz-cat-ready.mjs --script scripts/acts/fuzz-cat-clip.mjs --poster out.jpg --sheet sheet.jpg
 import { CLIPPERS, dayOf, FACE, N, shapeOf, targetOf } from '../../fuzz-cut/src/chair.ts';
 

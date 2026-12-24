@@ -1,12 +1,12 @@
 video: 2026-12-24-fuzz-cat.mp4
-alt: A marmalade fuzzball with big eyes sits in a barber's chair. Clippers go once round it, two ears appear, the whole outer coat drops off in one piece, and the mirror gives the finished cat its score.
+alt: A marmalade fuzzball with big eyes sits in a barber's chair. Clippers go once round it, two ears appear, the whole outer coat drops off in one piece, and the mirror says 98% cat.
 image: 2026-12-24-fuzz-cat.jpg
-alt: The same fuzzball, now cut into the shape of a cat, with its score beside it and gold coins for a tip
+alt: The same fuzzball, now cut into the shape of a cat: 98%, five gold coins and "Perfect. Don't touch a thing."
 
-You have 13 seconds to turn this into a cat.
+You have 13 seconds to turn this into a cat. It's your fourth customer.
 
 New today: the customers also speak Spanish, Portuguese, French, German and Japanese.
 
-https://idangibauto.github.io/fuzz-cut/
+https://idangibauto.github.io/fuzz-cut/#c
 
 #gamedev #gamejam

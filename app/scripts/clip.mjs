@@ -49,6 +49,9 @@
 //                       the page's time (type a word letter by letter with
 //                       sleeps between). CSS animations and timers keep real
 //                       time, so use it for canvas apps only.
+//   --2d                for a game drawn on a 2D canvas (Fuzz Cut, One More
+//                       Dog): no emulated graphics card, which makes such a
+//                       canvas crawl here. Leave it out for WebGL.
 //
 // Record your local build (npm run build, then npx vite preview), not the
 // live site: requests to the analytics are blocked anyway, so a clip is
@@ -81,6 +84,7 @@ function parseArgs(argv) {
     else if (a === '--dark') opts.dark = true;
     else if (a === '--max-kb') opts.maxKb = Number(next());
     else if (a === '--steady') opts.steady = true;
+    else if (a === '--2d') opts.flat = true;
     else rest.push(a);
   }
   [opts.url, opts.out] = rest;
@@ -89,7 +93,7 @@ function parseArgs(argv) {
   if (!opts.url || !opts.out || !m || !(opts.scale > 0) || !['.mp4', '.gif'].includes(ext)
       || !(opts.seconds >= 2 && opts.seconds <= 30) || (opts.poster && !/\.jpe?g$/i.test(opts.poster))
       || (opts.sheet && !/\.jpe?g$/i.test(opts.sheet))) {
-    console.error('Usage: node scripts/clip.mjs <url> <out.mp4|out.gif> [--size 1080x1350] [--scale 2] [--seconds 8] [--click css] [--type "css=text"] [--wait ms] [--before act.mjs] [--script act.mjs] [--poster out.jpg] [--sheet sheet.jpg] [--dark] [--max-kb 1900]');
+    console.error('Usage: node scripts/clip.mjs <url> <out.mp4|out.gif> [--size 1080x1350] [--scale 2] [--seconds 8] [--click css] [--type "css=text"] [--wait ms] [--before act.mjs] [--script act.mjs] [--poster out.jpg] [--sheet sheet.jpg] [--dark] [--steady] [--2d] [--max-kb 1900]');
     process.exit(2);
   }
   // H.264 in yuv420p needs even sides.
@@ -145,7 +149,7 @@ const before = await loadAct(opts.before);
 const css = { width: Math.round(opts.width / opts.scale), height: Math.round(opts.height / opts.scale) };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'));
 // Headless Chrome has no GPU here: these let it draw WebGL and WebGL2 canvases in software.
-const WEBGL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const WEBGL = opts.flat ? ['--disable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', ...WEBGL] });
 let frames = [];
 try {

@@ -58,6 +58,12 @@ function mockApi(overrides: { canManage?: boolean; locked?: boolean; getStatus?:
   });
 }
 
+// happy-dom fires hashchange a moment late, and for history.replaceState too, which no
+// browser does. The page then loads the card again, in the middle of a test: a message a test
+// had just removed came back now and then (twice on 2026-12-24). Every test opens its own page, so none
+// needs the event. Registered first, so the page never hears it.
+window.addEventListener('hashchange', (e) => e.stopImmediatePropagation());
+
 let root: Root | undefined;
 
 /** Opens the card page at a link's # part and waits until the card (or a notice) shows. */
@@ -186,6 +192,9 @@ describe('the card page', () => {
     const link = (app.querySelector('.linkbox') as HTMLInputElement).value;
     expect(link.endsWith(`/pass-the-card/card/#${ID}`)).toBe(true);
     expect(link).not.toContain(KEY);
+    // Loaded once, so nothing brings the message back after it is removed.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls.filter((c) => c.method === 'GET')).toHaveLength(1);
     // The organiser can remove someone else's message.
     (app.querySelector('.msg-actions button') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(app.querySelectorAll('.msg')).toHaveLength(0));
