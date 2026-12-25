@@ -6,10 +6,10 @@
 //     --before scripts/acts/fuzz-cat-ready.mjs --script scripts/acts/fuzz-cat-clip.mjs --poster out.jpg --sheet sheet.jpg
 import { CLIPPERS, dayOf, FACE, N, shapeOf, targetOf } from '../../fuzz-cut/src/chair.ts';
 
-const target = targetOf(shapeOf(dayOf(12)[3].shape));
+const CAT = targetOf(shapeOf(dayOf(12)[3].shape));
 const cell = (i) => (i + 0.5) / N;
 
-function touches(x, y, reach) {
+function touches(target, x, y, reach) {
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
       if (target[j * N + i] && (cell(i) - x) ** 2 + (cell(j) - y) ** 2 < reach * reach) return true;
@@ -19,11 +19,11 @@ function touches(x, y, reach) {
 }
 
 /** Once round the shape from the top, the clippers just outside it. */
-function outline(steps = 240) {
+export function outline(target, steps = 240) {
   const angle = (s) => -Math.PI / 2 + (s / steps) * Math.PI * 2;
   const reach = Array.from({ length: steps }, (_, s) => {
     let d = FACE.r;
-    while (d < 0.5 && touches(FACE.x + Math.cos(angle(s)) * d, FACE.y + Math.sin(angle(s)) * d, CLIPPERS + 0.002)) d += 0.004;
+    while (d < 0.5 && touches(target, FACE.x + Math.cos(angle(s)) * d, FACE.y + Math.sin(angle(s)) * d, CLIPPERS + 0.002)) d += 0.004;
     return d;
   });
   const points = reach.map((_, s) => {
@@ -35,7 +35,7 @@ function outline(steps = 240) {
 }
 
 /** The point a share `t` (0 to 1) of the way along a line, so the hand keeps one speed. */
-function along(points) {
+export function along(points) {
   const far = [0];
   for (let i = 1; i < points.length; i++) far.push(far[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   return (t) => {
@@ -67,7 +67,7 @@ export async function press(page, words) {
 
 export default async function clip({ page, sleep }) {
   const at = await onPage(page);
-  const hand = along(outline());
+  const hand = along(outline(CAT));
   const edge = [0.53, 0.03];
   const first = hand(0);
   await page.mouse.move(...at([0.62, -0.02]));

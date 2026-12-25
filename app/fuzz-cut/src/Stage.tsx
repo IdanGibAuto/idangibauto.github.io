@@ -384,7 +384,8 @@ export function Stage({ t }: { t: Words }) {
               </div>
             )}
             {!portal && <p className="text-sm text-base-content/70">{t.whoever}</p>}
-            <button type="button" className="btn btn-ghost rounded-full" onClick={anotherDay}>
+            {/* On a portal it is the only way on, so it is the main button there. */}
+            <button type="button" className={`btn rounded-full ${portal ? 'btn-primary' : 'btn-ghost'}`} onClick={anotherDay}>
               <ShuffleIcon className="h-4 w-4" /> {t.another}
             </button>
           </div>

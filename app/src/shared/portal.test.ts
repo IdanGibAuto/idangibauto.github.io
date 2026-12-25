@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PORTAL_SCRIPT, portalOf, withPortal } from './portal';
+import { PORTAL_BUILD, PORTAL_SCRIPT, portalOf, withPortal } from './portal';
 
 describe('portal mode', () => {
+  it('is never the site\'s own build: PORTAL is set by scripts/portal-build.mjs alone', () => {
+    expect(PORTAL_BUILD).toBe('');
+  });
+
   it('reads the portal from the address, and nothing else', () => {
     expect(portalOf('?portal=crazygames&ref=crazygames')).toBe('crazygames');
     expect(portalOf('?ref=bluesky')).toBeNull();

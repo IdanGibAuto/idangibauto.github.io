@@ -8,6 +8,11 @@
 //   npm install --no-save puppeteer-core        (once; uses the installed Chrome)
 //   node scripts/portal-build.mjs <app> <portal> [--play scripts/acts/<app>.mjs] [--stage ".fc-chair-wrap"] [--shots <dir>]
 //
+//   --y8-app-id <id>   adds Y8's own script (its SDK) to the copy, with no login and no ads. Y8 asks for it
+//                      (docs.y8.com, developer.y8.com/terms). It is a script of another site and may count
+//                      players by itself, so MISSION.md rule 6 makes it Idan's decision: only after his yes.
+//                      Compare it with the snippet on the game's "SDK Initialization" tab first.
+//
 // It writes ../portals/<app>/<app>-<portal>.zip. Pictures of the check go to node_modules/.portal-check/
 // (or --shots). Make it again, and upload it again, when the app changes in a way its players should get.
 //
@@ -54,6 +59,20 @@ html = (html.slice(0, headEnd).replace(/\s*<!--[^>]*-->/g, '') + html.slice(head
   .replace(/src="\/\/gc\.zgo\.at/, 'src="https://gc.zgo.at')
   .replace(/<html /, `<html data-portal="${portal}" data-theme="idangibauto" `)
   .replace(/window\.goatcounter = \{/, `window.goatcounter = { referrer: '${portal}',`);
+const y8 = opt('y8-app-id');
+if (y8) {
+  if (portal !== 'y8' || !/^[\w-]{4,64}$/.test(y8)) throw new Error('--y8-app-id takes the App ID Y8 shows, and only for the portal y8');
+  html = html.replace(
+    '</head>',
+    () => `  <script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
+    <script>
+      function startY8() { window.y8.sdk().init({ appId: ${JSON.stringify(y8)}, autoLogin: false }); }
+      window.addEventListener('y8sdk.ready', startY8, { once: true });
+      if (window.y8 && window.y8.emitReadyEvent) window.y8.emitReadyEvent();
+    </script>
+  </head>`,
+  );
+}
 if (!html.includes(`referrer: '${portal}'`)) throw new Error('The page has no window.goatcounter line to name the portal in');
 
 // 3. Only the files this page reaches.
@@ -128,6 +147,7 @@ const check = async (size) => {
       // A stand-in for the counter: it says what would be counted and sends nothing.
       req.respond({ contentType: 'text/javascript', body: "window.goatcounter=Object.assign(window.goatcounter||{},{count:function(v){window.__counted(((v||{}).path||window.goatcounter.path)+' from '+window.goatcounter.referrer)}});window.goatcounter.count();" });
     } else if (/^http:\/\/(127\.0\.0\.1|localhost):418[12]\//.test(url) || url.startsWith('data:') || url.startsWith('blob:')) req.continue();
+    else if (y8 && url.startsWith('https://cdn.y8.com/')) req.respond({ contentType: 'text/javascript', body: "window.y8={sdk:()=>({init:(o)=>window.__counted('Y8 SDK started, login '+o.autoLogin)})};window.dispatchEvent(new Event('y8sdk.ready'));" });
     else {
       problems.push(`${size}: asked another site for ${url}`);
       req.abort();
