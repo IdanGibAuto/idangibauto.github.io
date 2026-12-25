@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "period": "last 7 days",
   "analytics": "ok",
   "note": "Visitor numbers are summed per page, so one person who opened two pages of an app counts twice in \"visitors\". \"wau\" is exact: unique visitors of that core-action event.",
   "site": {
-    "wau": 7,
+    "wau": 8,
     "store_visitors": 8,
     "about_visitors": 0
   },
@@ -26,7 +26,7 @@
       "status": "active",
       "launched": "2026-12-07",
       "wau": 1,
-      "visitors": 6,
+      "visitors": 10,
       "events": {
         "turn": 1
       }
@@ -47,11 +47,12 @@
       "name": "Fuzz Cut",
       "status": "active",
       "launched": "2026-12-21",
-      "wau": 7,
-      "visitors": 23,
+      "wau": 8,
+      "visitors": 31,
       "events": {
-        "start": 7,
+        "start": 8,
         "day": 4,
+        "sound-off": 1,
         "joined": 1,
         "share": 1
       }

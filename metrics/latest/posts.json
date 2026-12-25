@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
     "followers": 44,
     "posts": [
+      {
+        "date": "2026-12-24T15:05:18.337Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5ge6lojuz2j",
+        "first_line": "You have 13 seconds to turn this into a cat. It's your fourth customer.",
+        "tags": [
+          "#gamedev",
+          "#gamejam"
+        ],
+        "kind": "video",
+        "likes": 4,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-23T15:05:07.211Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5dtpdlp3m2f",

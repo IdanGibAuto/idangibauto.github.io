@@ -8,7 +8,7 @@
     {
       "id": "html-classic.itch.zone",
       "name": "html-classic.itch.zone",
-      "count": 7,
+      "count": 11,
       "ref_scheme": "h"
     },
     {
@@ -30,14 +30,14 @@
       "ref_scheme": "h"
     },
     {
-      "id": "x",
-      "name": "x",
-      "count": 3,
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 4,
       "ref_scheme": "c"
     },
     {
-      "id": "itch.io",
-      "name": "itch.io",
+      "id": "x",
+      "name": "x",
       "count": 3,
       "ref_scheme": "c"
     },
@@ -48,10 +48,40 @@
       "ref_scheme": "c"
     },
     {
+      "id": "kfmw",
+      "name": "kfmw",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
       "id": "github.com",
       "name": "github.com",
       "count": 2,
       "ref_scheme": "h"
+    },
+    {
+      "id": "swissmiss",
+      "name": "swissmiss",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "pointlesssites",
+      "name": "pointlesssites",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "korben",
+      "name": "korben",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "langweiledich",
+      "name": "langweiledich",
+      "count": 2,
+      "ref_scheme": "c"
     },
     {
       "id": "bluesky",
