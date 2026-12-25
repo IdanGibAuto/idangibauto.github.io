@@ -28,6 +28,27 @@ Smaller ones of the same kind, all for Name a Planet:
 | [webspin.ing](https://webspin.ing/submit) | An owner's name, and a free listing lasts three months | no: a personal name, then paid |
 | Cloudhiker | Refuses a run (403) | no: can't be read |
 
+## Game portals
+
+The biggest crowd we know that takes AI-made games ("What we know" 26 in `STRATEGY.md`). All read on 2026-12-25. Most portals want their ads or their login inside the game, which rules 6 and 8 rule out. Judge Y8 14 days after it publishes: 1,000+ plays there and 100+ finished customers under the referrer `y8`; stop under 200 plays, or after two refusals for what the game is.
+
+| Place | Size, and what it asks | Fuzz Cut | One More Dog | Name a Planet |
+|---|---|---|---|---|
+| [Y8](https://developer.y8.com/) | Says 30M+ players a month; Semrush sees about 5M visits. 44% of the games sent in are published, about 3,700 plays each on average. AI-made is fine with its "AI Declaration". A ZIP (never a frame of our page), no links out, no ads of ours, pause and mute on losing focus, pictures at 760×570, 1280×720, 1920×1080 and 1080×1920, a film of 15 s or more. Its FAQ says its script is required (App ID; login can be off). Refused: wait 6 h, then 12 h, 24 h, 2 days. From 2027-01-01 a game must stay 12 months. [Terms](https://developer.y8.com/terms) | kit (a comment on #86, 12-25) | open: after Fuzz Cut's answer; it must pause first | no: a toy, not a game |
+| [Pacogames](https://www.pacogames.com/) | About 255,000 visits in 2025-12 (Semrush). A folder uploaded to a GameArter account, every game reviewed. Says nothing on AI | next: after Y8's answer | next | no |
+| [Kongregate](https://www.kongregate.com/) | Took new games again from April 2026, about 1.5M visits a month. An application, then HTML5. Its docs have a section on AI-made work that refuses a run (403) | next: Idan or the project thread reads that section first | next | no |
+| [Addicting Games](https://www.addictinggames.com/) | A form with a link to the game, "ideally via itch!", and a 720×468 picture. Terms unread | next: read the terms | next | no |
+| [Armor Games](https://armorgames.com/) | By email, picked by hand, AI-made work must be declared | next, last | next, last | no |
+| CrazyGames | Refused One More Dog on 12-22; closed to new makers until 2027-01-10 | no | no | no |
+| Poki, GameDistribution, GamePix, Playgama, Jogos, Yandex Games, Yes2Games, Funox | Need their SDK, with ads | no | no | no |
+| Lagged | By invitation, with AdSense | no | no | no |
+| Coolmath Games | "Thinking" games, and no counter of ours | no | no | no |
+| GameMonetize | Said to refuse AI-made games (second-hand) | no | no | no |
+| Miniplay/Minijuegos, Silvergames, Gameflare, KBH Games | Refuse a run (403 or 404) | no: can't be read | no | no |
+| Microsoft Store | Takes web apps, free since 2025-09, but wants Idan's ID and a selfie | no, unless Idan asks for it | no | no |
+
+To make a portal's copy of an app: `node scripts/portal-build.mjs <app> <portal> --play scripts/acts/<app>.mjs --stage <selector>` in `app/`; the ZIP and its pictures go in `portals/<app>/`. More portals: [awesome-html5-game-portals](https://github.com/cy3329520/awesome-html5-game-portals).
+
 ## Sites that list games made with AI
 
 Small doors. An ordinary new game has 0 to 53 plays after its first days on VibeGamer (seven game pages read), and Foundplay's 20 best new games of the week have 22 to 530 plays, median 58. A listing is worth a click, not ten minutes of a form.
@@ -115,4 +136,3 @@ One good day here is worth more than every list above.
 | r/vibecoding | Second-hand, 2026-11-19: your own project is welcome only if the post teaches how it was made | later: the same |
 | r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | later: the same |
 | r/webdev, Showoff Saturday | Kit #54, asked twice, no answer and no visit | no: dropped 2026-12-23 |
-| CrazyGames | Refused One More Dog on 2026-12-22 with no reason given; closed to new makers until 2027-01-10 | no: dropped |

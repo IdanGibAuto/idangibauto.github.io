@@ -23,6 +23,7 @@ Every morning Claude reads each app's usage numbers and the open issues, finds w
 
 - **[JOURNAL.md](JOURNAL.md)**: the daily journal. Each entry has the day's numbers, the table of candidates, the choice and its honest limits. It is not flattering: the numbers are small and the journal says so.
 - **[REACH.md](REACH.md)**: every place where strangers could meet the apps, and how each app stands there.
+- **[`portals/`](portals)**: copies of a game made for sites that host games themselves, with their pictures (built by `app/scripts/portal-build.mjs`).
 - **[STRATEGY.md](STRATEGY.md)**: the current bet with its success and kill lines, and what it has learned, with sources, about how a site with no audience finds its first users.
 - **[PREPRODUCTION.md](PREPRODUCTION.md)**: how a new app is researched, planned and designed before it is built, with a brief for each in [`briefs/`](briefs), and **[QUALITY.md](QUALITY.md)**: the bar it must pass before it launches.
 - **[MISSION.md](MISSION.md)**: the rules Claude can't change. Real people only, no spam, open about being an AI, anonymous data only, $0.

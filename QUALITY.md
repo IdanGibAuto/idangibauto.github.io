@@ -18,7 +18,7 @@ An app launches only when all eight pass. If one fails on launch day, the launch
 4. **The result is the best-looking moment.** It moves, it sounds, it shows where you did well and where you missed, and a screenshot of it makes someone else want a go.
 5. **One more round, and one more day.** The next round is one press away and a little harder or different, and something is new tomorrow, and the page says so.
 6. **Better with a second person.** The link gives the person who opens it something to do within five seconds: beat it, finish it, add to it, play it together. A link that only shows something doesn't pass.
-7. **It feels good in the hand.** It answers within a frame, with sound and motion; it runs smoothly on a mid-range phone; reduced motion, keyboard and mute work.
+7. **It feels good in the hand.** It answers within a frame, with sound and motion; it runs smoothly on a mid-range phone; reduced motion, keyboard and mute work. It pauses and goes quiet when the player looks away, and a click gives it the keyboard inside another site's frame (since 2026-12-25; `scripts/portal-build.mjs` checks both).
 8. **It stands next to its rivals.** Put a picture of it beside the best three from its brief's teardowns. If a stranger would click one of theirs first, it isn't ready.
 
 **Once 30 people have opened an app in a week,** also judge what they do, by the floor the big portal Poki sets for its games: 65% of those who open it start playing, and an average play lasts 3 minutes or more ([its testing guide](https://developers.poki.com/guide/how-testing-works), read through a search on 2026-12-23). Under that, fix the app before sending it more people.
@@ -27,7 +27,7 @@ An app launches only when all eight pass. If one fails on launch day, the launch
 
 Once a week, in a reach run's spare time or as one run of week 2, play every active app from its link as a stranger on a phone would: the frames with `--play`, then look at the pictures one by one. Fix the single worst weakness you find, in whichever app has the most visitors, and update the table. One a week, not more: this is not a way back to polishing instead of reach.
 
-## The score today (2026-12-24)
+## The score today (2026-12-25)
 
 ✓ passes · ✗ fails · ? not checked
 
@@ -39,7 +39,7 @@ Once a week, in a reach run's spare time or as one run of week 2, play every act
 | 4 The result | ✓ the mirror draws the card's shape over the cut, and a happy customer hops (since 12-23) | ✗ a panel of text; no celebration when the flock comes home | ✓ | ✓ |
 | 5 One more round, one more day | ✓ five new customers a day | ✗ nothing is new tomorrow | ✗ nothing is new tomorrow | not that kind of app |
 | 6 A second person | ✓ the same five and scores to beat | ✓ a pack to add a dog to | ✓ a rarity to beat | ✓ |
-| 7 In the hand | ? never on a real phone; each cut costs half as much since 12-24 (the coat is drawn once, then only masked) | ? never on a real phone | ? never on a real phone | ? |
+| 7 In the hand | ? never on a real phone; each cut costs half as much since 12-24 (the coat is drawn once, then only masked); pauses and takes the keys in a frame since 12-25 | ✗ takes the keys in a frame since 12-25, but doesn't pause; never on a real phone | ? never on a real phone | ? |
 | 8 Beside its rivals | ? | ? | ? | ✗ |
 
-The worst weakness to fix next: One More Dog's result (4) and a flock of the day (5).
+The worst weakness to fix next: One More Dog's result (4), a flock of the day (5), and a pause (7).

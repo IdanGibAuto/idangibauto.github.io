@@ -1,0 +1,10 @@
+image: 2026-12-25-fuzz-three.jpg
+alt: Three fuzzy round creatures in a barber shop: an orange one waiting with its coat on, a blue one halfway round with the clippers, and a pink one already cut into a star
+
+Lunch is over, everyone's on the sofa, and five fuzzy customers still want a haircut.
+
+Cut all five, then send your day across the room: same five, your scores to beat.
+
+https://idangibauto.github.io/fuzz-cut/
+
+#AIGameJam #gamejam

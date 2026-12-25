@@ -1,0 +1,9 @@
+image: 2026-12-25-fuzz-three.jpg
+alt: Three fuzzy round creatures in a barber shop: one waiting, one halfway through a haircut, one already cut into a star
+
+Fuzz Cut is a barber game. Fuzzy little creatures sit in your chair, each one shows you a card with a shape, and you cut its fur into that shape before the time runs out. Five new customers every day, the same five for everyone.
+
+New today: the customers wait for you. If a message pops up in the middle of a haircut, or you switch to something else, the clock stops and starts again when you go on cutting. Until now those seconds were simply lost.
+
+Today's five are in the chair:
+https://idangibauto.github.io/fuzz-cut/
