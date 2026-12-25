@@ -16,7 +16,15 @@
 // from vite.config.ts; by then prerender.ts has turned data-hydrate into a module script),
 // so the frame is hidden before the first paint.
 // Pages that send no JavaScript are never framed by a portal and don't get it.
+//
+// A portal that hosts the game itself (Y8 takes a ZIP, no frame of our address) gets a build of its
+// own: scripts/portal-build.mjs sets PORTAL, and then PORTAL_BUILD names the portal, so the frame,
+// the links and the questions aren't in the files at all. The site's own build has it empty.
 import { useEffect, useState } from 'react';
+
+declare const __PORTAL__: string | undefined;
+/** The portal this build is made for, or '' in the site's own build. */
+export const PORTAL_BUILD: string = typeof __PORTAL__ === 'string' ? __PORTAL__ : '';
 
 export const PORTAL_PARAM = 'portal';
 const NAME = /^[a-z0-9-]{1,24}$/;
@@ -45,7 +53,7 @@ export function withPortal(html: string): string {
  * first render, so the page hydrates exactly as it was built; it is set right after.
  */
 export function usePortal(): string | null {
-  const [portal, setPortal] = useState<string | null>(null);
+  const [portal, setPortal] = useState<string | null>(PORTAL_BUILD || null);
   useEffect(() => setPortal(document.documentElement.getAttribute('data-portal')), []);
   return portal;
 }

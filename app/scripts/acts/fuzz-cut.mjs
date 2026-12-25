@@ -23,3 +23,31 @@ export default async function play({ frame, page, sleep }) {
   await sleep(900);
   return done ? [] : ['the Done button is not on the screen while cutting'];
 }
+
+/** Looks away in the middle of a cut (portal-build.mjs): the clock must wait, and go on with the next cut. */
+export async function away({ frame, page, sleep, lookAway, shot }) {
+  const box = await (await frame.$('.fc-chair')).boundingBox();
+  const snip = async (x) => {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * (x + 0.05), box.y + box.height * 0.2, { steps: 4 });
+    await sleep(150);
+    await page.mouse.up();
+  };
+  const left = () => frame.evaluate(() => document.querySelector('.fc-bar').value);
+  const problems = [];
+  await snip(0.4);
+  await sleep(300);
+  await lookAway();
+  await sleep(200);
+  const before = await left();
+  if (!(await frame.$('.fc-hint'))) problems.push('nothing on the screen says it is paused');
+  await shot();
+  await sleep(1200);
+  const after = await left();
+  if (after !== before) problems.push(`the clock ran while the player was away (${before} to ${after})`);
+  await snip(0.5);
+  await sleep(700);
+  if (!((await left()) < before)) problems.push('the clock did not go on after the next cut');
+  return problems;
+}

@@ -37,6 +37,8 @@ export function Stage({ t }: { t: Words }) {
   const soundRef = useRef<ReturnType<typeof createSound> | null>(null);
   const startedAt = useRef(0);
   const finished = useRef(false);
+  /** Seconds of this customer's clock already used, so a pause costs nothing. */
+  const spent = useRef(0);
   const sent = useRef<Record<string, boolean>>({});
 
   const [seed, setSeed] = useState<number | null>(null);
@@ -44,6 +46,7 @@ export function Stage({ t }: { t: Words }) {
   const [n, setN] = useState(0);
   const [phase, setPhase] = useState<Phase>('seat');
   const [left, setLeft] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [cuts, setCuts] = useState<Cut[]>([]);
   const [rival, setRival] = useState<number[] | null>(null);
   const [soundOn, setSoundOn] = useState(true);
@@ -118,6 +121,7 @@ export function Stage({ t }: { t: Words }) {
       onCut: (_grid, tufts, cleared) => {
         if (cleared) soundRef.current?.snip();
         if (tufts.length && tufts[0].cells >= 6) soundRef.current?.thump(tufts[0].cells);
+        setPaused(false);
         if (!startedAt.current) {
           startedAt.current = 1;
           setPhase('cut');
@@ -128,6 +132,8 @@ export function Stage({ t }: { t: Words }) {
     viewRef.current = view;
     startedAt.current = 0;
     finished.current = false;
+    spent.current = 0;
+    setPaused(false);
     if (cardRef.current) drawCard(cardRef.current, customer.shape, COATS[customer.coat].shade);
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && n > 0) canvas.focus({ preventScroll: true });
     return () => {
@@ -136,15 +142,36 @@ export function Stage({ t }: { t: Words }) {
     };
   }, [customer, calm, n]);
 
-  // The clock runs from the first cut, on animation frames: it stops while the tab is hidden.
+  // Looking away (another tab, a click outside the frame) rests everything: silence, the clippers
+  // let go, and in the middle of a cut the clock waits for the next one.
   useEffect(() => {
-    if (phase !== 'cut' || !customer) return;
+    const away = () => {
+      soundRef.current?.rest();
+      viewRef.current?.rest();
+      if (phase === 'cut') setPaused(true);
+    };
+    const onVisibility = () => {
+      if (document.hidden) away();
+    };
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', away);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [phase]);
+
+  // The clock runs from the first cut, on animation frames, and not while paused.
+  useEffect(() => {
+    if (phase !== 'cut' || paused || !customer) return;
     let raf = 0;
-    let start = 0;
+    let before = 0;
     let shown = -1;
     const loop = (t: number) => {
-      if (!start) start = t;
-      const rest = Math.max(0, customer.seconds - (t - start) / 1000);
+      // A long gap between two frames is the page being held up, not the player being slow.
+      if (before) spent.current += Math.min(0.25, (t - before) / 1000);
+      before = t;
+      const rest = Math.max(0, customer.seconds - spent.current);
       const tenth = Math.ceil(rest * 10);
       if (tenth !== shown) {
         shown = tenth;
@@ -155,7 +182,7 @@ export function Stage({ t }: { t: Words }) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [phase, customer, finish]);
+  }, [phase, paused, customer, finish]);
 
   // The day is done: the link carries it.
   useEffect(() => {
@@ -256,6 +283,11 @@ export function Stage({ t }: { t: Words }) {
         {phase === 'seat' && customer && (
           <p className="fc-hint" aria-hidden="true">
             {shape ? t.hint(shape.a) : t.hintPlain}
+          </p>
+        )}
+        {phase === 'cut' && paused && (
+          <p className="fc-hint" role="status">
+            {t.paused}
           </p>
         )}
         {phase === 'done' && (

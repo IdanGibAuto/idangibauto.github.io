@@ -141,7 +141,8 @@ function thirdPartyLicenses(): Plugin {
 export default defineConfig(({ command }) => {
   const fallback = command === 'serve' ? 'http://localhost:8787' : config.api_url;
   const apiUrl = (process.env.VITE_API_URL || fallback || '').replace(/\/$/, '');
-  const define = { __API_URL__: JSON.stringify(apiUrl) };
+  // PORTAL is set only by scripts/portal-build.mjs (src/shared/portal.ts).
+  const define = { __API_URL__: JSON.stringify(apiUrl), __PORTAL__: JSON.stringify(process.env.PORTAL || '') };
   return {
     base: '/',
     define,

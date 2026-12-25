@@ -52,6 +52,7 @@ describe('Fuzz Cut in every language', () => {
         expect(t.head.title).toContain('Fuzz Cut');
         expect(t.head.description.length).toBeLessThanOrEqual(240);
         for (const s of Object.values(t.shapes)) expect(t.hint(s.a).length, t.hint(s.a)).toBeLessThanOrEqual(37);
+        expect(t.paused.length, t.paused).toBeLessThanOrEqual(37);
       });
 
       it('sends a day with its cuts and its total', () => {

@@ -108,6 +108,8 @@ export interface ChairView {
   destroy(): void;
   /** Stops the clippers (time is up); the coat stays on screen. */
   freeze(): void;
+  /** Lets go of the clippers without ending the cut: the player looked away. */
+  rest(): void;
   /** The mirror: the card's shape drawn over the coat, so the misses show, and a hop from a customer who likes it. */
   reveal(shapeId: string, percent: number): void;
   /** A small picture of the customer as they look now, without the clippers, for the day's row. */
@@ -299,6 +301,7 @@ export function createChairView(
   const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   const onKey = (e: KeyboardEvent) => {
     const down = e.type === 'keydown';
+    delete canvas.dataset.hand;
     const arrow = ARROWS[e.key];
     if (arrow) {
       if (down) {
@@ -325,6 +328,10 @@ export function createChairView(
   canvas.addEventListener('blur', onBlur);
   const onDown = (e: PointerEvent) => {
     canvas.setPointerCapture?.(e.pointerId);
+    // preventDefault() below keeps the page still, but also keeps the focus away: take it here, or a game
+    // in a frame has no keys and never hears that the player left (window blur).
+    canvas.dataset.hand = '';
+    canvas.focus({ preventScroll: true });
     const p = place(e);
     pointer = { ...p, down: true, seen: true };
     last = null;
@@ -490,6 +497,11 @@ export function createChairView(
     freeze() {
       frozen = true;
       pointer.down = false;
+      onBlur();
+    },
+    rest() {
+      pointer.down = false;
+      last = null;
       onBlur();
     },
     reveal(shapeId: string, percent: number) {

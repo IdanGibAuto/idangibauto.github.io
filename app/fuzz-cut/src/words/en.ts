@@ -29,6 +29,8 @@ export interface Words {
   chairEmpty: string;
   hint: (a: string) => string;
   hintPlain: string;
+  /** On the chair after the player looked away in the middle of a cut; the clock waits. */
+  paused: string;
   yourDay: string;
   portrait: (who: string, a: string) => string;
   card: (a: string) => string;
@@ -116,6 +118,7 @@ export const EN: Words = {
   chairEmpty: 'The chair',
   hint: (a) => `Press and drag: cut ${a}`,
   hintPlain: 'Press and drag to cut',
+  paused: 'Paused. Cut to go on',
   yourDay: 'Your day',
   portrait: (who, a) => `${who}, cut into ${a}`,
   card: (a) => `The card: ${a}`,

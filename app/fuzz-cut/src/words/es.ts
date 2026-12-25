@@ -44,6 +44,7 @@ export const ES: Words = {
   chairEmpty: 'La silla',
   hint: (a) => `Pulsa y arrastra: corta ${a}`,
   hintPlain: 'Pulsa y arrastra para cortar',
+  paused: 'En pausa. Corta para seguir',
   yourDay: 'Tu día',
   portrait: (who, a) => `${who}, con forma de ${a}`,
   card: (a) => `La tarjeta: ${a}`,

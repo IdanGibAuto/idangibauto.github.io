@@ -44,6 +44,7 @@ export const FR: Words = {
   chairEmpty: 'Le fauteuil',
   hint: (a) => `Glissez pour tailler ${a}`,
   hintPlain: 'Glissez pour couper',
+  paused: 'En pause. Coupez pour reprendre',
   yourDay: 'Votre journée',
   portrait: (who, a) => `${who}, avec la coupe demandée : ${a}`,
   card: (a) => `La carte : ${a}`,

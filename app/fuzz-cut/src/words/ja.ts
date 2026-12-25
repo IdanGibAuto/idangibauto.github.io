@@ -62,6 +62,7 @@ export const JA: Words = {
   chairEmpty: '床屋のいす',
   hint: (a) => `押したままなぞって「${a}」に`,
   hintPlain: '押したままなぞって刈る',
+  paused: '一時停止中。刈ると再開します',
   yourDay: '今日の結果',
   portrait: (who, a) => `「${a}」の形に刈られた${who}`,
   card: (a) => `カード：${a}`,

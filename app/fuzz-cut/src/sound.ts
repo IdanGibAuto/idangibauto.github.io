@@ -58,6 +58,10 @@ export function createSound() {
   }
 
   return {
+    /** The player looked away: silence at once, until something sounds again. */
+    rest() {
+      if (ctx?.state === 'running') void ctx.suspend();
+    },
     /** The clippers are cutting: keep the buzz going for a moment more. */
     snip() {
       const a = audio();

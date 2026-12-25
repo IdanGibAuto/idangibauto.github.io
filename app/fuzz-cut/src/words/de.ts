@@ -44,6 +44,7 @@ export const DE: Words = {
   chairEmpty: 'Der Stuhl',
   hint: (a) => `Zieh und schneide ${a}`,
   hintPlain: 'Zieh über das Fell',
+  paused: 'Pause. Schneide, dann geht es weiter',
   yourDay: 'Dein Tag',
   portrait: (who, a) => `${who} wollte ${a}`,
   card: (a) => `Auf der Karte steht: ${a}`,

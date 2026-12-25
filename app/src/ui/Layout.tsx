@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import type { StoreApp } from '../store/apps';
 import { appBySlug } from '../store/registry';
+import { PORTAL_BUILD } from '../shared/portal';
 import { AppIcon } from './AppIcon';
 import { Logo } from './Logo';
 import { FEEDBACK_URL, STORE_HREF, TELEGRAM_URL, aboutHref, appHref } from './links';
@@ -114,11 +115,11 @@ export function PageShell({ app, words, children }: { app?: string; words?: Fram
       >
         {(words ?? ENGLISH).skip}
       </a>
-      <SiteHeader app={entry} words={words} />
+      {!PORTAL_BUILD && <SiteHeader app={entry} words={words} />}
       <main id="main" className="flex-1">
         {children}
       </main>
-      <SiteFooter app={entry} words={words} />
+      {!PORTAL_BUILD && <SiteFooter app={entry} words={words} />}
     </div>
   );
 }
