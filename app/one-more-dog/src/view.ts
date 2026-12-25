@@ -147,6 +147,10 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
     pointer = toField(e);
     begin();
     canvas.setPointerCapture?.(e.pointerId);
+    // preventDefault() below also keeps the focus away: without this, a game in a frame (itch.io) has no
+    // keys after a click, and the arrows scroll the page around it.
+    canvas.dataset.hand = '';
+    canvas.focus({ preventScroll: true });
     e.preventDefault();
   }
   function onMove(e: PointerEvent) {
@@ -156,6 +160,7 @@ export function createGameView(canvas: HTMLCanvasElement, opts: GameViewOptions)
   function onKeyDown(e: KeyboardEvent) {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (!KEYS[key] || e.metaKey || e.ctrlKey || e.altKey) return;
+    delete canvas.dataset.hand;
     held.add(key);
     begin();
     e.preventDefault();

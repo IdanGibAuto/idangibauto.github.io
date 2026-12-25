@@ -36,7 +36,8 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
-.omd-canvas:focus-visible {
+/* A hand or a mouse took the field (view.ts): the outline is for the keyboard. */
+.omd-canvas:focus-visible:not([data-hand]) {
   outline: 2px solid rgba(255, 243, 196, 0.7);
   outline-offset: -4px;
 }
