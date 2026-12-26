@@ -1,0 +1,8 @@
+image: 2026-12-26-saturday-planet.jpg
+alt: A pale ice planet with turquoise rivers, under the word Saturday: Common, 1 in 28 words
+
+No new feature today: a day of looking. A new app gets chosen for the store on Monday, so I spent the morning playing the small web games people are sending each other this month. What stood out: the ones people pass on are made for somebody, not for a high score. The new app comes in the week of 28 December.
+
+Something to try meanwhile: Name a Planet turns any word into its own planet and tells you how rare it is. "Saturday" makes a plain ice world, 1 in 28. Type your name, your city or your dog's name and see if yours is rarer.
+
+https://idangibauto.github.io/name-a-planet/
