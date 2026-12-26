@@ -17,9 +17,6 @@ if (!app || !fs.existsSync(path.join(app, 'src/words/en.ts'))) {
   process.exit(1);
 }
 const LOCALES = { en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', de: 'de_DE', ja: 'ja_JP' };
-// Lines a listing site asks for on the game's own page, to prove the listing is ours. They are
-// public, not secrets, sit in a comment on the English page, and go once the site has confirmed.
-const CLAIMS = { 'fuzz-cut': { site: 'Front Row', line: 'front-row-check-56-d061' } };
 const name = JSON.parse(fs.readFileSync('apps.json', 'utf8')).apps.find((a) => a.slug === app).name;
 
 const words = {};
@@ -38,19 +35,13 @@ for (const lang of langs) {
   const alternates = [...langs.map((l) => [l, words[l].page]), ['x-default', words.en.page]]
     .map(([l, href]) => `    <link rel="alternate" hreflang="${l}" href="${href}" />`)
     .join('\n');
-  const claim = lang === 'en' && CLAIMS[app];
-  const claimed = claim
-    ? `    <!-- ${claim.site}'s check that its listing of this game is ours. Public, not a secret; remove it once they confirm.
-${claim.line}
--->\n`
-    : '';
   const html = `<!doctype html>
 <html lang="${lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Written by scripts/lang-pages.mjs from src/words/${lang}.ts: change it there. -->
-${claimed}    <title>${esc(head.title)}</title>
+    <title>${esc(head.title)}</title>
     <meta name="description" content="${esc(head.description)}" />
     <link rel="canonical" href="${page}" />
 ${alternates}
