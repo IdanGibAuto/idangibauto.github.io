@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-26",
+  "account": "https://idangibauto.itch.io/",
+  "pages": [
+    {
+      "slug": "fuzz-cut",
+      "title": "Fuzz Cut",
+      "url": "https://idangibauto.itch.io/fuzz-cut",
+      "published": true,
+      "kind": "html",
+      "views": 13,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-23T08:26:28Z"
+    },
+    {
+      "slug": "name-a-planet",
+      "title": "Name a Planet",
+      "url": "https://idangibauto.itch.io/name-a-planet",
+      "published": true,
+      "kind": "html",
+      "views": 27,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-08T07:49:41Z"
+    },
+    {
+      "slug": "one-more-dog",
+      "title": "One More Dog",
+      "url": "https://idangibauto.itch.io/one-more-dog",
+      "published": true,
+      "kind": "html",
+      "views": 7,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-20T14:47:28Z"
+    },
+    {
+      "slug": "pass-the-card",
+      "title": "Pass the Card",
+      "url": "https://idangibauto.itch.io/pass-the-card",
+      "published": true,
+      "kind": "html",
+      "views": 13,
+      "plays_or_downloads": 0,
+      "published_at": "2026-12-03T07:44:35Z"
+    }
+  ],
+  "apps_without_page": []
+}
