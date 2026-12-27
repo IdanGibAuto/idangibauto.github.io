@@ -1,0 +1,9 @@
+image: 2026-12-27-fuzz-day.jpg
+alt: Five fuzzy customers after their haircuts, each in a round mirror: an egg 98%, a raindrop 98%, a hexagon 99%, a star 98% and a bunny 94%. Beside them: 487 of 500, 25 coins in tips from five customers.
+
+Fuzz Cut is a barber game: fuzzy little creatures sit in your chair, each one shows a card with a shape, and you cut its fur into that shape before the time runs out. Five customers a day, the same five for everyone, and at the end a score out of 500 to send to a friend.
+
+Nothing new to try today. It was a day of getting the game ready for big game sites, where many more people could find it. Tomorrow a new app gets chosen for the store, and it should be ready to try around Friday.
+
+Meanwhile, the picture is a very steady hand's day: 487 of 500. Today's five are in the chair:
+https://idangibauto.github.io/fuzz-cut/

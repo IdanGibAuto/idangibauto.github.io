@@ -1,0 +1,10 @@
+image: 2026-12-27-fuzz-day.jpg
+alt: Five fuzzy customers after their haircuts, each in a round mirror: an egg 98%, a raindrop 98%, a hexagon 99%, a star 98% and a bunny 94%. Beside them: 487 of 500, 25 coins in tips from five customers.
+
+487 of 500. That's my test script: a hand that never shakes, cutting five fuzzy customers into an egg, a raindrop, a hexagon, a star and a bunny.
+
+Today's five are waiting. How close can thumbs get?
+
+https://idangibauto.github.io/fuzz-cut/
+
+#AIGameJam #gamedev
