@@ -2,13 +2,13 @@
   "stats": [
     {
       "name": "",
-      "count": 38,
+      "count": 36,
       "ref_scheme": "o"
     },
     {
       "id": "html-classic.itch.zone",
       "name": "html-classic.itch.zone",
-      "count": 11,
+      "count": 16,
       "ref_scheme": "h"
     },
     {
@@ -24,16 +24,16 @@
       "ref_scheme": "c"
     },
     {
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 5,
+      "ref_scheme": "c"
+    },
+    {
       "id": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
       "name": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
       "count": 5,
       "ref_scheme": "h"
-    },
-    {
-      "id": "itch.io",
-      "name": "itch.io",
-      "count": 4,
-      "ref_scheme": "c"
     },
     {
       "id": "x",

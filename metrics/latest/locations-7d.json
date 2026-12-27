@@ -3,17 +3,17 @@
     {
       "id": "US",
       "name": "United States",
-      "count": 43
+      "count": 48
+    },
+    {
+      "id": "JP",
+      "name": "Japan",
+      "count": 18
     },
     {
       "id": "FR",
       "name": "France",
       "count": 15
-    },
-    {
-      "id": "JP",
-      "name": "Japan",
-      "count": 11
     },
     {
       "id": "IN",
@@ -39,11 +39,6 @@
       "id": "VN",
       "name": "Vietnam",
       "count": 5
-    },
-    {
-      "id": "GT",
-      "name": "Guatemala",
-      "count": 2
     }
   ],
   "more": false
