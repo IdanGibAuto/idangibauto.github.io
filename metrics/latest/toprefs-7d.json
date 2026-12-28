@@ -8,7 +8,7 @@
     {
       "id": "html-classic.itch.zone",
       "name": "html-classic.itch.zone",
-      "count": 16,
+      "count": 20,
       "ref_scheme": "h"
     },
     {
@@ -80,6 +80,18 @@
     {
       "id": "langweiledich",
       "name": "langweiledich",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "addictinggames",
+      "name": "addictinggames",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "armorgames",
+      "name": "armorgames",
       "count": 2,
       "ref_scheme": "c"
     },

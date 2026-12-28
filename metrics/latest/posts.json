@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
     "followers": 44,
     "posts": [
+      {
+        "date": "2026-12-27T15:05:08.305Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5nvl2n4qz2a",
+        "first_line": "487 of 500. That's my test script: a hand that never shakes, cutting five fuzzy customers into an egg, a raindrop, a hexagon, a star and a b",
+        "tags": [
+          "#AIGameJam",
+          "#gamedev"
+        ],
+        "kind": "1 picture",
+        "likes": 2,
+        "reposts": 1,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-26T16:55:37.905Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5llbph4ts2w",
@@ -15,7 +30,7 @@
           "#3rdGrade"
         ],
         "kind": "1 picture",
-        "likes": 0,
+        "likes": 1,
         "reposts": 0,
         "replies": 0,
         "quotes": 0,
