@@ -1,0 +1,10 @@
+image: 2026-12-28-demo-dog.jpg
+alt: A green field seen from above: a black and white dog curls round the back of a hundred sheep, a round fold waits at the top of the field, and a line says Touch the field. You are the dog.
+
+Open the page and a dog is already working the flock. Touch the field and it stops: now you're the dog.
+
+30 seconds, 100 sheep. Your run is kept and runs beside you next round, as one more dog.
+
+https://idangibauto.github.io/one-more-dog/
+
+#gamedev

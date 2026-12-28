@@ -1,6 +1,8 @@
-# The app of 2026-12-28 (no name, no favourite yet)
+# Made You a Latte (`/made-you-a-latte/`, the app of 2026-12-28)
 
-The scouting for the app that is chosen on Monday 2026-12-28: what strangers stop for this month, what they say, and the nearest rivals played. Steps 1 and 2 of `PREPRODUCTION.md`, written on 2026-12-26. Steps 3 to 8 are Monday's and Tuesday's.
+You pour a latte for one person: hold a finger on the cup and milk blooms, pull through it and it's a heart. A note goes at the bottom of the cup, and the link is the cup. Whoever opens it watches it poured for them, drinks it, finds the note, and pours one back.
+
+Steps 1 and 2 of `PREPRODUCTION.md` were written on 2026-12-26 (the scouting), steps 3 to 5 on 2026-12-28 (the choosing: three concepts, two prototypes, this one chosen). **Steps 6 to 8 are the design run's, and no app code is written before `node ops/check-brief.mjs made-you-a-latte` passes.** The prototype that was played is kept beside this file (`made-you-a-latte/prototype.html`, with its stand-in players in `prototype-players.mjs`): grey shapes to learn from, not code to ship.
 
 How sure this is: the charts were opened one page at a time on 2026-12-26 (seen). Six rivals were opened in a phone-sized frame (390 × 664, touch) by a script, and two of them were played to a result; the others to their first screens, and it says which below. The quotes came through a reader that hands the page to a small model, and some were cut short: **open the page before leaning on any one of them.** Fast Company, X, Reddit and VibeGamer's game pages refuse a run's browser, so the numbers from X are second-hand (read). Nobody held any of this on a real phone.
 
@@ -93,7 +95,9 @@ Six opened on 2026-12-26 in a phone-sized frame (390 × 664, touch, a script's f
 | [Clues by Sam](https://cluesbysam.com/) (seen: the day's puzzle opened and one suspect tagged; not solved) | A dialog over a grid of twenty people: "Welcome to Clues by Sam! Dec 25th 2026. Difficulty: Hard", Play Tutorial, Start. Start shows the grid and one clue; tap a person and choose Innocent or Criminal | Not reached. A wrong tag is refused, so a first-timer on a Hard day meets a wall (its players say the rules take getting used to) | By its players: the click when one clue settles three people | The first screen is a dialog and a difficulty; twenty faces and small text on a phone; no way in for a beginner on a hard day | "Share scenario": the same puzzle | A new puzzle every day, harder through the week |
 | [Blackhead Removal Game](https://www.y8.com/games/blackhead_removal_game) on Y8 (seen: its page; the game sat behind a consent wall the script couldn't pass) | The game's picture, "8.0 · 70.7K Plays", and a consent panel over the lower two thirds of the screen: "Your Data. Your Choice." | Not reached. By its page: steam, then pull each blackhead with one of three tools | The pull itself (read; the craze is the evidence) | Everything round it: a consent wall, adverts, a play button under the fold | Nothing: no link, no score to send | Nothing |
 
-**Ours does better than all five:** not written yet, because there is no "ours" until Monday. Whatever is chosen has to be able to say this much, in a player's words: "It showed me what to do by doing it, it fitted my phone, it asked me nothing before I'd made something, and what I made was for someone."
+**Ours does better than all five:** "It showed me what to do by doing it, it fitted my phone, it asked me nothing before I had made something, the milk moved like milk, and what I made was for someone, who got to drink it."
+
+**The nearest coffee games, found on 2026-12-28 after the concept was named** (opened by a helper, not played to an end): [Coffee Game](https://dinogame.gg/games/coffee-game/) makes you tamp, time a shot and steam before any pour, and ends in a PNG for nobody; Y8's [Mermaid Barista Latte Art](https://www.y8.com/games/mermaid_barista_latte_art) (35,400 plays since 2019) is stickers on a cup; [Latte Artist](https://the-b345t.itch.io/latte-artist-halloween-edition), a jam game on itch.io, has 9 ratings; the phone game [Good Coffee, Great Coffee](https://apps.apple.com/us/app/good-coffee-great-coffee/id1603584945) (40,000 ratings at 4.7) keeps its latte art inside a shop to run, and search results say it lets friends send each other a drink with a note inside the app (read, not confirmed). No browser page found lets you make a coffee for one person and send it as a link. **The design run plays Coffee Game's pour and one more to a result before drawing a screen.**
 
 **What to take into Monday's concepts (step 3):**
 
@@ -105,34 +109,72 @@ Six opened on 2026-12-26 in a phone-sized frame (390 × 664, touch, a script's f
 
 ## 3. Concepts
 
-### TODO: concept one
+Chosen on 2026-12-28 from seventeen ideas (the list, and why each of the others fell, is in `JOURNAL.md`, 2026-12-28). Three that differ in kind: a gift made of liquid, a level made for a sensor, a tune made for a handle. Each names its crowd from step 1.
 
-- **The sentence:** TODO
-- **The toy:** TODO
-- **The second person:** TODO
-- **Tomorrow:** TODO
-- **The clip:** TODO
-- **The riskiest thing:** TODO
+### A latte made for one person
+
+- **The sentence:** "I made you a coffee. Drink it, there is something at the bottom."
+- **The toy:** you hold a finger on a cup of coffee and milk pours where you press, a white disc that grows and pushes every earlier pour outward into rings; drag through them and the foam follows the finger like a stick through cream. The liquid answers the hand at once, and it is how latte art is really made, so three presses and one pull are a tulip. A pleasure before any rule, because nothing you do looks wrong for long.
+- **The second person:** opens the link and sees the cup poured for them in three seconds (the link carries the moves, not a picture), then holds a finger to sip. Three sips, the foam clings to the wall, and the note is at the bottom of the cup. One button after it: pour one back.
+- **Tomorrow:** a coffee in the morning is something people already send every day. Each day has its special (a matcha, a cocoa, a pink milk) with its own colours, and the page says what tomorrow pours.
+- **The clip:** 0 to 2 s a dark cup, a finger, milk blooms white. 2 to 4 s two more pours stack into a tulip. 4 to 5 s one pull through all three: a heart at the top. 5 to 6 s the cup slides off on its saucer. 6 to 9 s the friend's sips, a ring left on the wall each time. 9 to 10 s the bottom of the cup: "good luck today". No word is needed before the last second.
+- **The riskiest thing:** a clumsy cup may look like spilt milk and not like a café made it, and then nobody sends it; and drinking is a ritual, not play, so the friend's five seconds may feel like a chore.
+- **Its crowd and shelf:** people who pass a clip on (X), and Y8's cooking and caring shelf, where a coffee shop game of 2008 shows 505,200 plays and a latte-art dress-up of 2019 shows 35,400 (seen by a helper, 2026-12-28). For the jam: pours shape up into hearts, and it is nothing like Fuzz Cut (no clock, no score).
+
+### A tilt maze drawn for a friend
+
+- **The sentence:** "I drew you a maze. Tilt your phone, my note is in the hole."
+- **The toy:** the phone is the board. Tilt it and a steel marble rolls with weight and knocks on the walls; a wall is one drag of a finger. Rolling a marble by tilting is a pleasure by itself, and few web pages use the motion sensor at all.
+- **The second person:** opens the link, tilts, and rolls the marble through the sender's walls to the hole, where the note is, with a time to beat. Then draws one back.
+- **Tomorrow:** the friend's answer, and a maze of the day that is the same for everyone.
+- **The clip:** 0 to 3 s a finger draws three walls. 3 to 4 s Send. 4 to 9 s the marble rolls round them and drops into the hole. 9 to 10 s the note. In a screen recording nobody sees the hand that tilts.
+- **The riskiest thing:** an iPhone asks permission for motion on a tap, and the browsers inside chat apps often refuse it, which is where a friend's link opens; and a first maze is either no maze at all or impossible.
+- **Its crowd and shelf:** friends on phones; on a portal it is a skill game with arrow keys, the weak shelf (30 to 115 plays in a first three days on Y8).
+
+### A punch-card music box
+
+- **The sentence:** "I punched you a tune. Turn the handle."
+- **The toy:** punch a hole in a paper strip and its note rings; the notes are five that always sound right together. Then the handle: the tune plays at the speed your finger turns it.
+- **The second person:** opens the link to a small music box with the strip in it, turns the handle with a finger and hears the tune, with a few words printed along the strip. They may punch a second line under it and send it back.
+- **Tomorrow:** a strip that grows by a line every time it goes back and forth between two people.
+- **The clip:** 0 to 4 s holes punched one by one. 4 to 10 s the handle turns and the comb's teeth flick. A feed plays it with no sound, and without sound there is nothing to see.
+- **The riskiest thing:** it exists and is good: [Music Box Fun](https://musicbox.fun/) has made and shared songs by link since 2019 (seen by a helper), and Music Box Maniacs exports strips. And every clip of it is mute where clips are watched.
+- **Its crowd and shelf:** people who make music toys; no portal shelf.
+
+**Not prototyped:** the music box. Step 3's search found its making and its link already done well by others, and its clip can't work muted. The two that went on differ most in what could sink them: one in how it looks, the other in whether the phone lets it work.
 
 ## 4. Prototypes
 
+Both built on 2026-12-28 as one grey page each, by two helpers at the same time, and played on the real page at 390 × 664 with touch by scripted stand-ins, five runs a player (seen: I looked at both clip sheets and the cups; nobody held a phone).
+
 | Prototype | Random player | Hinted player | Good player | First win | The clip | Clear with no words? |
 |---|---|---|---|---|---|---|
-| TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| **A latte for one** (hold to pour, drag to pull, Serve, hold to sip, the note) | Six random holds and drags: two or three scattered blobs, some cut by the rim; likeness to a clean heart 0 to 0.63, median 0.55. Not a mess, not pretty: empty | One clumsy pour and one wobbly pull: 0.59 to 0.74, median 0.69. **One of the two cups looked at reads as a heart with a deep cleft, the other as two unequal teardrops** ![clumsy](made-you-a-latte/proto-latte-clumsy.jpg) | A clean heart 0.95; three stacked pours and one pull, a tulip, scores only 0.60 and is the best-looking cup by far ![tulip](made-you-a-latte/proto-latte-tulip.jpg) | A finished shape 2.5 s after the first touch; the note read 5.3 to 7.9 s after it, in all 15 runs, no errors | 10 s. A dot, a white disc, a heart, the cup drains, "good luck today". It reads with every word covered ![sheet](made-you-a-latte/proto-latte-clip.jpg) | Mostly. The ghost finger's hold, then drag, is clear. Serve and hold-to-sip are not shown by anything but words |
+| **A tilt maze for a friend** (drag to draw a wall, Send, tilt to roll, the note in the hole) | On a clumsy maker's board: in the hole 3 of 5 times, in 6 to 13 s. On a designed board of six walls: 1 of 5 | Leans straight at the hole. Clumsy board: 5 of 5 in 1.6 to 4.8 s, faster than the good player. Designed board: 0 of 5 in 60 s, stuck in a dead end | Follows the route: 5.6 s on the clumsy board, 9.9 s on the designed one, every time | The maker sends 3 to 4 s after the first touch; the friend wins in 2 s on a clumsy board and never on a designed one | 13 s. Walls appear, the board leans, a ball wanders; the sheet's eight frames end before any payoff ![sheet](made-you-a-latte/proto-maze-clip.jpg) | Making: yes. Playing: no. A rocking board doesn't say "tilt your phone", and a recording can't show the hand |
 
-**Chosen, and why the other lost:** TODO
+**Chosen, and why the other lost:** the latte. The maze lost on its own numbers: a first maze is no game (leaning at the hole beats the route), a maze that is a game stops a beginner for a minute, so the fun rests on the sender's skill at design, which is the one thing a first-time sender doesn't have. Drawing a wall gives nothing back to the hand, its clip has no last frame, and its surprise sits behind a permission that chat apps' browsers often refuse (known, not tested here). The latte answered the hand in every run, was read to the note by all three players in under eight seconds, and its ten seconds make sense with the words covered.
+
+**What the latte's prototype got wrong, and the design must fix (these are orders for steps 6 and 7, not notes):**
+
+1. **The pull is too sharp.** A full pull cuts a pour in two with a brown line between, so a beginner's cup is a split blob, not a heart. The needle of the marbling bath grips a width of 0.022 against a pour of about 0.1: a stick through foam must grip about half a pour wide and fade as it goes, so it dents and draws a point. **The first hour of the first build run tunes this with the clumsy stand-in, and the app goes no further until four of five clumsy cups read as a heart or a tulip to the eye.** If it can't be reached, back to step 3.
+2. **Stacked pours are where the toy is,** not one pour. Milk on milk is two tones, so all the beauty is in the rims and the layers. The demo before the first touch shows three pours and one pull, and a pour laid on a pour must always leave its rim.
+3. **Likeness to one heart is the wrong measure of a win** (a plain circle scores 0.67, a tulip 0.60). The win is a cup someone would send: one whole shape, even on both sides of the pull, with layers. Step 6 writes that as something a script can count.
+4. **Three sips are a ritual with nothing to decide.** Two sips, the cup leans toward the finger and the foam slides, and the note comes up through the last of the coffee; before the first sip the cup is poured in front of the friend in three seconds, from the moves in the link.
+5. **Serve and sip need showing, not saying:** a ghost finger again, and a button that is the saucer itself.
+6. **A random hand leaves an empty cup.** A short tap must still pour a visible spot, and milk can't land outside the rim.
 
 ## 5. The brief
 
-- **Player and moment:** TODO
-- **Promise:** TODO
-- **Pillars:** TODO
-- **Core loop:** TODO
-- **First 60 seconds:** TODO
-- **Second person:** TODO
-- **Tomorrow:** TODO
-- **Numbers:** TODO
-- **No-gos:** TODO
+- **Player and moment:** someone with a phone in one hand and two minutes, who would have sent a friend "good luck today" or "good morning" as plain text anyway: before an exam, on a birthday, on a Monday. And on a portal, a child or teenager who came to make something small by hand.
+- **Promise:** make someone a coffee in twenty seconds that looks like a café made it, and hide a few words at the bottom of the cup.
+- **Pillars:** (1) **For someone, never for a score:** no clock, no percent, no grade; if a choice makes the cup more impressive but less of a gift, the gift wins. (2) **The hand first, words last:** one gesture, shown by a ghost finger; nothing to read or dismiss before milk is in the cup. (3) **A clumsy cup is still a lovely cup:** the liquid forgives; anything that lets a beginner make something ugly is a fault of ours, not theirs. (4) **The link is the cup:** the friend gets the cup itself, poured in front of them, not a picture of it.
+- **Core loop:** pour → pull → write a few words → send → (the friend) watch it poured → sip → read → pour one back. The second time round the friend is the maker and the cup has someone to answer; and each day's special changes what is in the cup.
+- **First 60 seconds:** 0 s: a cup of dark coffee fills the phone's screen, seen from above, steam drifting; a ghost finger rests on it and milk blooms, twice more, then pulls through: a tulip, which sinks away, and it starts again. Nothing to read. 3 s: the visitor presses the cup; the ghost is gone and milk pours under the finger with a soft hiss, growing while held, pushing the crema aside. Feeling: it's wet. 6 s: a second press above it; the first pour bends into a ring around the new one. 9 s: a third. 12 s: a drag down through all three; the foam follows the finger and closes into a tulip with a point. Feeling: I made that? 15 s: the saucer under the cup glows and a line appears on it, "A few words for the bottom of the cup", with a place to type them, and three ready ones to tap (good luck today, good morning, thinking of you). 30 s: Send: the cup slides off on its saucer, the share sheet opens with "I made you a latte. Drink it, there's something at the bottom." and the link. 40 s: the cup comes back with "Pour another", and under it, small, what tomorrow's special is. A stranger who only looks: the demo alone shows the whole game in three seconds.
+- **Second person:** the link opens on the cup, empty, under one line: "Someone made you a latte." There is no name field anywhere (`MISSION.md` rule 6); whoever wants to sign does it inside the note. The pours play back in three seconds as they were made. A ghost finger shows one press: the cup leans and the level drops, the foam clinging to the wall as a ring. A second sip, and the note is there at the bottom in coffee. One button: "Pour one back", and they are the maker, with the cup they answer shown small beside theirs.
+- **Tomorrow:** a special of the day, the same for everyone, that changes the cup's colours and the foam's (a matcha on one day, a cocoa, a pink strawberry milk, a golden turmeric), named on the page a day ahead. And the plainest reason of all: tomorrow is another morning, and someone else to make one for.
+- **Numbers:** first two weeks after launch (2027-01-01 to 01-15), in our own count. Page views 250 (itch.io 20, the jam's raters 40, Idan's clip on X 0 to 100, cups opened 60, the rest typed). Starts (a first pour) 150, which is 60% of page views, because the cup is the whole first screen. Core actions (a cup served, or a sent cup drunk to its note) 90. Cups sent 30, one in three of those who serve. Cups opened 20, and 8 poured back. **Stop line:** under 15 core actions by 01-15 with the page public on itch.io and in the jam; or fewer than one cup sent for every ten served, which would mean the gift isn't one. A portal is on top of this and counted apart: 500+ plays in a first fortnight on Y8 if it is published there.
+- **No-gos:** no score, grade, clock or leaderboard in v1; no customers with orders (that is Fuzz Cut's game); no machine to work first (no grinding, tamping or steaming: every coffee game has them, and they are the wait before the toy); no gallery of other people's cups, nothing public (`MISSION.md` rule 7); no photo or picture upload; no account, and the note is never stored: it lives in the link only; no unlocks for inviting friends; in a portal's copy, where children play and there is no link to send, the words at the bottom come from a short list and are never typed.
+- **Core action, and where the note lives:** the core action is a cup served (at least one pour, then Send or Keep) or a sent cup drunk to its note, once a visit. A cup is its list of moves, a few short words and the day's special, packed into the `#` part of the link; nothing reaches the backend, so there is nothing to delete and no backend to be down.
 
 ## 6. Design
 

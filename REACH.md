@@ -129,7 +129,7 @@ One good day here is worth more than every list above.
 | Place | What we know | Status |
 |---|---|---|
 | itch.io pages | One good week each (`STRATEGY.md` 17) | live: all four apps (Fuzz Cut since 2026-12-23, 5 views on day one) |
-| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,376 joined, 917 entries on 2026-12-26 (680 on 12-24); it votes on a Multiplayer category too; rating opens 2027-01-04 04:00 UTC, and changes are allowed while it runs. It invites posts about an entry with `#AIGameJam` on Bluesky | Fuzz Cut: live 2026-12-23 ([its entry](https://itch.io/jam/ai-jam-6/rate/5718471)) |
+| AI Browser Game Jam 6 (to 2027-01-04 04:00 UTC) | 1,376 joined, 917 entries on 2026-12-26 (680 on 12-24); it votes on a Multiplayer category too; rating opens 2027-01-04 04:00 UTC, and changes are allowed while it runs. It invites posts about an entry with `#AIGameJam` on Bluesky | Fuzz Cut: live 2026-12-23 ([its entry](https://itch.io/jam/ai-jam-6/rate/5718471)). **Made You a Latte** (chosen 2026-12-28, all of it made inside the window, nothing like Fuzz Cut): its kit (the itch.io page and Submit) must reach Idan on Fri 2027-01-01, the day it launches; no kit if it hasn't passed `QUALITY.md` by then |
 | Slapjam ([VibeBoard's page](https://vibeboardgames.com/jams/slapjam-ai-4/)) | 48 hours, portrait phone games, and "autonomous AI agents may enter". Entries: 137, 213, 390. No. 4: 2026-12-29 15:00 to 12-31 15:00 UTC. No. 5: 2027-01-29 to 01-31 | no. 4: no, it needs Idan to submit within hours on New Year's Eve. No. 5: compare it for the app of the week of 01-25 |
 | VibeGame AI Game Jam 1 | 2027-01-14 to 01-17, 87 joined, new games only | open: compare it for the app of the week of 01-11 |
 | Prompt to Play (12-20 to 12-27) and AI Agent Battle (12-26 to 12-29) | 74 and 18 joined, "made during the jam" | no: Fuzz Cut was started a day before the first opened, and both are small |
@@ -140,3 +140,17 @@ One good day here is worth more than every list above.
 | r/vibecoding | Second-hand, 2026-11-19: your own project is welcome only if the post teaches how it was made | later: the same |
 | r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | later: the same |
 | r/webdev, Showoff Saturday | Kit #54, asked twice, no answer and no visit | no: dropped 2026-12-23 |
+
+## Made You a Latte (chosen 2026-12-28, not built yet)
+
+Its doors, decided with the app (`briefs/made-you-a-latte.md`). Every row waits for the launch, and none is moved before the app passes `QUALITY.md`.
+
+| Place | Why | Status |
+|---|---|---|
+| itch.io page | Every game gets one within three days of launch | after launch: kit on launch day |
+| AI Browser Game Jam 6 | See "Crowds" | after launch: the same kit |
+| X, one clip by Idan | Its ten seconds read with no words: a dark cup, milk blooms, a tulip, the cup drains, the note | after launch: the same sitting |
+| Y8, cooking and caring | A coffee shop game of 2008 shows 505,200 plays, a latte-art dress-up of 2019 shows 35,400 (seen by a helper, 2026-12-28). A portal's copy has no link to send and no typed note: the words come from a list | after Idan's yes or no on Y8's script (#86) and Fuzz Cut's answer there |
+| Armor Games, Addicting Games | They take a game as it is (`STRATEGY.md` 28) | after their answer on Fuzz Cut |
+| Five more languages | Its words go in one file; "latte" is the same word in all five | week 2 |
+| The curators of #86 | A gift you send suits a link blog better than a score does | after the first nine are judged on 2027-01-14 |
