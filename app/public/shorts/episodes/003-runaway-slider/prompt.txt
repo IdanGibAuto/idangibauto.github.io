@@ -1,1 +1,1 @@
-Build a volume slider that runs away from the mouse. A fake cursor keeps trying to catch it.
+Build a volume slider that runs away from the mouse. A fake cursor keeps trying to catch it. Give it eyes and legs. It taunts the cursor and counts its escapes.
