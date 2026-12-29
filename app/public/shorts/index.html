@@ -36,21 +36,12 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block;opacity:0;transition:opacity .3s}
 .stage iframe.on{opacity:1}
 
-/* Gallery */
-.intro{padding-block:14px 26px}
+/* The index: a grid of links, one tile per build. Nothing runs here. */
+.intro{padding-block:14px 8px}
 .intro h1{font-size:clamp(32px,4.6vw,48px)}
 .intro p{margin-top:10px;color:var(--soft);max-width:66ch}
-.new{position:relative;background:var(--deep);color:#e4f6ee;border-radius:32px;padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
-.new .stage{aspect-ratio:25/16;border-radius:20px;align-self:center}
-.new .text{padding:18px 18px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
-.new .tags{display:flex;gap:10px;align-items:center;font:600 16px/1 var(--head);color:var(--sun)}
-.new h2{font-size:clamp(28px,3.4vw,42px)}
-.new h2 a{color:#fff;text-decoration:none}
-.new .say{font:500 18px/1.45 var(--head);color:#c4e9db;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-.new .acts{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
-.quiet{background:#0b5747;color:#fff}.quiet:hover{background:#0e6a57}
 
-.tools{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding-block:40px 18px}
+.tools{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding-block:26px 18px}
 .tools h2{font-size:28px}
 .tools h2 span{color:var(--green)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -60,25 +51,19 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .tools input{margin-left:auto;width:min(300px,100%);min-height:44px;font:inherit;font-size:16px;line-height:1.2;padding:0 16px;border:2px solid #9fd3bf;border-radius:14px;background:#fff;color:var(--ink)}
 .tools input::placeholder{color:#5b6f69}
 
-.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
 .card{position:relative;background:#fff;border-radius:26px;padding:10px;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px #063f3466}
-.card .stage{aspect-ratio:25/16}
-.card .body{padding:14px 8px 6px;display:flex;flex-direction:column;gap:10px;flex:1}
-.card .name{display:flex;gap:10px;align-items:center}
-.card h3{font-size:20px}
+.thumb{position:relative;aspect-ratio:25/16;background:var(--night);border-radius:18px;display:grid;place-items:center;font:700 clamp(34px,5vw,54px)/1 var(--head);color:var(--mint)}
+.thumb b{position:absolute;top:10px;left:10px;font:700 13px/1 var(--head);background:var(--sun);color:var(--ink);border-radius:9px;padding:6px 8px}
+.card .body{padding:14px 8px 8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:20px;line-height:1.15}
 .card h3 a{color:inherit;text-decoration:none}
-/* The whole card opens the build; its buttons stay on top. */
-.card h3 a::after,.new h2 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.card h3 a:focus-visible,.new h2 a:focus-visible{outline:0}
+/* The whole tile is the link. */
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.card h3 a:focus-visible{outline:0}
 .card:has(h3 a:focus-visible){outline:3px solid var(--green);outline-offset:3px}
-.new:has(h2 a:focus-visible){outline:3px solid var(--green);outline-offset:3px}
-.card .no{font-size:15px;padding:8px 10px}
-.card .say{font-size:15px;line-height:1.5;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:3em}
-.card .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;color:var(--green);font:600 15px/1 var(--head)}
-.card button{position:relative;z-index:1;background:var(--tile);font-size:15px;padding-inline:16px}
-.card button:hover{background:var(--sun)}
-.new button,.new .btn{position:relative;z-index:1}
+.card .kind{margin-top:auto;color:var(--green);font:600 15px/1.2 var(--head)}
 .none{background:var(--tile);border-radius:26px;padding:34px 26px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 
 /* One build */
@@ -113,19 +98,19 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 footer{background:var(--deep);color:#d2eee2;padding-block:26px;font-size:15px}
 footer a{color:#fff}
 
-@media (max-width:1060px){
-  .new .text{padding:8px 10px 8px 8px;gap:12px}.new h2{font-size:27px}.new .say{font-size:16px;-webkit-line-clamp:5}
-  .new .acts{gap:8px}.new .acts>*{padding-inline:14px;font-size:15px}
-}
 @media (max-width:820px){
-  .new,.grid{grid-template-columns:minmax(0,1fr)}
-  .new,.demo,.prompt,.code{border-radius:26px}
-  .new .text{padding:8px 10px 12px;gap:14px}.new .say{font-size:17px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .demo,.prompt,.code{border-radius:26px}
   .top .yt{margin-left:0}
 }
 @media (max-width:560px){
   header .wrap{gap:12px}header b{font-size:17px}header a{font-size:15px}
-  .tools{padding-top:32px}.tools input{width:100%;margin:0}
+  .tools{padding-top:22px}.tools input{width:100%;margin:0}
+  /* Phones: two tiles side by side. */
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card{border-radius:20px;padding:8px}.thumb{border-radius:14px}
+  .thumb b{top:7px;left:7px;font-size:12px;padding:5px 7px}
+  .card .body{padding:10px 4px 6px}.card h3{font-size:17px}.card .kind{font-size:14px}
   .more{gap:12px}.more a{padding:16px;font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -144,12 +129,11 @@ footer a{color:#fff}
   <div id="gallery" hidden>
     <div class="intro">
       <h1 tabindex="-1">One prompt in. Working code out.</h1>
-      <p>The builds from the Shorts. Open one to try it, then copy the prompt or the code.</p>
+      <p>The builds from the Shorts. Pick one to try it, then copy the prompt or the code.</p>
     </div>
-    <div id="newest"></div>
     <section id="all" aria-labelledby="all-title">
       <div class="tools">
-        <h2 id="all-title"><b id="all-label">More builds</b> <span id="count" aria-live="polite"></span></h2>
+        <h2 id="all-title"><b id="all-label">All builds</b> <span id="count" aria-live="polite"></span></h2>
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
         <input id="find" type="search" placeholder="Search by number or word" aria-label="Find a build by number or word" autocomplete="off">
       </div>
@@ -172,26 +156,10 @@ footer a{color:#fff}
 </div></section>
 <footer><div class="wrap">Made with AI by <a href="https://www.youtube.com/@Idangibauto">IdanGibAuto</a>.</div></footer>
 
-<template id="t-new">
-  <article class="new dark">
-    <div class="stage"><span></span></div>
-    <div class="text">
-      <div class="tags"><span class="no"></span>Newest</div>
-      <h2><a></a></h2>
-      <p class="say"></p>
-      <div class="acts"><a class="btn open">Get the code</a><button type="button" class="quiet cp">Copy prompt</button></div>
-    </div>
-  </article>
-</template>
-
 <template id="t-card">
   <li class="card">
-    <div class="stage"><span></span></div>
-    <div class="body">
-      <div class="name"><span class="no"></span><h3><a></a></h3></div>
-      <p class="say"></p>
-      <div class="foot"><span class="kind"></span><button type="button" class="cp">Copy prompt</button></div>
-    </div>
+    <div class="thumb"><span></span><b hidden>New</b></div>
+    <div class="body"><h3><a></a></h3><p class="kind"></p></div>
   </li>
 </template>
 
@@ -213,7 +181,6 @@ footer a{color:#fff}
   const PLURAL = { Tool: 'Tools', Game: 'Games', Effect: 'Effects' };
   const id = s => document.getElementById(s);
   const make = s => id(s).content.cloneNode(true).firstElementChild;
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const siteTitle = document.title;
   let list = [], kind = '', opened = null, scrolled = 0;
 
@@ -241,24 +208,17 @@ footer a{color:#fff}
   };
   const sizes = new ResizeObserver(all => all.forEach(e => place(e.target)));
 
-  const run = (stage, ep, preview) => {
+  // The demo runs only on a build's own page.
+  const run = (stage, ep) => {
     if (stage.querySelector('iframe')) return;
     const f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts');
     f.width = ep.width; f.height = ep.height;
-    f.title = (preview ? 'Preview: ' : 'Live demo: ') + ep.title;
-    if (preview) { f.inert = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
+    f.title = 'Live demo: ' + ep.title;
     f.onload = () => f.classList.add('on');
     f.src = dir(ep) + 'index.html';
     stage.append(f); place(stage);
   };
-
-  // In the gallery only the previews on screen run, so a long list stays light.
-  const seen = new IntersectionObserver(all => {
-    for (const { target, isIntersecting } of all) {
-      if (isIntersecting) run(target, target.ep, true); else target.querySelector('iframe')?.remove();
-    }
-  }, { rootMargin: '80px' });
 
   const stageFor = (stage, ep) => {
     stage.dataset.w = ep.width; stage.dataset.h = ep.height;
@@ -266,17 +226,14 @@ footer a{color:#fff}
     sizes.observe(stage);
   };
 
-  const tile = (tpl, ep) => {
-    const el = make(tpl), $ = s => el.querySelector(s), a = $('h2 a,h3 a'), say = $('.say');
+  // A tile is a link to the build's page: its number, title and kind.
+  const tile = ep => {
+    const el = make('t-card'), $ = s => el.querySelector(s), a = $('h3 a');
     el.ep = ep;
-    $('.no').textContent = '#' + ep.number;
+    $('.thumb span').textContent = '#' + ep.number;
+    $('.thumb b').hidden = ep !== list[0] || list.length < 2;
     a.textContent = ep.title; a.href = link(ep);
-    if ($('.open')) $('.open').href = link(ep);
-    if ($('.kind')) $('.kind').textContent = ep.kind || '';
-    const stage = $('.stage'); stage.ep = ep; stageFor(stage, ep);
-    if (!calm) seen.observe(stage);
-    promptOf(ep).then(t => { say.textContent = t; }).catch(() => {});
-    $('.cp').onclick = async e => { const b = e.currentTarget; copy(b, await promptOf(ep), say); };
+    $('.kind').textContent = ep.kind || '';
     return el;
   };
 
@@ -288,25 +245,21 @@ footer a{color:#fff}
     return q.split(/\s+/).every(w => text.includes(w));
   };
 
-  // The newest build stays on top until someone searches or filters.
   const filter = () => {
-    const q = id('find').value.trim().toLowerCase(), on = !!(q || kind);
+    const q = id('find').value.trim().toLowerCase();
     let n = 0;
     for (const el of id('cards').children) {
-      const show = on ? matches(el.ep, q) : el.ep !== list[0];
+      const show = matches(el.ep, q);
       el.hidden = !show; n += show;
     }
-    id('newest').hidden = on;
-    id('all').hidden = list.length < 2;
-    id('all-label').textContent = q ? 'Found' : kind ? PLURAL[kind] || kind : 'More builds';
+    id('all-label').textContent = q ? 'Found' : kind ? PLURAL[kind] || kind : 'All builds';
     id('count').textContent = n;
     id('none').hidden = n > 0;
     for (const b of id('chips').children) b.setAttribute('aria-pressed', b.value === kind);
   };
 
   const gallery = () => {
-    id('newest').append(tile('t-new', list[0]));
-    id('cards').append(...list.map(ep => tile('t-card', ep)));
+    id('cards').append(...list.map(tile));
     const kinds = [...new Set(list.map(ep => ep.kind).filter(Boolean))];
     if (kinds.length > 1) id('chips').append(...['', ...kinds].map(k => {
       const b = document.createElement('button');
@@ -318,7 +271,8 @@ footer a{color:#fff}
     id('find').oninput = filter;
     id('clear').onclick = () => { kind = ''; id('find').value = ''; filter(); id('find').focus(); };
     filter();
-    Promise.allSettled(list.map(promptOf)).then(filter);
+    // The search also looks inside the prompts, so they load once there is a search box.
+    if (!id('find').hidden) Promise.allSettled(list.map(promptOf)).then(filter);
   };
 
   const build = ep => {
@@ -349,7 +303,7 @@ footer a{color:#fff}
     });
     if (list.length < 2) $('.more').remove();
     id('build').replaceChildren(el);
-    run(stage, ep, false);
+    run(stage, ep);
   };
 
   // Every build has its own address: /shorts/#002 (also #2, and #ep-002 from before).
@@ -365,7 +319,7 @@ footer a{color:#fff}
       id('build').hidden = true; id('build').replaceChildren(); id('gallery').hidden = false;
       document.title = siteTitle;
       if (opened) {
-        const a = [...document.querySelectorAll('#gallery h2 a,#gallery h3 a')].find(a => a.hash === link(opened) && a.offsetParent);
+        const a = [...document.querySelectorAll('#gallery h3 a')].find(a => a.hash === link(opened) && a.offsetParent);
         a?.focus({ preventScroll: true });
         requestAnimationFrame(() => scrollTo(0, scrolled));
       }
