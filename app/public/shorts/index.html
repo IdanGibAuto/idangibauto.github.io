@@ -65,6 +65,8 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .card h3 a:focus-visible{outline:0}
 .card:has(h3 a:focus-visible){outline:3px solid var(--green);outline-offset:3px}
 .card .kind{margin-top:auto;color:var(--green);font:600 15px/1.2 var(--head)}
+/* Straight to the video; the rest of the tile opens the build. */
+.card .watch{position:relative;z-index:1;margin-top:8px;padding-inline:10px;font-size:15px;text-align:center}
 .none{background:var(--tile);border-radius:26px;padding:34px 26px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 
 /* One build */
@@ -111,7 +113,11 @@ footer a{color:#fff}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .card{border-radius:20px;padding:8px}.thumb{border-radius:14px}
   .card .body{padding:10px 4px 6px}.card h3{font-size:17px}.card .kind{font-size:14px}
+  .card .watch{padding-inline:6px;font-size:14px;border-radius:12px}
   .more{gap:12px}.more a{padding:16px;font-size:17px}
+}
+@media (max-width:350px){
+  .card .watch{padding-inline:2px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -159,13 +165,13 @@ footer a{color:#fff}
 <template id="t-card">
   <li class="card">
     <div class="thumb"><img alt="" loading="lazy"></div>
-    <div class="body"><h3><a></a></h3><p class="kind"></p></div>
+    <div class="body"><h3><a></a></h3><p class="kind"></p><a class="btn watch">Watch the video</a></div>
   </li>
 </template>
 
 <template id="t-build">
   <article>
-    <div class="top"><div class="back"><a href="#">All builds</a></div><h1 tabindex="-1"></h1><a class="btn yt">Watch the Short</a></div>
+    <div class="top"><div class="back"><a href="#">All builds</a></div><h1 tabindex="-1"></h1><a class="btn yt">Watch the video</a></div>
     <div class="grid">
       <div class="demo"><div class="stage"><span></span></div><p class="hint"></p></div>
       <div class="prompt"><h2>The prompt</h2><blockquote></blockquote><button type="button" class="cp">Copy prompt</button><p class="note"></p></div>
@@ -234,6 +240,8 @@ footer a{color:#fff}
     if (ep.thumb) { img.onerror = plain; img.src = dir(ep) + ep.thumb; } else plain();
     a.textContent = ep.title; a.href = link(ep);
     $('.kind').textContent = ep.kind || '';
+    const watch = $('.watch');
+    if (ep.short) { watch.href = ep.short; watch.setAttribute('aria-label', 'Watch the video: ' + ep.title); } else watch.remove();
     return el;
   };
 

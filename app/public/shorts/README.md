@@ -12,7 +12,7 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
    - `number`, `title` and `folder`
    - `thumb`: the picture's file name, `thumb.jpg`
    - `kind`: `Tool`, `Game` or `Effect`, for the filter buttons
-   - `short`: the link to the Short. Leave it out until the Short has one; the page then shows no "Watch the Short" button
+   - `short`: the link to the Short. Leave it out until the Short has one; the tile and the build's page then show no "Watch the video" button, and it appears by itself once the link is added
    - `width` and `height`: the size the demo is drawn at
    - `hint` (under the demo) and `about` (under the prompt), both optional
 
