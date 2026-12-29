@@ -1,0 +1,2 @@
+Build a password generator with a length slider and a strength meter.
+It demos itself: the slider moves on its own and makes a new password each time.

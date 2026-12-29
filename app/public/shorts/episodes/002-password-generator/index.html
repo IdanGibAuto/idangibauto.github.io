@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password generator</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --card: #0c0e15;
+    --well: #07080d;
+    --line: #1d2230;
+    --track: #232939;
+    --text: #eef0f6;
+    --muted: #8e96aa;
+    --accent: #8ea6ff;
+    --symbol: #dba4ff;
+    --sans: "Kit Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Kit Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 28px;
+    line-height: 1.2;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 920px;
+    padding: 40px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 28px;
+  }
+
+  h1 {
+    margin: 0 0 28px;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Password: one fixed-width cell per character, so the layout
+     does not depend on the metrics of whichever mono font loads. */
+  .pw {
+    display: flex;
+    align-items: center;
+    height: 116px;
+    padding: 0 32px;
+    overflow: hidden;
+    white-space: nowrap;
+    background: var(--well);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    font-family: var(--mono);
+    font-size: 44px;
+    line-height: 1;
+  }
+  .pw span {
+    flex: 0 0 32px;
+    width: 32px;
+    text-align: center;
+    animation: char-in 0.18s ease-out;
+  }
+  .pw .d { color: var(--accent); }
+  .pw .s { color: var(--symbol); }
+
+  @keyframes char-in {
+    from { opacity: 0.3; transform: translateY(7px); }
+    to   { opacity: 1;   transform: none; }
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 38px;
+  }
+  .row label,
+  .row .label {
+    color: var(--muted);
+    font-size: 28px;
+  }
+  #lenOut {
+    font-family: var(--mono);
+    font-size: 40px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Length slider */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 56px;
+    margin: 4px 0 0;
+    padding: 0;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    --f: 0.3;
+    --fill: calc(18px + (100% - 36px) * var(--f));
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(to right,
+      var(--accent) 0, var(--accent) var(--fill),
+      var(--track) var(--fill), var(--track) 100%);
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    margin-top: -12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 0 0 0 rgba(142, 166, 255, 0), 0 2px 10px rgba(0, 0, 0, 0.6);
+    transition: box-shadow 0.2s ease;
+  }
+  .range.moving::-webkit-slider-thumb,
+  .range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 9px rgba(142, 166, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+  .range::-moz-range-track {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--track);
+  }
+  .range::-moz-range-progress {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--accent);
+  }
+  .range::-moz-range-thumb {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 0 0 0 rgba(142, 166, 255, 0), 0 2px 10px rgba(0, 0, 0, 0.6);
+    transition: box-shadow 0.2s ease;
+  }
+  .range.moving::-moz-range-thumb,
+  .range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 9px rgba(142, 166, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Strength meter */
+  .strength { --lv: #ff9d47; }
+  .strength .row { margin-top: 26px; }
+  .level {
+    color: var(--lv);
+    font-size: 32px;
+    font-weight: 600;
+    transition: color 0.25s ease;
+  }
+  .meter {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .meter span {
+    height: 18px;
+    border-radius: 9px;
+    background: var(--track);
+    transition: background-color 0.25s ease;
+  }
+  .meter span.on { background: var(--lv); }
+  .bits {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pw span { animation: none; }
+    .level, .meter span { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Password generator</h1>
+
+    <div class="pw" id="pw"></div>
+
+    <div class="row">
+      <label for="len">Length</label>
+      <output id="lenOut" for="len">10</output>
+    </div>
+    <input class="range" id="len" type="range" min="4" max="24" step="any" value="10">
+
+    <section class="strength" id="strength">
+      <div class="row">
+        <span class="label" id="strengthLabel">Strength</span>
+        <span class="level" id="level">Fair</span>
+      </div>
+      <div class="meter" id="meter" role="meter" aria-labelledby="strengthLabel"
+           aria-valuemin="1" aria-valuemax="5" aria-valuenow="2" aria-valuetext="Fair">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p class="bits">About <span id="bits">62</span> bits of entropy</p>
+    </section>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var DIGITS = '0123456789';
+  var SYMBOLS = '!@#$%^&*-_=+?';
+  var ALPHABET = LETTERS + DIGITS + SYMBOLS;
+  var BITS_PER_CHAR = Math.log(ALPHABET.length) / Math.LN2;
+
+  var MIN = 4, MAX = 24;
+
+  // Strength is the entropy of a uniformly random password of this length.
+  var LEVELS = [
+    { min: 0,   name: 'Weak',        color: '#ff5f5f' },
+    { min: 48,  name: 'Fair',        color: '#ff9d47' },
+    { min: 72,  name: 'Good',        color: '#f2d04b' },
+    { min: 96,  name: 'Strong',      color: '#86d96f' },
+    { min: 120, name: 'Very strong', color: '#3fdcb1' }
+  ];
+
+  var pwEl = document.getElementById('pw');
+  var range = document.getElementById('len');
+  var lenOut = document.getElementById('lenOut');
+  var strengthEl = document.getElementById('strength');
+  var levelEl = document.getElementById('level');
+  var meterEl = document.getElementById('meter');
+  var segments = meterEl.children;
+  var bitsEl = document.getElementById('bits');
+
+  // Uniform random indices in [0, size) using rejection sampling (no modulo bias).
+  function randomIndices(count, size) {
+    var limit = 256 - (256 % size);
+    var buf = new Uint8Array(count * 2);
+    var out = [];
+    while (out.length < count) {
+      crypto.getRandomValues(buf);
+      for (var i = 0; i < buf.length && out.length < count; i++) {
+        if (buf[i] < limit) out.push(buf[i] % size);
+      }
+    }
+    return out;
+  }
+
+  function generate(n) {
+    var idx = randomIndices(n, ALPHABET.length);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var cell = document.createElement('span');
+      cell.textContent = ALPHABET.charAt(idx[i]);
+      if (idx[i] >= LETTERS.length + DIGITS.length) cell.className = 's';
+      else if (idx[i] >= LETTERS.length) cell.className = 'd';
+      frag.appendChild(cell);
+    }
+    pwEl.textContent = '';
+    pwEl.appendChild(frag);
+  }
+
+  function updateStrength(n) {
+    var bits = n * BITS_PER_CHAR;
+    var lv = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (bits >= LEVELS[i].min) lv = i;
+    }
+    strengthEl.style.setProperty('--lv', LEVELS[lv].color);
+    for (var s = 0; s < segments.length; s++) {
+      segments[s].classList.toggle('on', s <= lv);
+    }
+    levelEl.textContent = LEVELS[lv].name;
+    bitsEl.textContent = Math.round(bits);
+    meterEl.setAttribute('aria-valuenow', lv + 1);
+    meterEl.setAttribute('aria-valuetext', LEVELS[lv].name);
+  }
+
+  var len = -1;   // current whole-number length
+  var v = 10;     // slider position (fractional while gliding)
+
+  function setLength(n) {
+    len = n;
+    lenOut.textContent = n;
+    generate(n);
+    updateStrength(n);
+  }
+
+  function show() {
+    range.value = v;
+    range.style.setProperty('--f', (v - MIN) / (MAX - MIN));
+    var n = Math.round(v);
+    if (n !== len) setLength(n);
+  }
+
+  // Self-running demo: glide to each target, rest, repeat forever.
+  var TARGETS = [16, 8, 20, 12, 24, 4, 14, 22, 6, 18, 10];
+  var HOLD = 1300;
+  var ti = 0, from = v, to = v, t0 = 0, dur = 1;
+
+  function begin(startAt) {
+    from = v;
+    to = TARGETS[ti];
+    ti = (ti + 1) % TARGETS.length;
+    t0 = startAt;
+    dur = 400 + 150 * Math.abs(to - from);
+  }
+
+  // If someone does drag the slider, let them; the demo resumes afterwards.
+  var manual = false, resumeAt = 0;
+
+  function take() {
+    manual = true;
+    resumeAt = performance.now() + 3000;
+    range.classList.remove('moving');
+    range.step = '1';
+    v = Math.round(v);
+    show();
+  }
+  range.addEventListener('pointerdown', take);
+  range.addEventListener('keydown', take);
+  range.addEventListener('input', function () {
+    v = Number(range.value);
+    take();
+  });
+
+  function tick(now) {
+    if (manual) {
+      if (now >= resumeAt) {
+        manual = false;
+        range.step = 'any';
+        begin(now);
+      }
+    } else if (now >= t0) {
+      var t = (now - t0) / dur;
+      if (t < 1) {
+        range.classList.add('moving');
+        v = from + (to - from) * (0.5 - 0.5 * Math.cos(Math.PI * t));
+        show();
+      } else {
+        range.classList.remove('moving');
+        v = to;
+        show();
+        begin(now + HOLD);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  show();
+  begin(performance.now() + 400);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
