@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One prompt builds</title>
+<meta name="description" content="Try each build from the Shorts live, then copy the prompt and the code.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://idangibauto.github.io/shorts/">
+<link rel="stylesheet" href="font.css">
+<style>
+:root{color-scheme:light;--bg:#e4f6ee;--tile:#d2eee2;--mint:#3ccb9f;--green:#0e7c66;--deep:#063f34;--sun:#ffc53d;--ink:#172033;--soft:#41544f;--head:"Bricolage Grotesque",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--green)}
+button,.btn{font:600 16px/1 var(--head);min-height:44px;padding:0 20px;border:0;border-radius:14px;background:var(--sun);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover,.btn:hover{background:#ffd467}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:22px}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:44px;height:44px;border-radius:13px;display:block}
+header b{font:700 20px/1 var(--head);margin-right:auto}
+header a{font-weight:600;padding-block:10px}
+@media (max-width:480px){header .wrap{gap:10px;flex-wrap:nowrap}header b{font-size:17px}header a{font-size:15px;white-space:nowrap}}
+.intro{padding-block:18px 34px}
+.intro h1{font-size:clamp(34px,5.4vw,54px)}
+.intro p{margin-top:12px;color:var(--soft);max-width:72ch}
+</style>
+<header><div class="wrap">
+  <img src="logo.svg" alt=""><b>IdanGibAuto</b>
+  <a href="https://www.youtube.com/@Idangibauto">YouTube</a>
+  <a href="https://idangibauto.github.io">Free games</a>
+</div></header>
+
+<main>
+<div class="wrap intro">
+  <h1>One prompt in. Working code out.</h1>
+  <p>The builds from the Shorts. Try each one here, then copy the prompt or the code.</p>
+</div>
+
+<style>
+.ep{padding-bottom:56px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.top h2{font-size:clamp(26px,3.4vw,34px)}
+.no{font:700 16px/1 var(--head);background:var(--green);color:#fff;border-radius:11px;padding:9px 12px}
+.top a{margin-left:auto;font-weight:600;padding-block:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px}
+.demo{background:var(--deep);border-radius:30px;padding:14px;display:flex;flex-direction:column}
+.stage{position:relative;overflow:hidden;border-radius:18px;background:#05060a;flex:1}
+.stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block}
+.demo p{color:#d2eee2;font-size:15px;padding:12px 8px 0}
+.prompt{background:#fff;border-radius:30px;padding:26px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.prompt h3,.code h3{font-size:21px}
+.prompt blockquote{margin:0;font:500 clamp(19px,2vw,22px)/1.42 var(--head)}
+.prompt blockquote::after{content:"";display:inline-block;width:4px;height:1.05em;border-radius:2px;background:var(--sun);margin-left:5px;vertical-align:-.16em}
+.prompt .note{font-size:15px;color:var(--soft);margin-top:auto}
+.code{margin-top:20px;background:var(--deep);color:#e4f6ee;border-radius:30px;padding:20px 14px 14px}
+.bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:0 8px 14px}
+.bar span{color:#a9d8c7;font-size:15px;margin-right:auto}
+.code pre{margin:0;background:#042c25;border-radius:18px;padding:18px;max-height:440px;overflow:auto;font:14px/1.6 var(--mono);tab-size:2}
+.code :focus-visible{outline-color:var(--sun)}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.demo,.prompt,.code{border-radius:24px}.top a{margin-left:0}}
+</style>
+<div class="wrap" id="episodes"><p id="msg">Loading the builds…</p></div>
+</main>
+
+<style>
+.how{background:var(--tile);padding-block:44px}
+.how h2{font-size:28px;margin-bottom:14px}
+.how ol{margin:0;padding-left:1.3em;max-width:62ch}
+.how li{padding-block:4px}
+.how p{margin-top:16px;color:var(--soft);max-width:62ch}
+footer{background:var(--deep);color:#d2eee2;padding-block:26px;font-size:15px}
+footer a{color:#fff}
+</style>
+<section class="how"><div class="wrap">
+  <h2>Run it yourself</h2>
+  <ol>
+    <li>On a computer, copy the code and paste it into a new text file.</li>
+    <li>Save the file as <b>index.html</b>.</li>
+    <li>Open it in your browser. It works without installing anything.</li>
+  </ol>
+  <p>You can also give the prompt to an AI model. It writes new code each time, so your result will look different. Every episode also uses the same setup brief: one file, runs by itself, no sound.</p>
+</div></section>
+<footer><div class="wrap">Made with AI by <a href="https://www.youtube.com/@Idangibauto">IdanGibAuto</a>.</div></footer>
+
+<template id="card">
+  <article class="ep">
+    <div class="top"><span class="no"></span><h2></h2><a class="yt">Watch the Short</a></div>
+    <div class="grid">
+      <div class="demo"><div class="stage"><iframe sandbox="allow-scripts" loading="lazy"></iframe></div><p class="hint"></p></div>
+      <div class="prompt"><h3>The prompt</h3><blockquote></blockquote><button type="button" class="cp">Copy prompt</button><p class="note"></p></div>
+    </div>
+    <div class="code"><div class="bar"><h3>The code</h3><span></span><button type="button" class="cc">Copy code</button></div><pre tabindex="0" aria-label="Code"></pre></div>
+  </article>
+</template>
+
+<script>
+{
+  const box = document.getElementById('episodes'), msg = document.getElementById('msg'), tpl = document.getElementById('card');
+
+  // Copies text; if the browser refuses, selects it so it can be copied by hand.
+  const copy = async (btn, text, el) => {
+    const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(el); btn.textContent = 'Selected, now copy'; }
+    clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = label; }, 2200);
+  };
+
+  const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.text(); };
+
+  // Each demo is drawn at its own size, then scaled to fit the page.
+  const fit = new ResizeObserver(list => {
+    for (const { target } of list) {
+      const w = +target.dataset.w, h = +target.dataset.h, k = target.clientWidth / w;
+      target.style.minHeight = h * k + 'px';
+      const f = target.firstElementChild;
+      f.style.transform = `translateY(${Math.max(0, (target.clientHeight - h * k) / 2)}px) scale(${k})`;
+    }
+  });
+
+  const add = async ep => {
+    const dir = 'episodes/' + ep.folder + '/';
+    const [prompt, code] = await Promise.all([get(dir + 'prompt.txt'), get(dir + 'index.html')]);
+    const el = tpl.content.cloneNode(true).firstElementChild, $ = s => el.querySelector(s);
+    const text = prompt.trim().replace(/\s*\n\s*/g, ' ');
+    el.id = 'ep-' + ep.number;
+    $('.no').textContent = '#' + ep.number;
+    $('h2').textContent = ep.title;
+    if (ep.short) $('.yt').href = ep.short; else $('.yt').remove();
+    $('.hint').textContent = ep.hint || '';
+    $('blockquote').textContent = text;
+    $('.note').textContent = ep.about || '';
+    $('.bar span').textContent = code.split('\n').length + ' lines, one file, no libraries';
+    $('pre').textContent = code;
+    $('.cp').onclick = e => copy(e.currentTarget, text, $('blockquote'));
+    $('.cc').onclick = e => copy(e.currentTarget, code, $('pre'));
+    const stage = $('.stage'), frame = $('iframe');
+    stage.dataset.w = ep.width; stage.dataset.h = ep.height;
+    frame.width = ep.width; frame.height = ep.height;
+    frame.title = 'Live demo: ' + ep.title;
+    frame.src = dir + 'index.html';
+    fit.observe(stage);
+    return el;
+  };
+
+  (async () => {
+    try {
+      const list = JSON.parse(await get('episodes.json'));
+      const cards = await Promise.all(list.map(add));
+      msg.remove(); box.append(...cards);
+      if (location.hash.startsWith('#ep-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } catch { msg.textContent = 'The builds did not load. Please refresh the page.'; }
+  })();
+}
+</script>
+</body>
+</html>
