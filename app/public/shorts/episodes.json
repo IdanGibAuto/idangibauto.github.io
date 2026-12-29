@@ -9,14 +9,5 @@
     "height": 640,
     "hint": "It runs by itself. You can also drag the slider.",
     "about": "The passwords are made in your browser and are not sent anywhere."
-  },
-  {
-    "number": "003",
-    "title": "Runaway volume slider",
-    "kind": "Effect",
-    "folder": "003-runaway-slider",
-    "width": 1000,
-    "height": 770,
-    "hint": "Go after the slider with your mouse, or with your finger."
   }
 ]
