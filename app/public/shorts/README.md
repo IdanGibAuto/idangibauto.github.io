@@ -1,6 +1,6 @@
 # Shorts builds
 
-The page behind the YouTube Shorts, at https://idangibauto.github.io/shorts/: a gallery of every build, running live, with its prompt and code to copy.
+The page behind the YouTube Shorts, at https://idangibauto.github.io/shorts/: a grid of links, one tile per build. A tile opens that build's own page, where it runs live with its prompt and code to copy. Nothing runs on the grid itself.
 
 Idan looks after this folder himself. It is not one of the store's apps, so the daily runs should leave it as it is.
 
@@ -15,8 +15,8 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
    - `width` and `height`: the size the demo is drawn at
    - `hint` (under the demo) and `about` (under the prompt), both optional
 
-The highest number is shown first, as the newest. The filter buttons appear once there are two kinds, and the search box once there are six episodes.
+A new episode gets its tile by itself: the tile shows the `number`, `title` and `kind` from `episodes.json`, so it needs no picture or other file. The highest number is shown first and marked "New". The filter buttons appear once there are two kinds, and the search box once there are six episodes.
 
-Each build has its own address, for example https://idangibauto.github.io/shorts/#002.
+Each build has its own address, for example https://idangibauto.github.io/shorts/#002. These addresses are in shared links, so they must keep working.
 
 There is no build step: the page reads these files when it opens. To put a change online, merge it to main and run the "Deploy site" workflow.
