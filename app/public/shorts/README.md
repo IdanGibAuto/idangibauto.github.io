@@ -7,7 +7,7 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
 ## Add an episode
 
 1. Make a folder in `episodes/`, for example `episodes/003-my-build/`.
-2. Put three files in it: `index.html` (the code, exactly as in the video), `prompt.txt` (the prompt; an empty line between two prompts) and `thumb.jpg` (the picture on the build's tile: a real still frame of `index.html` running at its own `width` and `height`, at a moment that shows the finished build, saved as a JPEG about 1000 pixels wide).
+2. Put two files in it: `index.html` (the code, exactly as in the video) and `prompt.txt` (the prompt; an empty line between two prompts).
 3. Add the episode to `episodes.json`:
    - `number`, `title` and `folder`
    - `kind`: `Tool`, `Game` or `Effect`, for the filter buttons
@@ -15,7 +15,9 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
    - `width` and `height`: the size the demo is drawn at
    - `hint` (under the demo) and `about` (under the prompt), both optional
 
-A new episode gets its tile by itself: the tile shows `thumb.jpg`, then the `title` and `kind` from `episodes.json`. Without a `thumb.jpg` the tile shows the title in its place. The page does not show episode numbers to visitors; the number only orders the builds and makes the address. The highest number is shown first and marked "New". The filter buttons appear once there are two kinds, and the search box once there are six episodes.
+A new episode gets its tile by itself: the tile leads with the `title` and shows the `kind` under it, so it needs no picture or other file. The page does not show episode numbers to visitors; the number only orders the builds (highest first) and makes the address.
+
+A tile can show a picture instead of the name: put a still frame of the running build in the episode's folder and name the file in a `thumb` field. Every picture in the site must also be listed in `app/src/notices.ts`, which is outside this folder, or the tests fail. So add one only when Idan asks for it. The filter buttons appear once there are two kinds, and the search box once there are six episodes.
 
 Each build has its own address, for example https://idangibauto.github.io/shorts/#002. These addresses are in shared links, so they must keep working.
 
