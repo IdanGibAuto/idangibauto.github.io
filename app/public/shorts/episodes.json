@@ -2,6 +2,7 @@
   {
     "number": "002",
     "title": "Password generator",
+    "kind": "Tool",
     "folder": "002-password-generator",
     "short": "https://youtube.com/shorts/PLeSpfY0Bsc",
     "width": 1000,
