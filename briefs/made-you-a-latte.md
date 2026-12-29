@@ -2,7 +2,7 @@
 
 You pour a latte for one person: hold a finger on the cup and milk blooms, pull through it and it's a heart. A note goes at the bottom of the cup, and the link is the cup. Whoever opens it watches it poured for them, drinks it, finds the note, and pours one back.
 
-Steps 1 and 2 of `PREPRODUCTION.md` were written on 2026-12-26 (the scouting), steps 3 to 5 on 2026-12-28 (the choosing: three concepts, two prototypes, this one chosen). **Steps 6 to 8 are the design run's, and no app code is written before `node ops/check-brief.mjs made-you-a-latte` passes.** The prototype that was played is kept beside this file (`made-you-a-latte/prototype.html`, with its stand-in players in `prototype-players.mjs`): grey shapes to learn from, not code to ship.
+Steps 1 and 2 of `PREPRODUCTION.md` were written on 2026-12-26 (the scouting), steps 3 to 5 on 2026-12-28 (the choosing: three concepts, two prototypes, this one chosen). **Steps 6 to 8 were written on 2026-12-29 (the design run: the pull fixed and counted, three looks, the screens, the plan, the critic; verdict Go). The build starts from sections 6 and 7, and when the build teaches better, this file changes too.** The prototype that was played is kept beside this file (`made-you-a-latte/prototype.html`, with its stand-in players in `prototype-players.mjs`): grey shapes to learn from, not code to ship.
 
 How sure this is: the charts were opened one page at a time on 2026-12-26 (seen). Six rivals were opened in a phone-sized frame (390 × 664, touch) by a script, and two of them were played to a result; the others to their first screens, and it says which below. The quotes came through a reader that hands the page to a small model, and some were cut short: **open the page before leaning on any one of them.** Fast Company, X, Reddit and VibeGamer's game pages refuse a run's browser, so the numbers from X are second-hand (read). Nobody held any of this on a real phone.
 
@@ -99,6 +99,15 @@ Six opened on 2026-12-26 in a phone-sized frame (390 × 664, touch, a script's f
 
 **The nearest coffee games, found on 2026-12-28 after the concept was named** (opened by a helper, not played to an end): [Coffee Game](https://dinogame.gg/games/coffee-game/) makes you tamp, time a shot and steam before any pour, and ends in a PNG for nobody; Y8's [Mermaid Barista Latte Art](https://www.y8.com/games/mermaid_barista_latte_art) (35,400 plays since 2019) is stickers on a cup; [Latte Artist](https://the-b345t.itch.io/latte-artist-halloween-edition), a jam game on itch.io, has 9 ratings; the phone game [Good Coffee, Great Coffee](https://apps.apple.com/us/app/good-coffee-great-coffee/id1603584945) (40,000 ratings at 4.7) keeps its latte art inside a shop to run, and search results say it lets friends send each other a drink with a note inside the app (read, not confirmed). No browser page found lets you make a coffee for one person and send it as a link. **The design run plays Coffee Game's pour and one more to a result before drawing a screen.**
 
+**Two coffee rivals played to a result on 2026-12-29** (by a helper, at 390 × 664 with a script's finger; seen in its pictures, sound muted). Coffee Game itself could not be opened: its site answers a run with a bot check.
+
+| Rival | First 10 seconds | First win at | Best moment | Weakest moment | What a friend gets | Tomorrow |
+|---|---|---|---|---|---|---|
+| [latteart.app](https://www.latteart.app/) (seen, played to a shared picture) | A beige page with its name, "Hold to pour, tilt forwards to push" and four tools (Low pour, High pour, Toothpick, Rotate); then a 3D cup of crema with a tilt hint over it. Nothing moves until you touch | The first hold: a white blob under the finger | A drag through a blob folds it toward a heart; the cup looks real | A blank screen before the cup; four tools to choose between before the toy; a scripted hand's pours came out as two smears | A PNG of 1.6 MB with "Made this at latteart.app": a picture, no link to the cup, nothing to do | Nothing seen but a new cup colour |
+| [Latte Artist, Halloween edition](https://the-b345t.itch.io/latte-artist-halloween-edition) (seen, played to a grade) | A loading bar, a title, a drawn phone saying "You have a message!" and an empty cup; two taps of reading (an order to copy a bat) before drawing is allowed | 10 to 13 s | The camera button posts your cup into the chat and the customer answers "5/10" | The pour is a stiff pen line with no liquid, in a cup about 90 px wide; itch.io says it isn't made for a phone | Nothing | Nothing |
+
+**What that changes.** latteart.app is the nearest thing to our toy and it is good: a more real cup than ours will be. It ends where ours begins: its cup is a picture for nobody. So the pour is not what we are selling. Ours must win on what it lacks: no tools to choose (one finger does both), a shape that reads as latte art from a clumsy hand, alive before the first touch, and above all a person at the other end who drinks it. And never look like it: its cup is orange, seen at an angle; ours is seen from straight above with a blue saucer.
+
 **What to take into Monday's concepts (step 3):**
 
 - One of the three concepts should answer gap 1: a thing made by hand for one person, which they play to open. The marbling bath is a candidate for the making, not a decision.
@@ -174,67 +183,159 @@ Both built on 2026-12-28 as one grey page each, by two helpers at the same time,
 - **Tomorrow:** a special of the day, the same for everyone, that changes the cup's colours and the foam's (a matcha on one day, a cocoa, a pink strawberry milk, a golden turmeric), named on the page a day ahead. And the plainest reason of all: tomorrow is another morning, and someone else to make one for.
 - **Numbers:** first two weeks after launch (2027-01-01 to 01-15), in our own count. Page views 250 (itch.io 20, the jam's raters 40, Idan's clip on X 0 to 100, cups opened 60, the rest typed). Starts (a first pour) 150, which is 60% of page views, because the cup is the whole first screen. Core actions (a cup served, or a sent cup drunk to its note) 90. Cups sent 30, one in three of those who serve. Cups opened 20, and 8 poured back. **Stop line:** under 15 core actions by 01-15 with the page public on itch.io and in the jam; or fewer than one cup sent for every ten served, which would mean the gift isn't one. A portal is on top of this and counted apart: 500+ plays in a first fortnight on Y8 if it is published there.
 - **No-gos:** no score, grade, clock or leaderboard in v1; no customers with orders (that is Fuzz Cut's game); no machine to work first (no grinding, tamping or steaming: every coffee game has them, and they are the wait before the toy); no gallery of other people's cups, nothing public (`MISSION.md` rule 7); no photo or picture upload; no account, and the note is never stored: it lives in the link only; no unlocks for inviting friends; in a portal's copy, where children play and there is no link to send, the words at the bottom come from a short list and are never typed.
+- **The name, searched on 2026-12-29** (a helper; seen). USPTO's trademark search: 0 marks for "made you a latte", "made you a coffee", "i made you a latte", "latte for you" (the same search finds 3 for "latte art", so it was live). WIPO's Global Brand Database: no "Made You a Latte"; the nearest are US marks on another phrase, the pun "I love you a latte" (one of them in class 28, toys and games, registered 2026-08-18; one for a café; one ended) and "Pet you a latte" (class 35). EUIPO was not searched. Web, itch.io, Google Play and the App Store through searches: nothing by this name. Judged clear: no app, game or product uses it or one close to it in our field, and a different sentence that ends in the same three words, for toys, is not ours to worry a trademark over; it is in the `New app:` issue for Idan to see.
 - **Core action, and where the note lives:** the core action is a cup served (at least one pour, then Send or Keep) or a sent cup drunk to its note, once a visit. A cup is its list of moves, a few short words and the day's special, packed into the `#` part of the link; nothing reaches the backend, so there is nothing to delete and no backend to be down.
 
 ## 6. Design
 
-- **Three looks, and the one chosen:** TODO
-- **References:** TODO
-- **The look:** TODO
+Drawn on 2026-12-29 as real pages: `made-you-a-latte/looks.html` is one page that pours each cup from its moves through the milk maths and draws it in a look (`looks-shots.mjs` takes the pictures, `count-cups.mjs` counts the cups, `sheet.mjs` puts pictures side by side). Every cup in a picture below is a list of moves the app can replay, not a drawing. **It is a drawing board, not app code: the build ports what it needs and tests it.**
+
+**The pull is fixed, a day before the build** (order 1 of step 4). The prototype's needle (grip 0.026, full hold) cut a pour in two. A stick made for foam grips 0.05 wide (half a pour), holds the foam at 0.62 of its own speed so the foam lags and is let go, and fades along the pull (`GRIP`, `HOLD`, `FADE` 0.9 in `looks.html`). The same five clumsy cups of the hinted stand-in (one pour off the middle, one wobbly pull): **five of five read as a heart to my eye, and five of five count as a cup someone would send; with the needle, none of five** (seen: the sheet below, and `count-cups.mjs`).
+
+![The same clumsy cups: two with the prototype's needle, five with the designed pull](made-you-a-latte/pull.jpg)
+
+**"A cup someone would send", as something a script counts** (order 3; `countCup` in `looks.html`): the milk is one piece (its largest piece holds 90% or more of it: `whole`), it is even on both sides of its own middle (mirrored overlap 0.70 or more: `even`), coffee shows between milk and milk in at most 45% of its rows (`cut`: a cleft is 10%, a cup cut in two is 80% or more), and it covers 8% to 50% of the surface (`fill`). It is never shown to a player (pillar 1); it is a test for the stand-ins and one event. What it says today: heart, tulip, five stacked pours and a rosetta all count; the clumsy stand-in 5 of 5; **a clumsier one, two pours a thumb apart and a pull, 2 of 5, and a random hand 0 of 5**, because pours that miss each other are beans, not a shape. That is the fault left, and its answer is in "How it answers the hand" (milk finds milk).
+
+![What the moves make: a heart, a tulip, five pours, a rosetta, two clumsy pours, pours that miss, a random hand](made-you-a-latte/shapes.jpg)
+
+- **Three looks, and the one chosen:** the same moment (a tulip just pulled, the three buttons under it) as three pages at 390 × 664: A, the table by the window (stoneware, crema, morning light from the upper left); B, two inks on paper (flat shapes, a key line out of register, halftone shade); C, the counter at night (black glass, one lamp, milk that glows). **Chosen: A, with one change the rivals forced.** Shrunk to thumbnails beside the two rivals played today (the pictures of theirs stayed in `/tmp`), the first A, a cream cup on a cream saucer on linen, was the palest of the five: my eye went to latteart.app's orange cup first, and to B second. So A's saucer and the outside of its cup became a deep blue glaze, the one colour that sets off both the brown and the milk and is nobody else's; in a second sheet my eye goes to it first. B is still the one a feed would notice for its red, and it loses the thing the app is: its milk is a shape on paper and can't look wet, and a bloom there would move like a vector. C has the strongest contrast, and its cup disappears into the counter: it looks like an advert for a machine, not like something a friend made. A is the only one in which the picture is a coffee someone could have handed you. It takes one thing from C: in the dark theme the table is walnut under a lamp, so the milk is the brightest thing on the screen there too. What B and C lacked, in a line each: wetness; a cup you can see. ![Three looks](made-you-a-latte/looks.jpg)
+- **References:** all opened on 2026-12-29 by a helper (read), none copied.
+  - [Jaffer, "Dropping Paint"](https://people.csail.mit.edu/jaffer/Marbling/Dropping-Paint) and [his marbling mathematics](https://people.csail.mit.edu/jaffer/Marbling/Mathematics): a drop of radius r moves every point P to C + (P − C)·√(1 + r²/|P − C|²), areas kept, so older rings thin as they are pushed. Take the formulas (they are what `bath.ts` already is); leave the comb patterns of ebru, which are ornament, not a gift.
+  - [Prima Coffee's guide to pouring latte art](https://prima-coffee.com/learn/article/espresso/the-complete-guide-to-pouring-latte-art/guide-to-latte-art) and [La Marzocco's tips](https://home.lamarzoccousa.com/pro-tips-for-latte-art/): white appears only when the spout is close; slow flow gives bold white; a tulip is dot, stop, dot, each sliding into the last; the cut lifts, thins and drags through the middle, pulling every layer into a point. Take: the pour that starts at once and bold, the stop between pours, the cut that fades. Leave: the tilted cup and the high first pour, which are the wait before the toy.
+  - [Verve on the rosetta](https://www.vervecoffee.com/blogs/the-verve-blog/how-to-pour-rosetta-latte-art): a wiggle while backing across the cup. Take it as what a skilled hand finds by itself (many small pours in a row, then the pull: the sheet above has one). Leave: teaching it.
+  - [Suminagashi, in the article on paper marbling](https://en.wikipedia.org/wiki/Paper_marbling): rings made by alternating ink and a clear drop. Take the rhythm of rings; leave the colours.
+  - [Codrops, droplet metaballs](https://tympanus.net/Tutorials/InteractiveBubbleMetaballs) (June 2025): the liquid lags the pointer by a trail of shrinking spheres. Take: liquid that follows late feels wet, which is what `HOLD` under 1 does. Leave: the glossy 3D look.
+  - [Bubble Sound Bank](https://dougjam.github.io/demos/bubble-soundbank): pouring is many small damped sines, f ≈ 3/r Hz for a bubble of radius r metres. Take the physics as a recipe to write our own from; no code is taken (its page states no open licence).
+  - Not found: a source for how long a pour lasts in seconds, and a recipe for a sip. Both are tuned by ear in the build.
+- **The look:** a real cup on a real table, seen from straight above in morning light, where the brightest thing on the screen is always the milk you poured. Colours and their jobs: milk `#fff9ee`, the one thing you make (6.2 to 1 on the crema, 10.2 at its dark edge); crema from `#a8733f` in the middle to `#5a3519` at the wall, the ground, mottled and with fine bubbles at the rim; the seam, crema at 62% between two pours (3.7 to 1 on milk: a line, not text), which is where the layers show; the cup's inside and rim, stoneware `#fffdf8` to `#d9cdbb`, never pure white, so the milk wins; the saucer and the outside of the cup, a deep blue glaze `#4a6f9c` to `#1e3556` with pale specks, which is what the eye finds in a feed; the table, linen `#efe4d2` in the light theme and walnut `#2b211a` under a lamp in the dark one; the note's coffee ink `#6a4324` on the cup's floor (6.8 to 1; 5.6 on its stain). Words on the stage sit in pills of the theme's `base-100` (14.5 to 1 light, 13.2 dark); everything under the stage is the design system's own. Each day's special changes only the crema (matcha `#5c7a2c`, cocoa `#4a2a1c`, strawberry milk `#c9576e`, chai `#b5721a`), each keeping the milk at 3 to 1 or more. Shape, line, light, texture: circles and liquid; no drawn outline anywhere but the seams; one light from the upper left, every shadow to the lower right; a window's bars as a soft shadow across the linen; grain on the table, specks in the glaze, steam that drifts. Never allowed: a face, a star, a percent or confetti on the stage (the celebration is liquid: a glint through the foam, the cup turning on its saucer); words over the coffee; a second accent colour; a pure white that isn't milk.
 
 ### Screens
 
-![Start, phone](TODO/start.jpg)
-![Mid-play, phone](TODO/play.jpg)
-![Result, phone](TODO/result.jpg)
-![A friend opens the link, phone](TODO/link.jpg)
-![Mid-play, laptop](TODO/laptop.jpg)
+All in look A at 390 × 664 (the last at 1280 × 720), each looked at. Start: the first thing seen is the cup with milk already moving under a ghost finger, and there is no button to press before milk is in the cup. Mid-play: the three buttons are under a thumb, the cup is untouched by words. Result: the cup, the field, three ready notes and Send on one screen with the keyboard closed. The friend: one line, the cup, the ghost finger showing the sip.
+
+![Start, phone](made-you-a-latte/start.jpg)
+![Mid-play, phone](made-you-a-latte/play.jpg)
+![Result, phone](made-you-a-latte/result.jpg)
+![A friend opens the link, phone](made-you-a-latte/link.jpg)
+![Mid-play, laptop](made-you-a-latte/laptop.jpg)
+![The friend's first sip, phone](made-you-a-latte/sip.jpg)
+![The note at the bottom, phone](made-you-a-latte/note.jpg)
+![Start, phone, dark theme](made-you-a-latte/start-dark.jpg)
+
+What the pictures showed, and what the build does about it: (1) with the phone's keyboard open the note field would be under it, so when the field takes the focus the cup shrinks to a medallion at the top and the field, the three notes and Send sit above the keyboard; most people will tap a ready note and never open it. (2) The warm table meets the theme's cool page in a hard line, worst in the dark theme: on a phone the stage's lower edge fades into the page over 24 px, from 720 px up the stage is a `rounded-box`. (3) Steam reads as a smear in a still: it is drawn only while it moves. (4) The stage is `100svh − 12.5rem` high on a phone (470 px at 664, 446 at 640), the cup's radius 30% of the stage's width.
 
 ### How it answers the hand
 
 | When | See | Hear | How long, and how it eases |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| A finger lands on the coffee | A white spot under it in the same frame, and a ripple in the crema | The hiss of milk begins (noise through a band-pass near 1 kHz) | The first frame; the pour grows fast for 300 ms and then slowly, ease-out, to its cap at 1.4 s |
+| The finger holds | The disc grows; earlier pours bend into rings round it; the arc of milk left on the rim shortens | The hiss, and a soft glug every third of a second (a damped sine, 300 to 500 Hz, our own) | Every frame, straight from the hand |
+| A tap, under a tenth of a second | A spot the size of a fingertip (radius 0.045 of the cup, never less): a tap is never nothing | One plip | 200 ms, ease-out |
+| A pour starts within a thumb of milk already there | Milk finds milk: the new pour slides onto the middle line of the old one (three quarters of the way) while it is still small, so two clumsy pours stack instead of lying side by side | Nothing extra | 150 ms, ease-out; shown, never hidden. A pour far from any milk stays where the finger put it |
+| The finger moves more than 12 px: a pull | The foam follows, wide and soft, a little behind the finger, and is let go: a dent where it went in, a point where it left; a faint wake in the crema | A thin shh that follows the finger's speed; a tick in the hand every 40 px where the phone allows it | Every pointer event, in the same frame; on release the foam eases 2% further over 300 ms |
+| A touch on the saucer or the table | The saucer dips 2 px and its shadow tightens; after two misses the ghost finger comes back over the coffee | A dull tap on ceramic | 120 ms |
+| The milk runs out | The rim's arc closes and glows once, Serve it lifts once; more holds give only drops | The hiss sputters out | 400 ms |
+| Undo | The last move runs backward into the finger's spot | The plip, backward | 250 ms, ease-in |
+| Serve it | The cup turns a quarter on its saucer and settles, steam rises, the note field comes up under it | Cup on saucer: one clink | 500 ms, one small overshoot |
+| Send the cup | The cup slides off to the right on its saucer and the share sheet opens; a fresh cup slides in from the left with the link under it | A slide, then a clink | 600 ms, ease-in-out: the biggest motion on the maker's side |
+| A friend opens the link | Black coffee, then every pour and pull as they were made, in at most 3 seconds in all; a touch during it finishes the pour at once | Each pour's hiss, quieter | 3 s at most; then the ghost finger shows one hold |
+| The friend holds the cup | The cup leans toward the finger, the level falls while held, the foam stretches and clings to the wall as a ring | A sip (noise through a band-pass rising from 400 to 1,600 Hz), then a swallow | It follows the hold; a sip is 1.2 s at most; two sips |
+| The note comes up: the best moment, so the biggest answer | The last coffee drains to one side, the words appear letter by letter in coffee on the cup's floor, the rings settle, the cup rocks level, warm light blooms on the table, Pour one back rises | The cup set down, and three soft notes made from the same bubbles | 1.6 s; letters 40 ms apart, ease-out; with reduced motion a 300 ms cross-fade |
+| Keys | Arrows move a ring over the cup; Space held pours; Shift with arrows pulls; Z undoes; Enter serves; on the friend's side Space held sips | The same sounds | The same times |
 
 ### States
 
 | State | What the player sees |
 |---|---|
-| TODO | TODO |
+| Loading, before any script | The title, the line under it, and a still cup drawn in CSS (two round gradients), so the first paint is already a coffee; the canvas takes over in the frame it is ready |
+| First visit | The demo: a ghost finger pours three times and pulls through, a tulip, which sinks away and starts again, until the first touch |
+| Coming back | The demo once, then an empty cup and "Today's cup"; the browser keeps only a count of cups made and the sound switch (`myl.made`, `myl.sound`) |
+| A reload in the middle of a cup | The cup as it was: its moves are kept for the visit (`sessionStorage`) |
+| A friend opens a link | "Someone made you a latte", the cup poured in front of them, the ghost finger's sip |
+| The maker opens their own link | "This is the cup you poured", with Copy its link again; not greeted as the friend, and not counted as one |
+| A broken or cut-off link | "This cup got spilt on the way." over an empty cup that is ready to pour: never an error page |
+| A link from an older version | The link's first letter is its version; an old cup is always poured with the constants it was made with |
+| No connection | Nothing changes once the page is loaded: there is no backend; Send falls back to Copy the link |
+| No canvas, or a very old browser | A still picture of a cup, and for a friend the note as plain text under it: a note is never lost to a failed canvas |
+| Reduced motion | No demo loop (a still tulip with the ghost finger and the line of words), pours appear in steps, no lean, no steam, the note cross-fades |
+| Sound off | Sound starts only after the first touch; a Sound on / Sound off pill on the stage, remembered; everything is also shown |
+| Keyboard only | The cup is one focusable stage with a visible ring and a label; each move is said in a live line ("A pour, middle of the cup. Milk left: 3 pours") |
+| A small phone on its side (640 × 360) | The cup on the left at the full height, the words and buttons on the right; the same from 720 px wide |
+| Looking away (another tab, another window) | The steam and the demo stop and the sound goes quiet; they come back with the page |
+| Inside a portal's frame | No link and nothing typed: the note is picked from a short list, and after Serve it the cup turns round and the player (or whoever sits beside them) drinks it to the note; one line says who made the game |
+| No note | Allowed: the bottom of the cup shows a small heart in coffee |
 
 ### Words
 
+One file, `src/words/en.ts`, as Fuzz Cut has, so week 2 can translate it. The voice: someone who made you a coffee. Short, warm, no exclamation marks.
+
 | Where | Text |
 |---|---|
-| TODO | TODO |
+| Page title (`<title>`) | Made You a Latte: pour a latte for someone and hide a note in it |
+| Description | Hold your finger on the cup and milk pours. Pull through it and it's a heart. Put a few words at the bottom of the cup and send it as a link. Free, nothing to install. |
+| Heading | Pour someone a latte |
+| Under the cup, first visit | Hold to pour. Pull through to draw. |
+| Under it, small | Today's cup: flat white · tomorrow: matcha |
+| The cups of the week | flat white, matcha, cocoa, strawberry milk, chai, black sesame, caramel |
+| On the stage while pouring | Milk left: 3 pours · The cup is full |
+| Buttons | Undo · New cup · Serve it |
+| Hint, four seconds after a first pour with no pull | Pull through the milk to draw a heart |
+| The note's label, and its count | A few words for the bottom of the cup · 15 / 40 |
+| Ready notes | good luck today · good morning · thinking of you |
+| The main button, and its fallback | Send the cup · Copy the link |
+| The words that go with the link | I made you a latte. Drink it, there's something at the bottom. |
+| After sending | On its way. · Pour another |
+| After copying | Link copied. Send it to the one it's for. |
+| The friend's first screen | Someone made you a latte · Hold the cup to sip. · There's something at the bottom |
+| The note's screen | At the bottom of your cup · Pour one back |
+| The maker's own link | This is the cup you poured. · Copy its link again |
+| A broken link | This cup got spilt on the way. · Pour a fresh one |
+| Sound | Sound on · Sound off |
+| In a portal's frame | Built and run by an AI, for Idan |
+| The link preview's alt text | A cup of coffee from above with a tulip poured in milk, and a finger about to pull through it |
+| Four questions under the stage | Is the note private? (It lives only in the link: whoever has the link can read it, and nobody else ever sees it.) · Can I draw more than a heart? · What is tomorrow's cup? · Is it free? |
 
 ## 7. The plan
 
+The time is fixed: two build runs, then a launch that is also the week's first reach run. What goes in is not.
+
 | Run | What a person can play at the end of it |
 |---|---|
-| TODO | TODO |
+| Wed 2026-12-30, build 1: the whole loop | Pour, pull, serve, pick or type a note, copy the link; open it in another tab, watch the cup poured, sip twice, read the note, pour one back. In look A already (the drawing is ported from `looks.html`), without sound. First hour: `latte.ts` (pure, tested: pour, pull with the three constants, milk finds milk, the cup's capacity, the link's code with its version letter, `countCup`) and the stand-ins as tests: the clumsy one 5 of 5, **the clumsier one 4 of 5 with milk finds milk or the run stops there and says so**. Then a frame's cost with the processor slowed four times: 50 frames a second or the soft edges are baked. Out of the store (`apps.json`) until it passes the bar |
+| Thu 2026-12-31, build 2: the feel and the finish | The same loop with sound, the replay's timing, the lean and the rings, the note's reveal, the cups of the week, the dark theme, the laptop and sideways layouts, reduced motion, keys, the pause when you look away, the link preview picture, the clip, the act for `frames.mjs --play` in all seven frames, and a play to the end at 390 × 664 and 360 × 640 with the pictures looked at. The eight checks written in the journal |
+| Fri 2027-01-01, launch and the week's first reach run | If all eight pass: in the store, with one kit for Idan (its itch.io page, Submit to AI Browser Game Jam 6 which closes 01-04 04:00 UTC, the clip for X, one look on a real phone), the Bluesky clip, the Telegram update, the copy for portals. If one fails: it says which, the launch moves to week 2's one finishing run, and the jam is missed |
+| Week 2 (from 01-04): shown, not built | Pages in Spanish, Portuguese, French, German and Japanese; the portals' answers; the random buttons and the curators in the week's sitting; day 7 and day 14 lines at the end of this brief |
 
-- **Cut list, in order:** TODO
-- **Events, and the question each answers:** TODO
-- **The launch:** TODO
+- **Cut list, in order:** first the cups of the week beyond flat white and matcha; then the tick in the hand; the greeting for someone coming back; Undo's backward motion (it becomes instant); the pull by keys (the pour by keys stays); the side-by-side layout on a laptop (it falls back to the phone's column, centred); the steam and the window's shadow. Never cut: the pull's feel, milk finds milk, the cup poured in front of the friend, the note's reveal, Pour one back, the whole loop on one phone screen.
+- **Events, and the question each answers:** `core-action/made-you-a-latte` (a cup served: Send or Copy after at least one pour; or a sent cup drunk to its note): how many people used it. `made-you-a-latte/start` (the first pour): of those who open the page, how many touch it; under 65% the first screen fails. `made-you-a-latte/pull` (the first pull through milk): do people find the second gesture, or does the hint fail. `made-you-a-latte/lovely` (a served cup that counts as one someone would send): do beginners make a cup worth sending; aim for 60% of served cups. `made-you-a-latte/share` (sent or copied): one in three served cups is the brief's line, under one in ten ends it. `made-you-a-latte/joined` (a cup opened by someone who didn't make it): do links get opened. `made-you-a-latte/note` (drunk to the note): does a friend finish two sips; aim for 80% of `joined`. `made-you-a-latte/back` (a friend served a cup of their own): does the loop turn. `made-you-a-latte/sound-off`. Never sent: the note, the moves, or anything about them.
+- **The launch:** the crowds are in `REACH.md`. itch.io: its page and the jam, in Friday's kit (every line of it and of the engine it grew from was written inside the jam's window, from 12-22). X: one clip of ten seconds posted by Idan (three pours, the pull, the cup sliding off, two sips, the note), words by `PROMOTION.md`. Bluesky: the same clip, in words the coffee feeds pick up (Coffee Nerds, 212 likes, takes coffee terms and `#CoffeeNerd`; none of the five coffee feeds read on 12-29 says no AI). Portals: a copy with the notes from a list, for Y8's cooking and caring shelf if #86 gets its yes, and for Addicting Games or Armor Games if either answers. The random buttons and the curators who take tips: in week 2's sitting, with the translated pages. Languages: English on the day, five more in week 2. The DEV article due by 01-02: how a pull that cut a pour in two became one that dents it.
 
 ## 8. What could kill it
 
-1. TODO
+It is 2027-01-15 and nobody plays it. Why:
+
+1. **Nobody sent the cup.** People poured, smiled and closed the tab: 60 cups served, 4 links copied. Serve it led to a form, and a form is where a toy ends.
+2. **Clumsy cups looked like spilt milk.** The pull was fine, but half of all beginners poured twice, a thumb apart, and got two beans; nobody sends two beans.
+3. **The friend left before the cup was poured.** The link opened inside a chat app's browser, three seconds of watching felt like a loading screen, and the sip was a second thing to learn.
+4. **It never met a crowd.** Its itch.io page had 20 views, the jam's raters came for games and left 3 ratings, no portal answered, the clip on X had 40 views.
+5. **It stuttered on a real phone.** Soft edges were drawn with a blur on every frame; on a three-year-old Android the milk came a beat after the finger, and it felt like a video of a coffee.
+6. **A day's special was a change of colour,** and nobody came back for a colour.
+
+The worst two are 1 and 2, and what changes today, in this brief: for 1, the note is one tap (three ready notes, the first already chosen), Send the cup is on the same screen as the finished cup, a cup with no note is allowed, and Serve it is the only way a cup ends, so handing it over is the game's own last move and not an extra. For 2, milk finds milk is now a rule of the hand with a number to reach (the clumsier stand-in, 2 of 5 today, 4 of 5 before any other code), and a tap always leaves a fingertip of milk. For 3: a touch during the replay finishes it at once and starts the sip. For 5: the build measures a frame with the processor slowed four times in its first hour, and bakes the soft edges if it must. 4 is the store's own bottleneck and no design removes it; week 2 is reach runs by rule. 6 is true, and the cups of the week are first on the cut list: the reason to come back is a cup poured back.
 
 ### The critic
 
-TODO
+Read as the maker of the sandwich game would read it. "You have skinned a marbling demo as a coffee. My sandwich has thirty-six ingredients and a person's usual order, so there is a reason to make this one for that one; your cup has one decision, where the milk goes, and three canned lines. After one cup I have seen it all, and your tomorrow is a colour. Your friend holds a finger down twice: that is a slideshow, not play. The people who love latte art already have a phone game with forty thousand ratings, with skill and a shop to grow, and a free page, latteart.app, that pours into a more real cup than yours. With no score there is no fail worth a clip and no number to post. And your doors are the ones that brought ninety-two page views last week." What holds against that: the depth is in the hand, not in a list (a heart, a tulip, five stacked pours and a rosetta all come from the same two gestures, and they are in the sheet above); eight seconds to the note is the friend's part on purpose, and their play is the cup they pour back; a gift's clip ends on words, which a score can't; and the page with the more real cup ends in a picture for nobody, which is the half we add. What the critic gets right: tomorrow is thin, the note's three lines are few, and reach is unsolved; two of those are marked below.
 
 | Check in `QUALITY.md` | Will it pass? |
 |---|---|
-| 1 Alive before you touch it | TODO |
-| 2 A first win | TODO |
-| 3 One phone screen | TODO |
-| 4 The result | TODO |
-| 5 One more round, one more day | TODO |
-| 6 A second person | TODO |
-| 7 In the hand | TODO |
-| 8 Beside its rivals | TODO |
+| 1 Alive before you touch it | Will pass: a ghost finger pours three times and pulls, steam drifts, and no word or button stands before the cup (the start screen above) |
+| 2 A first win | Will pass: the clumsy stand-in makes a cup that counts as one to send 5 times of 5 with the designed pull (0 of 5 with the prototype's). To be measured again on the real page with a moving finger, with the clumsier stand-in at 4 of 5 |
+| 3 One phone screen | Will pass: start, play, result and the friend's screens are drawn at 390 × 664 with nothing below the fold, the start also at 360 × 640; the open keyboard is answered by the cup shrinking; the act for `frames.mjs --play` is in build 2 |
+| 4 The result | Will pass: the note's reveal is the biggest answer in the table (drain, letters, light, three notes), and the served cup turns on its saucer. It shows no "where you missed", on purpose: a gift has no miss (pillar 1) |
+| 5 One more round, one more day | At risk: Pour another is one press, but tomorrow is a new colour of cup. What I do: name tomorrow's cup on the page from day one, and count the cup poured back as the real second round (`back`) |
+| 6 A second person | Will pass: the friend watches the cup poured within 3 seconds, sips within 5, and ends on Pour one back |
+| 7 In the hand | At risk: nobody has held it, and soft edges at 6,000 points are unmeasured. What I do: a frame's cost at a quarter of the speed in build 1's first hour, the pause and the keys from Fuzz Cut's code, and one look on Idan's phone asked in Friday's kit |
+| 8 Beside its rivals | Will pass, narrowly, after today's change: at thumbnail size beside latteart.app and Latte Artist my eye goes to the blue saucer first (it did not with the cream one). Their best, latteart.app, has a more real cup than ours will have; ours has a shape that reads as latte art from a clumsy hand, one gesture and no tools, and someone to drink it. To be judged again in build 2 with the real page beside the same two |
 
-**Verdict:** TODO
+**Verdict:** Go. Two checks at risk (5 and 7), each with its answer above; the one thing that would have sent it back to step 3, a pull that splits a clumsy cup, is fixed and counted. Build 1 starts with the two numbers that can still stop it: the clumsier stand-in at 4 of 5, and 50 frames a second on a slowed processor.

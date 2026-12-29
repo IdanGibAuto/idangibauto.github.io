@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Made You a Latte: the design run's looks and screens (a mock, not the app)</title>
+<!--
+  The design run's drawing board (2026-12-29). Not app code: one page that draws the
+  same cup in three looks and the five screens of the brief, from real moves through
+  the milk maths, so a picture here is something the app can really do.
+
+    ?look=a|b|c        a = the table by the window, b = two-ink print, c = the counter at night
+    ?screen=start|play|result|link|laptop|cup     cup = only the canvas, for the thumbnails
+    ?theme=light|dark
+    ?cup=tulip|heart|rosetta|demo|clumsy&seed=1..5&grip=0.05&hold=0.65   which cup, and the pull
+    ?sip=0..1          how much is drunk (the friend's screen)
+
+  Fonts come from app/node_modules (Bricolage Grotesque, Caveat), so open it from the
+  repository with a static server at its root, or with file://.
+-->
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:700;src:url('../../app/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Caveat';font-weight:700;src:url('../../app/node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2') format('woff2')}
+:root{--b1:#ffffff;--b2:#f4f6f8;--b3:#e2e7ee;--bc:#172033;--p:#0e7c66;--pc:#ffffff}
+.dark{--b1:#111a27;--b2:#0b121c;--b3:#243246;--bc:#e7ecf3;--p:#3ccb9f;--pc:#052118}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--b1);color:var(--bc);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.hdr{height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--b3);font-size:14px}
+.mark{width:22px;height:22px;border-radius:7px;background:var(--p)}
+.tile{width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,#b97a4a 22%,var(--b1));display:grid;place-items:center;font-size:15px}
+.hdr b{font-family:'Bricolage Grotesque';font-size:15px}
+.hdr .sp{flex:1}.hdr a{color:var(--bc);opacity:.75;text-decoration:none;font-size:13px}
+.stage{position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.over{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.kick{top:10px;font-size:13px;font-weight:600;opacity:.9}
+.kick span{display:inline-block;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--b1) 82%,transparent);border:1px solid color-mix(in srgb,var(--bc) 12%,transparent)}
+.title{top:12px;font-family:'Bricolage Grotesque';font-size:22px}
+.below{padding:10px 16px 0;text-align:center}
+.line{font-size:15px;opacity:.82;margin:0}
+.small{font-size:12.5px;opacity:.72;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;border-radius:999px;border:0;font-size:17px;font-weight:600;background:var(--p);color:var(--pc)}
+.btn.q{background:var(--b2);color:var(--bc);border:1px solid var(--b3);height:40px;font-size:14px;padding:0 16px;font-weight:500}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+.field{display:flex;align-items:center;height:46px;border:1px solid var(--b3);border-radius:12px;padding:0 14px;font-size:16px;background:var(--b1);text-align:left;width:100%}
+.field i{font-style:normal;opacity:.5;margin-left:auto;font-size:12px}
+.caret{display:inline-block;width:2px;height:20px;background:var(--p);margin-left:2px}
+.chip{display:inline-flex;height:32px;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--b3);font-size:13.5px;background:var(--b1)}
+.chip.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,var(--b1));color:var(--bc)}
+label{display:block;text-align:left;font-weight:600;font-size:14px;margin:0 0 6px}
+/* laptop */
+.wide{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100% - 48px)}
+.wide .stage{height:100%}
+#app{height:100%}.wide .side{padding:0 48px 40px 36px;text-align:left;align-self:center}
+.wide h1{font-size:44px;line-height:1.02}
+.wide .line{font-size:17px;margin-top:14px}
+.wide .row{justify-content:flex-start}
+.cuponly .hdr,.cuponly .below{display:none}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const LOOK = Q.get('look') || 'a', SCREEN = Q.get('screen') || 'start', THEME = Q.get('theme') || 'light';
+const CUPKIND = Q.get('cup') || '', SEED = +(Q.get('seed') || 1), SIP = +(Q.get('sip') || 0);
+if (THEME === 'dark') document.documentElement.classList.add('dark');
+
+// ── the milk (the marbling maths of app/ink-bloom/src/bath.ts, with a stick made for foam) ──
+const CUP = 0.45, MAX_EDGE = 0.004, MAXP = 9000, STEP = 0.004;
+let GRIP = +(Q.get('grip') || 0.05);   // how wide the stick grips: about half a pour (the needle was 0.022)
+let HOLD = +(Q.get('hold') || 0.62);   // under 1: foam lags behind the stick, so a pull dents instead of cutting
+let FADE = +(Q.get('fade') || 0.9);    // the grip fades along a pull, like a stream lifting away
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function refine(ink) {
+  const p = ink.pts, n = p.length / 2; if (n >= MAXP) return;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, x0 = p[i*2], y0 = p[i*2+1], x1 = p[j*2], y1 = p[j*2+1];
+    out.push(x0, y0);
+    const d = Math.hypot(x1-x0, y1-y0);
+    if (d > MAX_EDGE && out.length / 2 < MAXP) { const parts = Math.min(Math.ceil(d / MAX_EDGE), 16); for (let k = 1; k < parts; k++) out.push(x0+(x1-x0)*k/parts, y0+(y1-y0)*k/parts); }
+  }
+  ink.pts = out;
+}
+function pour(list, x, y, r1) {            // a pour: a disc that grows and pushes everything afloat outward, areas kept
+  const r0 = 0.004, n = 40, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; pts.push(x + Math.cos(a) * r0, y + Math.sin(a) * r0); }
+  list.push({ pts });
+  const steps = 14;
+  for (let s = 0; s < steps; s++) {
+    const a = r0 + (r1 - r0) * s / steps, b = r0 + (r1 - r0) * (s + 1) / steps, k = b*b - a*a;
+    for (const ink of list) { const p = ink.pts;
+      for (let i = 0; i < p.length; i += 2) { const dx = p[i]-x, dy = p[i+1]-y; let d2 = dx*dx+dy*dy; if (d2 < 1e-12) d2 = 1e-12; const f = Math.sqrt(1 + k / d2); p[i] = x + dx*f; p[i+1] = y + dy*f; }
+      refine(ink); }
+  }
+}
+function pull(list, path, upTo = 1) {      // a pull: the stick drags foam with it, wide and soft, and lets go as it travels
+  let s = 0, total = 0;
+  for (let i = 1; i < path.length; i++) total += Math.hypot(path[i][0]-path[i-1][0], path[i][1]-path[i-1][1]);
+  const stop = total * upTo;
+  for (let i = 1; i < path.length; i++) {
+    const [ax, ay] = path[i-1], [bx, by] = path[i], len = Math.hypot(bx-ax, by-ay); if (len < 1e-9) continue;
+    const steps = Math.ceil(len / STEP), vx = (bx-ax)/steps, vy = (by-ay)/steps, ds = len / steps;
+    for (let k = 0; k < steps; k++) {
+      if (s >= stop) return [ax + vx*k, ay + vy*k];
+      const qx = ax + vx*(k+.5), qy = ay + vy*(k+.5), k0 = HOLD / (1 + (s / FADE) ** 2), g2 = GRIP*GRIP, reach2 = (GRIP*12)**2;
+      for (const ink of list) { const p = ink.pts;
+        for (let j = 0; j < p.length; j += 2) { const dx = p[j]-qx, dy = p[j+1]-qy, d2 = dx*dx+dy*dy; if (d2 > reach2) continue; const w = k0*g2/(g2+d2); p[j] += vx*w; p[j+1] += vy*w; } }
+      s += ds; if (k % 6 === 5) list.forEach(refine);
+    }
+    list.forEach(refine);
+  }
+  return path[path.length - 1];
+}
+// ── cups, each a list of moves (what a link would carry) ──
+const line = (x0, y0, x1, y1, n = 16) => Array.from({ length: n + 1 }, (_, k) => [x0 + (x1-x0)*k/n, y0 + (y1-y0)*k/n]);
+function cupOf(kind, seed, upTo = 1) {
+  const l = []; let ghost = null;
+  if (kind === 'heart') { pour(l, .5, .47, .17); ghost = pull(l, line(.5, .16, .5, .84), upTo); }
+  else if (kind === 'tulip') { pour(l, .5, .43, .15); pour(l, .5, .52, .125); pour(l, .5, .6, .1); ghost = pull(l, line(.5, .86, .5, .14), upTo); }
+  else if (kind === 'tulip5') { pour(l, .5, .38, .13); pour(l, .5, .46, .115); pour(l, .5, .54, .1); pour(l, .5, .62, .085); pour(l, .5, .69, .06); ghost = pull(l, line(.5, .88, .5, .12), upTo); }
+  else if (kind === 'demo') { pour(l, .5, .43, .15); pour(l, .5, .52, .125); pour(l, .5, .6, .1); ghost = pull(l, line(.5, .86, .5, .14), .55); }
+  else if (kind === 'two') { pour(l, .5, .45, .15); pour(l, .5, .55, .12); ghost = [.5, .55]; }
+  else if (kind === 'rosetta') { pour(l, .5, .3, .09); pour(l, .5, .4, .09); pour(l, .5, .5, .085); pour(l, .5, .6, .08); pour(l, .5, .69, .07); ghost = pull(l, line(.5, .9, .5, .1), upTo); }
+  else if (kind === 'clumsy') {              // the hinted stand-in of 2026-12-28: one pour off the middle, one wobbly pull
+    const r = rng(seed * 7919 + 6), off = () => r() * 2 - 1;
+    pour(l, .5 + off() * .15 * CUP, .5 + off() * .15 * CUP, (.08 + r() * .08) / .45 * CUP * 1.6);
+    const x0 = .5 + off() * .12 * CUP, x1 = .5 + off() * .12 * CUP, ph = r() * 6, pts = [];
+    for (let k = 0; k <= 16; k++) { const u = k / 16; pts.push([x0 + (x1-x0)*u + Math.sin(u*7 + ph) * .05 * CUP, .5 - .7*CUP + u * 1.45 * CUP]); }
+    ghost = pull(l, pts, upTo);
+  } else if (kind === 'clumsy2') {           // clumsier: two pours a thumb apart, then the pull
+    const r = rng(seed * 104729 + 3), off = () => r() * 2 - 1;
+    pour(l, .5 + off() * .1, .44 + off() * .06, .1 + r() * .05); pour(l, .5 + off() * .1, .56 + off() * .06, .08 + r() * .05);
+    const x0 = .5 + off() * .06, x1 = .5 + off() * .06, ph = r() * 6, pts = [];
+    for (let k = 0; k <= 16; k++) { const u = k / 16; pts.push([x0 + (x1-x0)*u + Math.sin(u*7 + ph) * .02, .84 - u * .68]); }
+    ghost = pull(l, pts, upTo);
+  } else if (kind === 'random') {            // six random holds and drags
+    const r = rng(seed * 31337 + 1), pt = () => [.5 + (r()*2-1) * .36, .5 + (r()*2-1) * .36];
+    for (let i = 0; i < 6; i++) { if (r() < .5) { const [x, y] = pt(); if (Math.hypot(x-.5, y-.5) < CUP) pour(l, x, y, .04 + r() * .1); } else { const a = pt(), b = pt(); if (l.length) pull(l, line(a[0], a[1], b[0], b[1])); } }
+  }
+  return { inks: l, ghost };
+}
+// what a script can count: is this "a cup someone would send"? one whole shape, even on both sides, with layers
+function countCup(list) {
+  const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true });
+  g.scale(N, N); g.beginPath(); g.arc(.5, .5, CUP, 0, 7); g.clip(); g.fillStyle = '#000';
+  for (const k of list) { g.beginPath(); g.moveTo(k.pts[0], k.pts[1]); for (let i = 2; i < k.pts.length; i += 2) g.lineTo(k.pts[i], k.pts[i+1]); g.closePath(); g.fill(); }
+  const d = g.getImageData(0, 0, N, N).data, m = new Uint8Array(N*N); let n = 0, sx = 0;
+  for (let i = 0; i < N*N; i++) if (d[i*4+3] > 127) { m[i] = 1; n++; sx += i % N; }
+  if (!n) return { whole: 0, even: 0, layers: list.length, fill: 0 };
+  const seen = new Uint8Array(N*N); let best = 0;            // the largest piece, as a share of all the milk
+  for (let i = 0; i < N*N; i++) if (m[i] && !seen[i]) { let q = [i], c2 = 0; seen[i] = 1; while (q.length) { const j = q.pop(); c2++; const x = j % N, y = j / N | 0; for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]) { const X = x+a, Y = y+b; if (X<0||Y<0||X>=N||Y>=N) continue; const t = Y*N+X; if (m[t] && !seen[t]) { seen[t] = 1; q.push(t); } } } if (c2 > best) best = c2; }
+  const mx = Math.round(sx / n); let inter = 0, uni = 0;       // left against right, mirrored on the milk's own middle
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = m[y*N+x], X = 2*mx - x, b = X >= 0 && X < N ? m[y*N+X] : 0; if (a && b) inter++; if (a || b) uni++; }
+  let rowsIn = 0, rowsCut = 0;                                    // rows where coffee shows between milk and milk: a cleft is a few, a cup cut in two is most
+  for (let y = 0; y < N; y++) { let a = -1, b = -1; for (let x = 0; x < N; x++) if (m[y*N+x]) { if (a < 0) a = x; b = x; } if (a < 0) continue; rowsIn++; for (let x = a; x <= b; x++) if (!m[y*N+x]) { rowsCut++; break; } }
+  const whole = +(best / n).toFixed(2), even = +(inter / uni).toFixed(2), cut = +(rowsCut / rowsIn).toFixed(2), fill = +(n / (Math.PI * (CUP*N)**2)).toFixed(2);
+  return { whole, even, cut, layers: list.length, fill, send: whole >= .9 && even >= .7 && cut <= .45 && fill >= .08 && fill <= .5 };
+}
+// ── drawing ──
+function grain(w, h, seed, alpha, tone) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), r = rng(seed);
+  for (let i = 0; i < w*h; i++) { const v = r(); im.data[i*4] = tone[0]; im.data[i*4+1] = tone[1]; im.data[i*4+2] = tone[2]; im.data[i*4+3] = v * v * alpha; }
+  g.putImageData(im, 0, 0); return c;
+}
+function blobPath(g, pts) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i+1]); g.closePath(); }
+const LOOKS = {
+  a: { // the table by the window: stoneware, crema, light from the upper left
+    light: { table: ['#efe4d2', '#e2d3bb'], pool: 'rgba(255,250,235,.75)', shade: 'rgba(84,58,30,.34)', sau: ['#4a6f9c', '#2f4f78', '#1e3556'], sspeck: 'rgba(215,228,245,.55)', cer: ['#fffdf8', '#efe7da', '#d9cdbb'], crema: ['#a8733f', '#85522a', '#5a3519'], milk: '#fff9ee', seam: 'rgba(140,88,44,.62)', halo: 'rgba(222,180,132,.6)', note: '#6a4324', speck: 'rgba(120,96,70,.5)' },
+    dark: { table: ['#2b211a', '#1b1410'], pool: 'rgba(255,196,120,.2)', shade: 'rgba(0,0,0,.6)', sau: ['#44689a', '#294872', '#172c49'], sspeck: 'rgba(205,220,240,.5)', cer: ['#f4eee3', '#d9cfbf', '#a99b86'], crema: ['#9b6a3a', '#774723', '#4b2b14'], milk: '#fff6e6', seam: 'rgba(120,74,36,.66)', halo: 'rgba(210,166,116,.55)', note: '#6a4324', speck: 'rgba(90,70,50,.5)' },
+  },
+  b: { // two inks on paper: flat shapes, a key line out of register, halftone shade
+    light: { table: ['#f3e9d6', '#f3e9d6'], ink: '#43261a', spot: '#e4563a', paper: '#fbf4e6' },
+    dark: { table: ['#241a15', '#241a15'], ink: '#f3e9d6', spot: '#f0694b', paper: '#3a2a22' },
+  },
+  c: { // the counter at night: one lamp, black glass, milk that glows
+    light: { table: ['#15161c', '#0a0a0e'], cer: ['#30323c', '#1d1e26', '#0e0e13'], crema: ['#5a3a22', '#2e1a0e', '#120a05'], milk: '#fffdf6', glow: 'rgba(255,236,200,.55)', rimlight: 'rgba(120,190,255,.8)', warm: 'rgba(255,170,90,.5)' },
+    dark: { table: ['#15161c', '#0a0a0e'], cer: ['#30323c', '#1d1e26', '#0e0e13'], crema: ['#5a3a22', '#2e1a0e', '#120a05'], milk: '#fffdf6', glow: 'rgba(255,236,200,.55)', rimlight: 'rgba(120,190,255,.8)', warm: 'rgba(255,170,90,.5)' },
+  },
+};
+function drawCup(cv, o) {
+  const dpr = o.dpr || 2, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const L = LOOKS[o.look][o.theme], cx = o.cx ?? W / 2, cy = o.cy ?? H / 2, R = o.R, sip = o.sip || 0;
+  const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+  const milkLayer = (scale, ox, oy, draw) => { const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const q = m.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.translate(ox, oy); q.scale(scale / CUP, scale / CUP); q.translate(-.5, -.5); draw(q); return m; };
+  // the level drops as the friend sips: the surface shrinks down the wall and slides toward the lip they drink from
+  const s = 1 - .46 * sip, sx = cx + R * .2 * sip, sy = cy + R * .26 * sip, lean = sip > 0 && sip < 1 ? .05 : 0;
+
+  if (o.look === 'a') {
+    const tg = g.createLinearGradient(0, 0, W, H); tg.addColorStop(0, L.table[0]); tg.addColorStop(1, L.table[1]); g.fillStyle = tg; g.fillRect(0, 0, W, H);
+    const pg = g.createRadialGradient(cx - R * 1.1, cy - R * 1.5, 0, cx - R * 1.1, cy - R * 1.5, R * 3.4); pg.addColorStop(0, L.pool); pg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = pg; g.fillRect(0, 0, W, H);
+    if (o.theme === 'light') { g.save(); g.globalAlpha = .1; g.fillStyle = '#6b4a2a'; g.translate(cx + R * 2.2, cy - R * 2.6); g.rotate(.5); for (let i = 0; i < 5; i++) g.fillRect(-R * 4, i * R * .5, R * 8, R * .16); g.restore(); } // the window's bars, as shadow
+    g.drawImage(grain(W, H, 7, 26, o.theme === 'light' ? [110, 80, 50] : [255, 220, 180]), 0, 0, W, H);
+    // saucer
+    g.save(); g.shadowColor = L.shade; g.shadowBlur = R * .32; g.shadowOffsetX = R * .14; g.shadowOffsetY = R * .2; circle(cx, cy, R * 1.5); g.fillStyle = L.sau[1]; g.fill(); g.restore();
+    let cg = g.createRadialGradient(cx - R * .5, cy - R * .6, R * .2, cx, cy, R * 1.5); cg.addColorStop(0, L.sau[0]); cg.addColorStop(.8, L.sau[1]); cg.addColorStop(1, L.sau[2]); circle(cx, cy, R * 1.5); g.fillStyle = cg; g.fill();
+    g.save(); circle(cx, cy, R * 1.5); g.clip(); const r0 = rng(11); g.fillStyle = L.sspeck; for (let i = 0; i < 150; i++) { const a = r0() * 7, d = Math.sqrt(r0()) * R * 1.5, z = .35 + r0() * .9; g.globalAlpha = .25 + r0() * .5; circle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, z); g.fill(); } g.restore();
+    g.strokeStyle = 'rgba(10,20,40,.35)'; g.lineWidth = 1; circle(cx, cy, R * 1.24); g.stroke(); g.strokeStyle = 'rgba(190,215,245,.4)'; circle(cx - .6, cy - .8, R * 1.245); g.stroke(); g.strokeStyle = 'rgba(200,222,250,.5)'; g.lineWidth = R * .014; g.beginPath(); g.arc(cx, cy, R * 1.47, Math.PI * 1.02, Math.PI * 1.5); g.stroke();
+    // the cup's shadow on the saucer, its handle, its rim
+    g.save(); g.shadowColor = L.shade; g.shadowBlur = R * .2; g.shadowOffsetX = R * .1; g.shadowOffsetY = R * .14; circle(cx, cy, R * 1.06); g.fillStyle = L.cer[1]; g.fill(); g.restore();
+    g.save(); g.translate(cx, cy); g.rotate(.62); g.shadowColor = L.shade; g.shadowBlur = R * .12; g.shadowOffsetX = R * .05; g.shadowOffsetY = R * .08; const hg = g.createLinearGradient(0, -R * .2, 0, R * .2); hg.addColorStop(0, L.sau[0]); hg.addColorStop(1, L.sau[2]); g.fillStyle = hg; g.beginPath(); g.roundRect(R * .92, -R * .16, R * .52, R * .32, R * .15); g.fill(); g.restore();
+    cg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); cg.addColorStop(0, L.cer[0]); cg.addColorStop(.55, L.cer[1]); cg.addColorStop(1, L.cer[2]); circle(cx, cy, R * 1.085); g.fillStyle = cg; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = R * .02; g.beginPath(); g.arc(cx, cy, R * 1.06, Math.PI * 1.05, Math.PI * 1.55); g.stroke();
+    // inside the cup: the wall and floor (seen when the level drops)
+    g.save(); circle(cx, cy, R); g.clip();
+    cg = g.createRadialGradient(cx + R * .25, cy + R * .3, R * .1, cx, cy, R); cg.addColorStop(0, '#fbf6ec'); cg.addColorStop(.55, '#eee4d3'); cg.addColorStop(1, '#cdbfa8'); g.fillStyle = cg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    if (sip > 0) {
+      const rr = rng(5); for (let k = 0; k < (sip >= 1 ? 2 : 1); k++) { const f = k === 0 ? 0 : .5, ks = 1 - .46 * f, kx = cx + R * .2 * f, ky = cy + R * .26 * f; g.strokeStyle = 'rgba(255,250,240,.95)'; g.lineCap = 'round'; for (let a = 0; a < 6.283; a += .05) { const w = 1.2 + rr() * 3.2; if (rr() < .14) continue; g.lineWidth = w; g.beginPath(); g.arc(kx, ky, R * ks - 1.5 - rr() * 2, a, a + .06); g.stroke(); } g.strokeStyle = 'rgba(150,104,60,.3)'; g.lineWidth = 1; circle(kx, ky, R * ks - 5); g.stroke(); }
+      if (sip >= 1) { // the note, in coffee, on the floor of the cup
+        g.save(); g.translate(sx, sy); g.rotate(-.06); g.fillStyle = 'rgba(122,78,40,.16)'; circle(0, 0, R * s * .9); g.fill(); g.fillStyle = L.note; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const words = (o.note || 'good luck today').split(' '), lines = []; let cur = ''; for (const w of words) { if ((cur + ' ' + w).trim().length > 11 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } lines.push(cur);
+        const fs = R * (lines.length > 2 ? .2 : .25); g.font = `700 ${fs}px Caveat, cursive`; lines.forEach((t, i) => g.fillText(t, 0, (i - (lines.length - 1) / 2) * fs * .95)); g.restore();
+      }
+    }
+    if (sip < 1) {
+      g.save(); circle(sx, sy, R * s); g.clip();
+      cg = g.createRadialGradient(sx - R * .15, sy - R * .2, R * .05, sx, sy, R * s); cg.addColorStop(0, L.crema[0]); cg.addColorStop(.62, L.crema[1]); cg.addColorStop(1, L.crema[2]); g.fillStyle = cg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+      const r1 = rng(3); g.save(); g.filter = `blur(${R * .03}px)`; for (let i = 0; i < 60; i++) { const a = r1() * 7, d = Math.sqrt(r1()) * R * s, z = R * (.03 + r1() * .1); g.globalAlpha = .03 + r1() * .05; g.fillStyle = r1() < .5 ? '#e0a868' : '#3c200e'; circle(sx + Math.cos(a) * d, sy + Math.sin(a) * d, z); g.fill(); } g.restore(); g.globalAlpha = 1; for (let i = 0; i < 70; i++) { const a = r1() * 7, d = R * s * (.86 + r1() * .12); g.globalAlpha = .12 + r1() * .2; g.fillStyle = "#e9c391"; circle(sx + Math.cos(a) * d, sy + Math.sin(a) * d, .4 + r1() * .9); g.fill(); } g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(214,160,100,.38)'; g.lineWidth = R * .05; circle(sx, sy, R * s * .965); g.stroke();
+      // milk: a soft halo where it mixes with the crema, then each pour with its seam of crema
+      const draw = (q, seam) => { q.lineJoin = 'round'; for (const k of o.inks) { blobPath(q, k.pts); q.fillStyle = L.milk; q.fill(); if (seam) { q.strokeStyle = L.seam; q.lineWidth = .0085; q.stroke(); } } };
+      const halo = milkLayer(R * s, sx, sy, (q) => { for (const k of o.inks) { blobPath(q, k.pts); q.fillStyle = L.halo; q.fill(); } });
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${R * .035 * dpr}px)`; g.drawImage(halo, 0, 0); g.filter = `blur(${.5 * dpr}px)`; g.drawImage(milkLayer(R * s, sx, sy, (q) => draw(q, true)), 0, 0); g.restore();
+      // a sheen across the foam, the wall's shadow on the surface
+      const sh = g.createLinearGradient(sx - R, sy - R, sx + R, sy + R); sh.addColorStop(0, 'rgba(40,20,6,.42)'); sh.addColorStop(.3, 'rgba(40,20,6,0)'); sh.addColorStop(.72, 'rgba(255,240,215,0)'); sh.addColorStop(1, 'rgba(255,236,205,.16)'); g.fillStyle = sh; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+      g.restore();
+      g.strokeStyle = 'rgba(60,34,14,.45)'; g.lineWidth = 1.2; circle(sx, sy, R * s); g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(90,66,40,.35)'; g.lineWidth = 1; circle(cx, cy, R); g.stroke();
+    if (o.steam && sip === 0) { g.save(); g.filter = `blur(${R * .12}px)`; g.strokeStyle = o.theme === 'light' ? 'rgba(255,255,255,.3)' : 'rgba(255,240,220,.13)'; g.lineWidth = R * .1; g.lineCap = 'round'; for (const [x, y, a] of [[-.5, -.2, 1], [.35, .1, -1]]) { g.beginPath(); g.moveTo(cx + x * R, cy + y * R); g.bezierCurveTo(cx + (x + .3 * a) * R, cy + (y - .5) * R, cx + (x - .3 * a) * R, cy + (y - .9) * R, cx + (x + .1 * a) * R, cy + (y - 1.5) * R); g.stroke(); } g.restore(); }
+  }
+
+  if (o.look === 'b') {
+    g.fillStyle = L.table[0]; g.fillRect(0, 0, W, H);
+    g.fillStyle = L.spot; g.globalAlpha = .9; for (let y = -4; y < H; y += 9) for (let x = (y / 9 % 2) * 4.5; x < W; x += 9) { const d = Math.hypot(x - (cx + R * .5), y - (cy + R * .7)) / (R * 2.1); const z = Math.max(0, 3.4 * (1 - d)); if (z > .2) { circle(x, y, z); g.fill(); } } g.globalAlpha = 1;
+    circle(cx, cy, R * 1.5); g.fillStyle = L.paper; g.fill(); g.strokeStyle = L.ink; g.lineWidth = 3; g.stroke();
+    circle(cx, cy, R * 1.22); g.lineWidth = 1.5; g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(.62); g.fillStyle = L.paper; g.beginPath(); g.roundRect(R * .95, -R * .17, R * .52, R * .34, R * .15); g.fill(); g.lineWidth = 3; g.stroke(); g.restore();
+    circle(cx, cy, R * 1.09); g.fillStyle = L.paper; g.fill(); g.lineWidth = 3; g.stroke();
+    g.save(); circle(cx, cy, R); g.clip(); g.fillStyle = L.spot; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    g.fillStyle = L.ink; g.globalAlpha = .85; for (let y = cy - R; y < cy + R; y += 7) for (let x = cx - R + ((y - cy + R) / 7 % 2) * 3.5; x < cx + R; x += 7) { const d = Math.hypot(x - (cx - R * .7), y - (cy - R * .7)) / (R * 1.5); const z = Math.max(0, 2.6 * (1 - d)); if (z > .2) { circle(x, y, z); g.fill(); } } g.globalAlpha = 1;
+    g.drawImage(milkLayer(R, cx, cy, (q) => { for (const k of o.inks) { blobPath(q, k.pts); q.fillStyle = L.paper; q.fill(); } }), 0, 0, W, H);
+    g.drawImage(milkLayer(R, cx + 3, cy + 2, (q) => { q.lineJoin = 'round'; for (const k of o.inks) { blobPath(q, k.pts); q.strokeStyle = L.ink; q.lineWidth = .0075; q.stroke(); } }), 0, 0, W, H);
+    g.restore(); circle(cx, cy, R); g.strokeStyle = L.ink; g.lineWidth = 3; g.stroke();
+    g.drawImage(grain(W, H, 9, 60, o.theme === 'light' ? [90, 60, 40] : [255, 240, 220]), 0, 0, W, H);
+  }
+
+  if (o.look === 'c') {
+    const tg = g.createRadialGradient(cx, cy - R * .3, R * .4, cx, cy, Math.max(W, H)); tg.addColorStop(0, '#262832'); tg.addColorStop(.45, L.table[0]); tg.addColorStop(1, L.table[1]); g.fillStyle = tg; g.fillRect(0, 0, W, H);
+    for (const [x, y, z, c] of [[-1.5, -1.9, .5, L.warm], [1.4, -2.1, .34, L.rimlight], [1.7, 1.9, .42, L.warm], [-1.3, 2.2, .26, L.rimlight]]) { g.save(); g.filter = `blur(${R * .12}px)`; g.globalAlpha = .28; g.fillStyle = c; circle(cx + x * R, cy + y * R, z * R); g.fill(); g.restore(); }
+    g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = R * .5; g.shadowOffsetY = R * .2; circle(cx, cy, R * 1.5); g.fillStyle = L.cer[2]; g.fill(); g.restore();
+    let cg = g.createRadialGradient(cx - R * .4, cy - R * .7, R * .1, cx, cy, R * 1.5); cg.addColorStop(0, L.cer[0]); cg.addColorStop(.6, L.cer[1]); cg.addColorStop(1, L.cer[2]); circle(cx, cy, R * 1.5); g.fillStyle = cg; g.fill();
+    g.strokeStyle = L.rimlight; g.lineWidth = 1.4; g.globalAlpha = .6; g.beginPath(); g.arc(cx, cy, R * 1.49, -.4, .9); g.stroke(); g.strokeStyle = L.warm; g.beginPath(); g.arc(cx, cy, R * 1.49, 2.6, 4.1); g.stroke(); g.globalAlpha = 1;
+    g.save(); g.translate(cx, cy); g.rotate(.62); g.fillStyle = L.cer[0]; g.beginPath(); g.roundRect(R * .95, -R * .16, R * .5, R * .32, R * .15); g.fill(); g.restore();
+    cg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); cg.addColorStop(0, '#5b5e6c'); cg.addColorStop(.5, L.cer[0]); cg.addColorStop(1, L.cer[2]); circle(cx, cy, R * 1.085); g.fillStyle = cg; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = R * .014; g.beginPath(); g.arc(cx, cy, R * 1.065, Math.PI * 1.1, Math.PI * 1.5); g.stroke();
+    g.save(); circle(cx, cy, R); g.clip();
+    cg = g.createRadialGradient(cx - R * .1, cy - R * .2, R * .05, cx, cy, R); cg.addColorStop(0, L.crema[0]); cg.addColorStop(.6, L.crema[1]); cg.addColorStop(1, L.crema[2]); g.fillStyle = cg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    const glow = milkLayer(R, cx, cy, (q) => { for (const k of o.inks) { blobPath(q, k.pts); q.fillStyle = L.glow; q.fill(); } });
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${R * .09 * dpr}px)`; g.drawImage(glow, 0, 0); g.filter = 'none';
+    g.drawImage(milkLayer(R, cx, cy, (q) => { q.lineJoin = 'round'; for (const k of o.inks) { blobPath(q, k.pts); q.fillStyle = L.milk; q.fill(); q.strokeStyle = 'rgba(40,20,8,.9)'; q.lineWidth = .007; q.stroke(); } }), 0, 0); g.restore();
+    const sh = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(.35, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(120,190,255,.14)'); g.fillStyle = sh; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    g.save(); g.filter = `blur(${R * .03}px)`; g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(cx - R * .45, cy - R * .5, R * .34, R * .1, -.75, 0, 7); g.fill(); g.restore();
+    g.restore();
+  }
+  // the ghost finger
+  if (o.ghost) { const gx = cx + (o.ghost[0] - .5) / CUP * R, gy = cy + (o.ghost[1] - .5) / CUP * R; g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 3; circle(gx, gy, 19); g.fillStyle = 'rgba(255,255,255,.3)'; g.fill(); g.restore(); circle(gx, gy, 19); g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke(); circle(gx, gy, 27); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke(); }
+  if (lean) { /* the lean is the surface's slide; the app tilts the whole cup by a few degrees as well */ }
+}
+// ── the screens ──
+const app = document.getElementById('app');
+const hdr = `<div class="hdr"><div class="mark"></div><div class="tile">☕</div><b>Made You a Latte</b><span class="sp"></span><a>About</a><a>Feedback</a></div>`;
+function mount(html, stageH, opts) {
+  app.innerHTML = html; const st = app.querySelector('.stage'); if (stageH) st.style.height = stageH + 'px';
+  const cv = st.querySelector('canvas'); const W = st.clientWidth, H = st.clientHeight;
+  drawCup(cv, { look: LOOK, theme: THEME, R: opts.R || Math.min(W * .305, H * .31), cx: W / 2, cy: H * (opts.cyf || .5), steam: true, ...opts });
+}
+window.__count = (kind, seed) => countCup(cupOf(kind, seed).inks);
+window.__table = () => { const out = {}; for (const kind of ['clumsy', 'clumsy2', 'random']) for (let s = 1; s <= 5; s++) out[kind + s] = countCup(cupOf(kind, s).inks); for (const kind of ['heart', 'tulip', 'tulip5', 'rosetta', 'two']) out[kind] = countCup(cupOf(kind, 1).inks); return out; };
+document.fonts.load('700 20px Caveat').then(() => document.fonts.load('700 20px "Bricolage Grotesque"')).then(() => {
+  if (SCREEN === 'cup') { document.body.classList.add('cuponly'); const c = cupOf(CUPKIND || 'tulip', SEED); mount(`<div class="stage"><canvas></canvas></div>`, innerHeight, { inks: c.inks, sip: SIP, R: Math.min(innerWidth, innerHeight) * (+(Q.get('r') || .3)), ghost: Q.get('ghost') ? c.ghost : null }); }
+  if (SCREEN === 'start') { const c = cupOf(CUPKIND || 'demo', SEED); mount(hdr + `<div class="stage"><canvas></canvas><h1 class="over title">Pour someone a latte</h1></div><div class="below"><p class="line">Hold to pour. Pull through to draw.</p><p class="small">Today's cup: flat white · tomorrow: matcha</p></div>`, 470, { inks: c.inks, ghost: c.ghost, cyf: .54 }); }
+  if (SCREEN === 'play') { const c = cupOf(CUPKIND || 'two', SEED); mount(hdr + `<div class="stage"><canvas></canvas><div class="over kick"><span>Milk left: 3 pours</span></div></div><div class="below"><div class="row" style="margin-top:6px"><span class="btn q">Undo</span><span class="btn q">New cup</span><span class="btn">Serve it</span></div><p class="small">Pull through the milk to draw a heart</p></div>`, 470, { inks: c.inks, ghost: null, cyf: .52 }); }
+  if (SCREEN === 'result') { const c = cupOf(CUPKIND || 'tulip', SEED); mount(hdr + `<div class="stage"><canvas></canvas></div><div class="below" style="padding-top:8px"><label>A few words for the bottom of the cup</label><div class="field">good luck today<span class="caret"></span><i>15 / 40</i></div><div class="row" style="margin-top:8px;gap:6px"><span class="chip on">good luck today</span><span class="chip">good morning</span><span class="chip">thinking of you</span></div><div class="row" style="margin-top:12px"><span class="btn" style="width:100%">Send the cup</span></div></div>`, 356, { inks: c.inks, cyf: .5, R: 108 }); }
+  if (SCREEN === 'link') { const c = cupOf(CUPKIND || 'tulip', SEED); const done = SIP >= 1; mount(hdr + `<div class="stage"><canvas></canvas><div class="over kick"><span>${done ? 'At the bottom of your cup' : 'Someone made you a latte'}</span></div></div><div class="below">${done ? `<div class="row" style="margin-top:4px"><span class="btn">Pour one back</span></div><p class="small">Tomorrow's cup: matcha</p>` : `<p class="line">Hold the cup to sip.</p><p class="small">There's something at the bottom</p>`}</div>`, 470, { inks: c.inks, sip: SIP, cyf: .53, ghost: done ? null : (SIP > 0 ? [.62, .68] : [.5, .56]) }); }
+  if (SCREEN === 'laptop') { const c = cupOf(CUPKIND || 'two', SEED); app.innerHTML = hdr + `<div class="wide"><div class="stage"><canvas></canvas></div><div class="side"><h1>Pour someone a latte</h1><p class="line">Hold on the cup to pour. Pull through the milk to draw. A few words go at the bottom, and the link is the cup.</p><div class="row" style="margin-top:26px"><span class="btn">Serve it</span><span class="btn q">Undo</span><span class="btn q">New cup</span></div><p class="small" style="margin-top:18px">Milk left: 3 pours · Today's cup: flat white · tomorrow: matcha</p><p class="small">Keys: arrows move, hold Space to pour, Shift and arrows to pull</p></div></div>`; const st = app.querySelector('.stage'), cv = st.querySelector('canvas'); drawCup(cv, { look: LOOK, theme: THEME, R: st.clientHeight * .29, cx: st.clientWidth / 2, cy: st.clientHeight * .5, inks: c.inks, steam: true }); }
+  document.title = 'ready';
+});
+</script></body></html>

@@ -1,0 +1,10 @@
+image: 2026-12-29-latte-look.jpg
+alt: A cup of coffee on a saucer seen from above, on a linen table in morning light, with a tulip poured in milk.
+
+Made You a Latte is the store's next app, planned for Friday: you make a coffee for one person. Hold your finger on the cup and milk pours in; pull through it and it becomes a heart. Hide a few words at the bottom of the cup and send it as a link. Your friend watches it poured, drinks it, and finds your words.
+
+Today it got its look (the picture). And one thing was fixed before it's even built: a clumsy pour used to split in two when you pulled through it. Now even a shaky hand gets a heart.
+
+Until Friday, the four apps here are free to play:
+
+https://idangibauto.github.io/

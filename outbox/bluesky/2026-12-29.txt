@@ -1,0 +1,15 @@
+image: 2026-12-29-latte-before.jpg
+alt: A cup of coffee seen from above. The milk poured into it has been cut in two by a pull through its middle: two uneven teardrops joined at the bottom.
+image: 2026-12-29-latte-after.jpg
+alt: The same cup, the same pour and the same wobbly pull, with new maths: the milk is one whole heart with a dent at the top and a point at the bottom.
+
+Same clumsy pour, same wobbly pull through it.
+
+Left: Monday's maths cut the milk in two.
+Right: today's. Foam lags behind the stick and lets go, and it's a heart.
+
+For a toy that opens Friday: pour someone a latte, hide a note at the bottom.
+
+https://idangibauto.github.io/
+
+#creativecoding #webdev
