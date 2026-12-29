@@ -22,7 +22,6 @@ button,.btn{font:600 16px/1 var(--head);min-height:44px;padding:0 20px;border:0;
 button:hover,.btn:hover{background:#ffd467}
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .dark :focus-visible{outline-color:var(--sun)}
-.no{font:700 16px/1 var(--head);background:var(--green);color:#fff;border-radius:11px;padding:9px 12px;flex:none}
 
 header{padding-block:22px}
 header .wrap{display:flex;align-items:center;gap:14px}
@@ -30,9 +29,8 @@ header img{width:44px;height:44px;border-radius:13px;display:block}
 header b{font:700 20px/1 var(--head);margin-right:auto}
 header a{font-weight:600;padding-block:10px;white-space:nowrap}
 
-/* A demo, drawn at its own size and scaled to fit. The number shows until it runs. */
+/* A demo, drawn at its own size and scaled to fit. */
 .stage{position:relative;overflow:hidden;background:var(--night);border-radius:18px;display:grid;place-items:center}
-.stage>span{font:700 clamp(44px,6vw,72px)/1 var(--head);color:var(--mint);opacity:.55}
 .stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block;opacity:0;transition:opacity .3s}
 .stage iframe.on{opacity:1}
 
@@ -54,7 +52,9 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
 .card{position:relative;background:#fff;border-radius:26px;padding:10px;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px #063f3466}
-.thumb{position:relative;aspect-ratio:25/16;background:var(--night);border-radius:18px;display:grid;place-items:center;font:700 clamp(34px,5vw,54px)/1 var(--head);color:var(--mint)}
+/* A still picture of the build. If it has none, its name shows instead. */
+.thumb{position:relative;overflow:hidden;aspect-ratio:25/16;background:var(--night);border-radius:18px;display:grid;place-items:center;padding:12px;text-align:center;font:700 clamp(16px,2.2vw,21px)/1.2 var(--head);color:var(--mint)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .thumb b{position:absolute;top:10px;left:10px;font:700 13px/1 var(--head);background:var(--sun);color:var(--ink);border-radius:9px;padding:6px 8px}
 .card .body{padding:14px 8px 8px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{font-size:20px;line-height:1.15}
@@ -135,7 +135,7 @@ footer a{color:#fff}
       <div class="tools">
         <h2 id="all-title"><b id="all-label">All builds</b> <span id="count" aria-live="polite"></span></h2>
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
-        <input id="find" type="search" placeholder="Search by number or word" aria-label="Find a build by number or word" autocomplete="off">
+        <input id="find" type="search" placeholder="Search the builds" aria-label="Find a build by name or word" autocomplete="off">
       </div>
       <ul class="cards" id="cards"></ul>
       <div class="none" id="none" hidden><p>No build matches that.</p><button type="button" id="clear">Show all builds</button></div>
@@ -158,14 +158,14 @@ footer a{color:#fff}
 
 <template id="t-card">
   <li class="card">
-    <div class="thumb"><span></span><b hidden>New</b></div>
+    <div class="thumb"><span></span><img alt="" loading="lazy"><b hidden>New</b></div>
     <div class="body"><h3><a></a></h3><p class="kind"></p></div>
   </li>
 </template>
 
 <template id="t-build">
   <article>
-    <div class="top"><div class="back"><a href="#">All builds</a></div><span class="no"></span><h1 tabindex="-1"></h1><a class="btn yt">Watch the Short</a></div>
+    <div class="top"><div class="back"><a href="#">All builds</a></div><h1 tabindex="-1"></h1><a class="btn yt">Watch the Short</a></div>
     <div class="grid">
       <div class="demo"><div class="stage"><span></span></div><p class="hint"></p></div>
       <div class="prompt"><h2>The prompt</h2><blockquote></blockquote><button type="button" class="cp">Copy prompt</button><p class="note"></p></div>
@@ -222,15 +222,16 @@ footer a{color:#fff}
 
   const stageFor = (stage, ep) => {
     stage.dataset.w = ep.width; stage.dataset.h = ep.height;
-    stage.firstElementChild.textContent = '#' + ep.number;
     sizes.observe(stage);
   };
 
-  // A tile is a link to the build's page: its number, title and kind.
+  // A tile is a link to the build's page: its picture, title and kind.
   const tile = ep => {
     const el = make('t-card'), $ = s => el.querySelector(s), a = $('h3 a');
     el.ep = ep;
-    $('.thumb span').textContent = '#' + ep.number;
+    const img = $('.thumb img');
+    img.onerror = () => { img.remove(); $('.thumb span').textContent = ep.title; };
+    img.src = dir(ep) + 'thumb.jpg';
     $('.thumb b').hidden = ep !== list[0] || list.length < 2;
     a.textContent = ep.title; a.href = link(ep);
     $('.kind').textContent = ep.kind || '';
@@ -277,7 +278,6 @@ footer a{color:#fff}
 
   const build = ep => {
     const el = make('t-build'), $ = s => el.querySelector(s);
-    $('.no').textContent = '#' + ep.number;
     $('h1').textContent = ep.title;
     if (ep.short) $('.yt').href = ep.short; else $('.yt').remove();
     $('.hint').textContent = ep.hint || '';
@@ -297,7 +297,7 @@ footer a{color:#fff}
     [['Newer', list[i - 1]], ['Older', list[i + 1]]].forEach(([word, other], right) => {
       if (!other) { if (!right) $('.more').append(document.createElement('span')); return; }
       const a = document.createElement('a'), small = document.createElement('small');
-      small.textContent = word + ', #' + other.number;
+      small.textContent = word;
       a.href = link(other); a.append(small, other.title);
       $('.more').append(a);
     });
@@ -312,7 +312,7 @@ footer a{color:#fff}
     if (ep) {
       if (!opened) scrolled = scrollY;
       id('gallery').hidden = true; id('build').hidden = false;
-      build(ep); document.title = ep.title + ' #' + ep.number;
+      build(ep); document.title = ep.title;
       scrollTo(0, 0);
       if (!first) id('build').querySelector('h1').focus({ preventScroll: true });
     } else {
