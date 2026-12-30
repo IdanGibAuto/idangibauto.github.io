@@ -1,1 +1,0 @@
-Does this fix solve the bug, or just this one case? Show the code. Mark every ad-hoc line in red. When I click one, show me an input that breaks it and the real fix.
