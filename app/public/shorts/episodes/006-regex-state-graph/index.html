@@ -11,64 +11,68 @@
   html, body { height: 100%; overflow: hidden; background: #05060a; }
   body { display: flex; flex-direction: column; color: #e8ecf8; cursor: pointer;
          -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  header { display: flex; align-items: center; gap: 32px; padding: 26px 40px 0; }
-  .rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  header { flex: none; display: flex; align-items: center; gap: 32px; padding: 24px 40px 0; }
+  .fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .row { display: flex; align-items: center; cursor: text; }
-  .name { flex: none; width: 96px; font: 500 28px/1 var(--sans); color: #a3adc8; }
-  .field { flex: 1; display: flex; align-items: center; min-width: 0; height: 62px; padding: 0 18px;
-           border: 2px solid #2b3145; border-radius: 12px; background: #0b0e16;
-           font: 400 34px/58px var(--mono); font-variant-ligatures: none; }
-  #woF { padding-left: calc(18px + 1ch); }
-  .row:hover .field { border-color: #56607e; }
-  .field:focus-within, .row:hover .field:focus-within { border-color: #aab4d2; }
+  .cap { flex: 0 0 104px; font: 500 30px/1.1 var(--sans); color: #b4bdd8; }
+  .field { flex: 1; display: flex; align-items: center; min-width: 0; height: 64px; padding: 0 18px;
+           border: 2px solid #3d4563; border-radius: 12px; background: #0d101a;
+           font: 400 34px/60px var(--mono); font-variant-ligatures: none; }
+  .row:hover .field { border-color: #5d688c; }
+  .field:focus-within, .row:hover .field:focus-within { border-color: #b4bdd8; }
   .field.bad, .row:hover .field.bad { border-color: #ff4d5a; }
+  #woF { padding-left: calc(18px + 1ch); }
   .slash { color: #77819d; }
-  .box { position: relative; flex: 1; min-width: 0; height: 58px; overflow: hidden; }
-  input, #mirror { font: inherit; font-variant-ligatures: none; letter-spacing: 0; white-space: pre; padding: 0; border: 0; height: 58px; }
+  .box { position: relative; flex: 1; min-width: 0; height: 60px; overflow: hidden; }
+  input, #mirror { font: inherit; font-variant-ligatures: none; letter-spacing: 0; white-space: pre; padding: 0; border: 0; height: 60px; }
   input { position: absolute; inset: 0; width: 100%; background: none; outline: none; color: #e8ecf8; caret-color: #fff;
           border-radius: 0; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
   #word { color: transparent; }
   input::selection { background: rgba(130, 150, 210, .35); }
   #mirror { position: absolute; left: 0; top: 0; pointer-events: none; }
   .past { color: #6d7791; } .next { color: #f7c948; } .stuck { color: #ff4d5a; }
-  #play { flex: none; width: 92px; height: 92px; padding: 0; border: 3px solid #f7c948; border-radius: 50%; background: #17130a;
-          color: #f7c948; cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
-  #play:hover { background: #2e250d; }
-  #play:active { background: #f7c948; color: #1a1003; }
+
+  #play { flex: none; width: 126px; height: 126px; padding: 0; border: 0; border-radius: 50%; background: none;
+          cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+  #play svg { display: block; width: 100%; height: 100%; }
+  #play .ring { fill: #10131d; stroke: #f7c948; stroke-width: 6; }
+  #play:hover .ring { fill: #2c240d; }
+  #play:active { transform: scale(.95); }
   #play:focus { outline: none; }
   #play:focus-visible { outline: 3px solid #e8ecf8; outline-offset: 4px; }
-  #play svg { display: block; width: 100%; height: 100%; fill: currentColor; pointer-events: none; }
-  #play .pause, #play.on .go { display: none; }
-  #play.on .pause { display: inline; }
+  #play .tri { fill: #f7c948; stroke: #f7c948; stroke-width: 4; stroke-linejoin: round; }
+  #play .bars { fill: none; stroke: #f7c948; stroke-width: 11; display: none; }
+  #play.on .tri { display: none; }
+  #play.on .bars { display: inline; }
+
   #stage { position: relative; flex: 1; min-height: 0; touch-action: none; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #say { flex: none; height: 96px; padding: 0 40px 14px; display: flex; align-items: center; justify-content: center; overflow: hidden;
-         text-align: center; font: 500 30px/1.3 var(--sans); color: #ff7a84; }
-  #say.match { color: #f7c948; font-size: 36px; }
-  #say code { font: 500 28px/1 var(--mono); font-variant-ligatures: none; white-space: pre; padding: 2px 9px; border-radius: 7px;
-              background: #1a1f2e; color: #e8ecf8; }
-  #say code.off { background: #3a1019; color: #ff8a94; }
+  #say { flex: none; min-height: 102px; padding: 4px 40px 20px; text-align: center; text-wrap: balance;
+         font: 400 30px/1.28 var(--sans); overflow-wrap: anywhere; }
+  #say b { font-weight: 700; }
+
   @media (max-width: 640px) {
-    header { gap: 16px; padding: 18px 16px 0; }
-    .name { width: 80px; font-size: 26px; }
-    .field { padding: 0 10px; }
-    #woF { padding-left: calc(10px + 1ch); }
-    #play { width: 72px; height: 72px; }
-    #say { padding: 0 16px 10px; font-size: 26px; }
-    #say code { font-size: 26px; }
+    header { gap: 18px; padding: 16px 16px 0; }
+    .fields { gap: 12px; }
+    .row { flex-direction: column; align-items: stretch; }
+    .cap { flex: none; margin-bottom: 6px; font-size: 26px; }
+    .field { flex: none; padding: 0 12px; font-size: 30px; }
+    #woF { padding-left: calc(12px + 1ch); }
+    #play { width: 100px; height: 100px; }
+    #say { min-height: 124px; padding: 4px 16px 16px; font-size: 26px; }
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="rows">
-    <label class="row"><span class="name">regex</span><span class="field" id="reF"><span class="slash">/</span><span class="box"><input id="re" value="v\d+(\.\d+)*" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></span><span class="slash">/</span></span></label>
-    <label class="row"><span class="name">word</span><span class="field" id="woF"><span class="box"><span id="mirror" aria-hidden="true"></span><input id="word" value="v1.20.x" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></span></span></label>
+  <div class="fields">
+    <label class="row"><span class="cap">Regex</span><span class="field" id="reF"><span class="slash" aria-hidden="true">/</span><span class="box"><input id="re" value="v\d+(\.\d+)*" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></span><span class="slash" aria-hidden="true">/</span></span></label>
+    <label class="row"><span class="cap">Word</span><span class="field" id="woF"><span class="box"><span id="mirror" aria-hidden="true"></span><input id="word" value="v1.20.x" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></span></span></label>
   </div>
-  <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 92 92" aria-hidden="true"><path class="go" d="M36 27.5v37a2 2 0 0 0 3 1.7l31-18.5a2 2 0 0 0 0-3.4l-31-18.5a2 2 0 0 0-3 1.7z"/><path class="pause" d="M32 28h10v36h-10zM50 28h10v36h-10z"/></svg></button>
+  <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="46"/><path class="tri" d="M32 29V71L68 50Z"/><path class="bars" d="M37 31V69M63 31V69"/></svg></button>
 </header>
 <div id="stage"><canvas id="cv" role="img"></canvas></div>
-<div id="say" role="status"><span id="sayT"></span></div>
+<div id="say" role="status"></div>
 <script>
 (function () {
 'use strict';
@@ -305,6 +309,7 @@ function compile(src) {
   return { nodes: nodes, edges: edges };
 }
 
+/* ---------- a character set as an arrow label ---------- */
 function chr(c) {
   if (c === 32) return '\u2423';
   if (c === 10) return '\\n'; if (c === 9) return '\\t'; if (c === 13) return '\\r';
@@ -334,11 +339,32 @@ function labelOf(r) {
   return p.length === 1 && !/.-./.test(p[0]) ? p[0] : '[' + p.join('') + ']';
 }
 
+/* ---------- a character set in words ---------- */
+var NAMES = { 9: 'a tab', 10: 'a line break', 13: 'a line break', 32: 'a space', 34: 'a quote mark', 39: 'an apostrophe',
+  44: 'a comma', 45: 'a hyphen', 46: 'a dot', 58: 'a colon', 59: 'a semicolon', 95: 'an underscore' };
+function nameOf(c) {
+  if (NAMES[c]) return NAMES[c];
+  if (c < 32 || (c > 126 && c < 161)) return chr(c);
+  return '\u201c' + String.fromCodePoint(c) + '\u201d';
+}
+function words(r) {
+  var o = [];
+  [[[[65, 90], [97, 122]], 'a letter'], [[[97, 122]], 'a lowercase letter'], [[[65, 90]], 'a capital letter'], [D, 'a digit'], [S, 'a space']].forEach(function (x) {
+    if (contains(r, x[0])) { o.push(x[1]); r = inter(r, neg(x[0])); }
+  });
+  r.forEach(function (x) {
+    if (x[1] - x[0] < 3) for (var c = x[0]; c <= x[1]; c++) o.push(nameOf(c));
+    else o.push(nameOf(x[0]) + ' to ' + nameOf(x[1]));
+  });
+  if (o.length > 5) o = o.slice(0, 4).concat('one of ' + (o.length - 4) + ' more');
+  return o.length > 1 ? o.slice(0, -1).join(', ') + ' or ' + o[o.length - 1] : o[0] || '';
+}
+
 /* ---------- layout ---------- */
 var cv = document.getElementById('cv'), g = cv.getContext('2d');
 var MONO = '"Kit Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
-var LF = '500 30px ' + MONO;
-var VW = 1000, VH = 520, R = 48, MR = 32;
+var LF = '500 30px ' + MONO, MF = '700 38px ' + MONO;
+var VW = 1000, VH = 500, R = 48, MR = 32;
 
 function curve(a, c1, c2, b, n) {
   var o = [];
@@ -348,6 +374,20 @@ function curve(a, c1, c2, b, n) {
   }
   return o;
 }
+function hull(sp, b) {
+  var h = b ? [b[0] - b[2], b[1] - b[3], b[0] + b[2], b[1] + b[3]] : [INF, INF, -INF, -INF];
+  sp.forEach(function (q) {
+    h[0] = Math.min(h[0], q[0]); h[1] = Math.min(h[1], q[1]); h[2] = Math.max(h[2], q[0]); h[3] = Math.max(h[3], q[1]);
+  });
+  return h;
+}
+function apart(p, q) { return p[0] > q[2] + 20 || q[0] > p[2] + 20 || p[1] > q[3] + 20 || q[1] > p[3] + 20; }
+function inBox(q, b) { return Math.abs(q[0] - b[0]) < b[2] + 5 && Math.abs(q[1] - b[1]) < b[3] + 5; }
+
+// how far a back arrow leans in (+) or out (-) at its two ends
+var LEAN = [[0.08, 0.08], [0.08, 0.35], [0.35, 0.08], [0.08, -0.2], [-0.2, 0.08], [-0.2, -0.2], [0.35, 0.35],
+  [-0.5, 0.08], [0.08, -0.5], [-0.9, 0.08], [0.08, -0.9], [-0.9, -0.9]];
+
 function layout(G) {
   var N = G.nodes, E = G.edges, i;
   R = VW < 600 ? 40 : 48; MR = R - 16;
@@ -361,7 +401,9 @@ function layout(G) {
     });
     mark[u] = 2; post.push(u);
   })(0);
-  N.forEach(function (n) { n.rank = 0; });
+  N.forEach(function (n) { n.rank = 0; n.sink = 0; });
+  // states with back arrows sit low, close to the arcs below
+  E.forEach(function (e) { if (e.loop && e.a !== e.b) N[e.a].sink = N[e.b].sink = 30; });
   post.reverse().forEach(function (u) {
     N[u].out.forEach(function (e) { if (!e.loop) N[e.b].rank = Math.max(N[e.b].rank, N[u].rank + 1); });
   });
@@ -387,58 +429,69 @@ function layout(G) {
           if (e.a === u) { s += N[e.b].y; c++; }
           if (e.b === u) { s += N[e.a].y; c++; }
         });
-        N[u].bc = c ? s / c : 0;
+        N[u].bc = (c ? s / c : 0) + N[u].sink;
       });
       l.sort(function (a, b) { return N[a].bc - N[b].bc; });
       place();
     });
   }
-  // pick for every edge the bend that keeps clear of everything already placed
+  // pick for every edge the curve that keeps clear of everything already placed
   var done = [], stub = [];
   for (i = 0; i < 6; i++) stub.push([-R - 8 - i * 11, N[0].y]);
-  done.push({ sp: stub, box: null });
+  done.push({ sp: stub, box: null, hull: hull(stub, null) });
   function span(e) { return e.a === e.b ? 1.5 : Math.abs(N[e.a].rank - N[e.b].rank) + (e.loop ? 1 : 0); }
-  E.slice().sort(function (p, q) { return span(p) - span(q); }).forEach(function (e) {
-    var A = N[e.a], B = N[e.b], best = null, cand = [];
-    if (e.a === e.b) {
-      [[-90, 0], [90, 50], [-45, 60], [45, 80], [0, 70], [-135, 80], [135, 90]].forEach(function (d) {
+  E.slice().sort(function (p, q) { return span(p) - span(q) || N[q.a].y - N[p.a].y; }).forEach(function (e) {
+    var A = N[e.a], B = N[e.b], best = null, cand = [], back = e.loop && A !== B;
+    if (A === B) {
+      [[-90, 0], [90, 45], [-45, 40], [-135, 45], [0, 70], [45, 80], [135, 80]].forEach(function (d) {
         var t = d[0] * Math.PI / 180, w = 0.87, l = R * 5.5, c = [A.x, A.y];
         cand.push({ c: [c, [A.x + l * Math.cos(t - w), A.y + l * Math.sin(t - w)], [A.x + l * Math.cos(t + w), A.y + l * Math.sin(t + w)], c],
           nx: Math.cos(t), ny: Math.sin(t), cost: d[1] });
       });
-    } else if (e.loop) {
-      // a way back is one wide arc that dips under every state it passes
-      var wd = Math.abs(A.x - B.x), low = -INF;
-      N.forEach(function (n) { if (n.rank >= B.rank && n.rank <= A.rank) low = Math.max(low, n.y); });
-      low += R + 46 + Math.min(110, wd * 0.1);
-      [0, 40, 80, 125, 175, 230, 290].forEach(function (h) {
-        [[0.12 * wd, 0], [0, 12], [-0.22 * wd, 30], [R * 3.4, 40]].forEach(function (o) {
-          var y = (low + h - 0.125 * (A.y + B.y)) / 0.75;
-          cand.push({ c: [[A.x, A.y], [A.x + o[0], y], [B.x - o[0], y], [B.x, B.y]], nx: 0, ny: 1, cost: h * 0.5 + o[1] });
-        });
-      });
     } else {
       var dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len;
-      [0, 70, 105, 145, 190, 240, 300].forEach(function (h) {
-        [1, -1].forEach(function (sd) {
-          var k = h * sd * 4 / 3, X = nx * k, Y = ny * k;
-          cand.push({ c: [[A.x, A.y], [A.x + dx * 0.2 + X, A.y + dy * 0.2 + Y], [A.x + dx * 0.8 + X, A.y + dy * 0.8 + Y], [B.x, B.y]],
-            nx: nx * sd, ny: ny * sd, cost: h * 0.5 + (ny * sd > 0 ? (h ? 40 : 3) : 0) });
+      var bend = function (h, sd, cost) {
+        var k = h * sd * 4 / 3, X = nx * k, Y = ny * k;
+        cand.push({ c: [[A.x, A.y], [A.x + dx * 0.2 + X, A.y + dy * 0.2 + Y], [A.x + dx * 0.8 + X, A.y + dy * 0.8 + Y], [B.x, B.y]],
+          nx: nx * sd, ny: ny * sd, cost: cost });
+      };
+      if (back) {
+        // a wide arc that dips below every state between its two ends
+        var low = -INF, k;
+        N.forEach(function (n) { if (n.rank >= B.rank && n.rank <= A.rank) low = Math.max(low, n.y); });
+        for (k = 0; k < 6; k++) {
+          var apex = low + R + 84 + (A.rank - B.rank - 1) * 20 + k * 58, yc = (apex - (A.y + B.y) / 8) / 0.75;
+          LEAN.forEach(function (q) {
+            var qa = Math.min(q[0] * (yc - A.y), -dx * 0.3), qb = Math.min(q[1] * (yc - B.y), -dx * 0.3);
+            cand.push({ c: [[A.x, A.y], [A.x - qa, yc], [B.x + qb, yc], [B.x, B.y]], nx: 0, ny: 1,
+              cost: k * 20 + (Math.abs(q[0] - 0.08) + Math.abs(q[1] - 0.08)) * 15 });
+          });
+        }
+        if (low > Math.min(A.y, B.y) + 1) [70, 105, 145, 190, 240].forEach(function (h) { bend(h, 1, 45 + h * 0.3); });
+      } else {
+        [0, 70, 105, 145, 190, 240, 300].forEach(function (h) {
+          bend(h, 1, h * 0.5);
+          bend(h, -1, h * 0.5 + 40);
         });
-      });
+      }
     }
     cand.forEach(function (c) {
+      var cost = c.cost;
+      if (best && cost >= best.cost) return;
       var p = curve(c.c[0], c.c[1], c.c[2], c.c[3], 28), m = p[14];
       var off = Math.abs(c.nx) * e.w / 2 + Math.abs(c.ny) * 17 + 9;
-      var bx = [m[0] + c.nx * off, m[1] + c.ny * off, e.w / 2 + 4, 18], cost = c.cost;
+      var bx = [m[0] + c.nx * off, m[1] + c.ny * off, e.w / 2 + 4, 18];
       c.sp = p.filter(function (q) { return Math.hypot(q[0] - A.x, q[1] - A.y) > R + 10 && Math.hypot(q[0] - B.x, q[1] - B.y) > R + 10; });
-      function inBox(q, b) { return Math.abs(q[0] - b[0]) < b[2] + 5 && Math.abs(q[1] - b[1]) < b[3] + 5; }
+      c.hull = hull(c.sp, bx);
       N.forEach(function (n) {
         if (n !== A && n !== B) c.sp.forEach(function (q) { if (Math.hypot(q[0] - n.x, q[1] - n.y) < R + 14) cost += 200; });
         var ex = Math.max(0, Math.abs(n.x - bx[0]) - bx[2]), ey = Math.max(0, Math.abs(n.y - bx[1]) - bx[3]);
         if (Math.hypot(ex, ey) < R + 3) cost += 700;
       });
-      done.forEach(function (d) {
+      if (!back && Math.abs(bx[1]) > VH / 2 - 26) cost += 150;
+      done.some(function (d) {
+        if (best && cost >= best.cost) return true;
+        if (apart(d.hull, c.hull)) return false;
         d.sp.forEach(function (q) {
           if (inBox(q, bx)) cost += 90;
           c.sp.forEach(function (z) { if (Math.abs(q[0] - z[0]) < 15 && Math.abs(q[1] - z[1]) < 15) cost += 14; });
@@ -447,18 +500,18 @@ function layout(G) {
           c.sp.forEach(function (z) { if (inBox(z, d.box)) cost += 90; });
           if (Math.abs(d.box[0] - bx[0]) < d.box[2] + bx[2] + 4 && Math.abs(d.box[1] - bx[1]) < d.box[3] + bx[3]) cost += 700;
         }
+        return false;
       });
-      if (!e.loop && Math.abs(bx[1]) > VH / 2 - 26) cost += 150;
       if (!best || cost < best.cost) { c.cost = cost; c.box = bx; best = c; }
     });
     done.push(best);
     e.box = best.box;
-    e.pts = curve(best.c[0], best.c[1], best.c[2], best.c[3], 160);
+    e.pts = curve(best.c[0], best.c[1], best.c[2], best.c[3], 120);
     e.cum = [0];
     for (var j = 1; j < e.pts.length; j++) e.cum.push(e.cum[j - 1] + Math.hypot(e.pts[j][0] - e.pts[j - 1][0], e.pts[j][1] - e.pts[j - 1][1]));
     e.len = e.cum[e.cum.length - 1];
     e.line = e.pts.filter(function (q) { return Math.hypot(q[0] - A.x, q[1] - A.y) > R + 1 && Math.hypot(q[0] - B.x, q[1] - B.y) > R + 15; });
-    if (e.line.length < 2) e.line = e.pts.slice(70, 90);
+    if (e.line.length < 2) e.line = e.pts.slice(50, 70);
     var z = e.line[e.line.length - 1], zd = Math.hypot(z[0] - B.x, z[1] - B.y) || 1;
     e.tip = [B.x + (z[0] - B.x) / zd * (R + 3), B.y + (z[1] - B.y) / zd * (R + 3)];
   });
@@ -471,25 +524,37 @@ function layout(G) {
 
 /* ---------- state ---------- */
 var reI = document.getElementById('re'), woI = document.getElementById('word'), mir = document.getElementById('mirror');
-var sayB = document.getElementById('say'), sayT = document.getElementById('sayT'), playB = document.getElementById('play'), stage = document.getElementById('stage');
-var G = null, bad = false, why = '', letters = Array.from(woI.value), pos = 0, node = 0, stuck = false;
-var playing = false, rest = 0;
-var anim = null, press = 0, cam = null, light = [-0.5, -0.6], ptr = null, raf = 0, last = 0;
+var sayEl = document.getElementById('say'), stage = document.getElementById('stage'), playB = document.getElementById('play');
+var G = null, bad = '', letters = Array.from(woI.value), pos = 0, node = 0, stuck = false, playing = false, said = '';
+var anim = null, press = 0, cam = null, light = [-0.5, -0.6], ptr = null, raf = 0, last = 0, busy = false;
 var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+function paint() { if (raf) cancelAnimationFrame(raf); frame(performance.now()); }
 function home() { pos = 0; node = 0; stuck = false; anim = null; }
 function settle() {
   if (anim && anim.t === 'roll') { node = anim.e.b; pos++; }
   anim = null;
 }
-function finished() { return stuck || pos >= letters.length; }
-function setPlay(on) {
-  playing = on;
-  playB.classList.toggle('on', on);
-  playB.setAttribute('aria-label', on ? 'Pause' : 'Play');
+function done() { return stuck || pos >= letters.length; }
+function verdict() {
+  if (!done()) return '';
+  return !stuck && G.nodes[node].acc ? 'match' : 'stuck';
 }
-function showWord() {
+function reason() {
+  var n = G.nodes[node], need = [], c = stuck ? nameOf(letters[pos].codePointAt(0)) : '';
+  n.out.forEach(function (e) { need = need.concat(e.r); });
+  need = norm(need);
+  if (!need.length) return n.acc ? 'the regex ends here, but ' + c + ' is left over.' : 'this regex can never match.';
+  var most = has(need, MAX);
+  if (stuck) {
+    if (most) return 'the regex allows anything here but ' + (words(inter(neg(need), DOT)) || c) + '.';
+    return 'the regex ' + (n.acc ? 'allows only ' : 'needs ') + words(need) + ' here, not ' + c + '.';
+  }
+  return (letters.length ? 'the word ends here' : 'the word is empty') + ', but the regex needs ' + (most ? 'one more character' : words(need)) + '.';
+}
+function show() {
+  // the word: rolled letters dim, the next one gold, a refused one red
   mir.textContent = '';
   letters.forEach(function (c, i) {
     var s = document.createElement('span');
@@ -504,105 +569,89 @@ function showWord() {
     if (x < woI.scrollLeft || x + cur.offsetWidth > woI.scrollLeft + w) woI.scrollLeft = Math.max(0, x - w / 2);
   }
   slide();
-  verdict();
-  cv.setAttribute('aria-label', 'State graph, ' + (G ? G.nodes.length : 0) + ' states' + (finished() ? '' : ', next letter ' + letters[pos]));
+  playB.classList.toggle('on', playing);
+  playB.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  // the line below: a match, or why the marble is stuck
+  var v = verdict(), tag = bad || (v === 'match' ? 'Match' : v ? 'Stuck' : ''), why = !bad && v === 'stuck' ? ': ' + reason() : '';
+  if (tag + why !== said) {
+    said = tag + why;
+    sayEl.textContent = '';
+    if (tag) {
+      var b = document.createElement('b');
+      b.textContent = tag; b.className = !bad && v === 'match' ? 'next' : 'stuck';
+      sayEl.appendChild(b);
+      sayEl.appendChild(document.createTextNode(why));
+    }
+  }
+  cv.setAttribute('aria-label', 'State graph, ' + G.nodes.length + ' states, ' + (v || 'next letter ' + letters[pos]));
 }
 function slide() { mir.style.transform = 'translateX(' + -woI.scrollLeft + 'px)'; }
 
-// the line at the bottom: a match, or the reason there is none
-function verdict() {
-  var out = [], ok = false;
-  if (bad) out = [why];
-  else if (G && (stuck || (pos >= letters.length && !anim))) {
-    var n = G.nodes[node], fits = [];
-    var labels = n.out.length > 3 ? [labelOf(norm(n.out.reduce(function (a, e) { return a.concat(e.r); }, [])))] : n.out.map(function (e) { return e.label; });
-    labels.forEach(function (l, i) {
-      if (i) fits.push(i === labels.length - 1 ? ' or ' : ', ');
-      fits.push({ c: l });
-    });
-    if (!stuck && n.acc) { ok = true; out = ['Match']; }
-    else if (!n.acc && !fits.length) out = ['Stuck: no word can match this regex'];
-    else if (stuck) {
-      out = ['Stuck on ', { c: letters[pos] === ' ' ? '\u2423' : letters[pos], off: 1 }];
-      out = fits.length ? out.concat(': only ', fits, ' fits here') : out.concat(': the regex ends before it');
-    } else out = [letters.length ? 'Stuck: the word ends, but ' : 'Stuck: the word is empty, but '].concat(fits, ' must come next');
-  }
-  var key = JSON.stringify(out);
-  if (sayB.getAttribute('data-k') === key) return;
-  sayB.setAttribute('data-k', key);
-  sayB.className = ok ? 'match' : '';
-  sayT.textContent = '';
-  out.forEach(function (p) {
-    if (typeof p === 'string') { sayT.appendChild(document.createTextNode(p)); return; }
-    var c = document.createElement('code');
-    c.textContent = p.c;
-    if (p.off) c.className = 'off';
-    sayT.appendChild(c);
-  });
-}
-
 function rebuild() {
-  setPlay(false);
+  playing = false;
   try {
     var n = compile(reI.value);
     layout(n);
-    G = n; bad = false; why = '';
+    G = n; bad = '';
     home(); cam = null;
-  } catch (e) { bad = true; why = e.message; settle(); }
-  document.getElementById('reF').classList.toggle('bad', bad);
-  showWord(); wake();
+  } catch (e) {
+    bad = e.message || 'This regex cannot be drawn';
+    if (!G) { G = compile(''); layout(G); }
+  }
+  document.getElementById('reF').classList.toggle('bad', !!bad);
+  show(); wake();
 }
 function wordChanged() {
-  setPlay(false);
+  playing = false;
   settle();
   var n = Array.from(woI.value), same = n.length >= pos;
   for (var i = 0; i < pos && same; i++) same = n[i] === letters[i];
   letters = n;
   if (same) stuck = false; else home();
-  showWord(); wake();
+  show(); wake();
 }
+
+// one move: roll on by a letter, get stuck, or go back to the start
 function step() {
-  var moving = anim && anim.t === 'roll';
-  settle();
   var now = performance.now(), N = G.nodes;
-  if (moving && finished()) {
-    // a quick click lands the last roll first, so its result is seen
-  } else if (stuck || (pos >= letters.length && pos > 0)) {
+  if (done()) {
+    if (!stuck && !pos) return;
     var f = N[node];
     home();
     anim = { t: 'home', t0: now, d: calm ? 1 : 380, x: f.x, y: f.y };
-  } else if (pos < letters.length) {
-    var c = letters[pos].codePointAt(0), e = N[node].out.filter(function (q) { return has(q.r, c); })[0];
-    if (e) {
-      var turns = Math.max(1, Math.round(e.len / (2 * Math.PI * MR)));
-      anim = { t: 'roll', e: e, t0: now, d: calm ? 200 : Math.max(420, Math.min(900, 260 + e.len * 1.1)),
-        rot: calm ? 0 : turns * 2 * Math.PI * (N[e.b].x < N[e.a].x ? -1 : 1) };
-    } else {
-      stuck = true;
-      anim = { t: 'stuck', t0: now, d: calm ? 1 : 480 };
-      setPlay(false);
-    }
+    return;
   }
-  showWord(); wake();
+  var c = letters[pos].codePointAt(0), e = N[node].out.filter(function (q) { return has(q.r, c); })[0];
+  if (e) {
+    var turns = Math.max(1, Math.round(e.len / (2 * Math.PI * MR)));
+    anim = { t: 'roll', e: e, t0: now, d: calm ? 200 : Math.max(420, Math.min(950, 260 + e.len * 1.1)),
+      rot: calm ? 0 : turns * 2 * Math.PI * (N[e.b].x < N[e.a].x ? -1 : 1) };
+  } else {
+    stuck = true; playing = false;
+    anim = { t: 'stuck', t0: now, d: calm ? 1 : 480 };
+  }
 }
-function roll() {
-  if (bad) return;
-  setPlay(false);
+function tap() {
+  var rolling = anim && anim.t === 'roll';
   press = 1;
-  step();
+  settle();
+  if (rolling && done()) playing = false; else step();
+  show(); wake();
 }
-function togglePlay() {
-  if (bad) { reI.focus(); return; }
-  if (playing) { setPlay(false); return; }
-  if (!letters.length) { woI.focus(); return; }
-  setPlay(true);
-  rest = 0;
-  if (!(anim && anim.t !== 'stuck')) step();
-  wake();
+function toggle() {
+  press = 1;
+  if (playing) {
+    playing = false;
+    if (anim && anim.t === 'rest') anim = null;
+  } else if (letters.length) {
+    playing = true;
+    if (!anim || anim.t === 'stuck') { anim = null; step(); }
+  }
+  show(); wake();
 }
 
 /* ---------- drawing ---------- */
-function disc(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); }
+function disc(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); }
 function head(tip, from, col) {
   var a = Math.atan2(tip[1] - from[1], tip[0] - from[0]), c = Math.cos(a), s = Math.sin(a);
   g.fillStyle = col; g.beginPath(); g.moveTo(tip[0], tip[1]);
@@ -610,26 +659,25 @@ function head(tip, from, col) {
   g.lineTo(tip[0] - 18 * c - 9 * s, tip[1] - 18 * s + 9 * c);
   g.closePath(); g.fill();
 }
-// draws a letter so that its ink, not its line box, is centred on 0,0
-function glyph(ch) {
-  g.font = '700 38px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  var m = g.measureText(ch), v = /[\p{L}\p{N}]/u.test(ch) ? m : g.measureText('0');
-  g.fillText(ch, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (v.actualBoundingBoxAscent - v.actualBoundingBoxDescent) / 2);
-}
 function frame(now) {
   raf = 0;
-  var dt = Math.max(0, Math.min(50, now - last)), more = false;
+  var dt = busy ? Math.max(0, Math.min(50, now - last)) : 16, more = false;
   last = now;
-  if (anim && now - anim.t0 >= anim.d) { settle(); rest = now + (calm ? 450 : 170); showWord(); }
-  if (playing && !anim) {
-    if (finished()) setPlay(false);
-    else if (now >= rest) step();
+  if (anim && now - anim.t0 >= anim.d) {
+    var was = anim.t;
+    settle();
+    if (playing) {
+      if (done()) playing = false;
+      else if (was === 'rest') step();
+      else anim = { t: 'rest', t0: now, d: calm ? 400 : 170 };
+    }
+    show();
   }
-  if (playing) more = true;
   var N = G.nodes, n = N[node], mx = n.x, my = n.y, rot = 0;
+  var moving = anim && (anim.t === 'roll' || anim.t === 'home');
   if (anim) {
     more = true;
-    var k = Math.max(0, (now - anim.t0) / anim.d), s = k * k * (3 - 2 * k);
+    var k = Math.min(1, Math.max(0, (now - anim.t0) / anim.d)), s = k * k * (3 - 2 * k);
     if (anim.t === 'roll') {
       var e = anim.e, l = s * e.len, i = 1;
       while (i < e.cum.length - 1 && e.cum[i] < l) i++;
@@ -639,12 +687,12 @@ function frame(now) {
       rot = anim.rot * s;
     } else if (anim.t === 'home') {
       mx = anim.x + (n.x - anim.x) * s; my = anim.y + (n.y - anim.y) * s;
-    } else mx += Math.sin(k * 22) * 13 * (1 - k);
+    } else if (anim.t === 'stuck') mx += Math.sin(k * 22) * 13 * (1 - k);
   }
   if (press > 0) { press = Math.max(0, press - dt / 200); more = true; }
 
   // the view stays centred; a graph larger than the stage follows the marble
-  var b = G.bb, pad = 14;
+  var b = G.bb, pad = 18, dpr = cv.width / VW;
   function aim(lo, hi, size, m) {
     if (hi - lo + 2 * pad <= size) return (lo + hi) / 2;
     return Math.max(lo - pad + size / 2, Math.min(hi + pad - size / 2, m));
@@ -654,7 +702,7 @@ function frame(now) {
   var f = 1 - Math.exp(-dt / 90);
   cam[0] += (tx - cam[0]) * f; cam[1] += (ty - cam[1]) * f;
   if (Math.abs(tx - cam[0]) + Math.abs(ty - cam[1]) > 0.3) more = true; else cam = [tx, ty];
-  var ox = VW / 2 - cam[0], oy = VH / 2 - cam[1];
+  var ox = Math.round((VW / 2 - cam[0]) * dpr) / dpr, oy = Math.round((VH / 2 - cam[1]) * dpr) / dpr;
 
   // the shine on the marble turns to the pointer
   if (ptr) {
@@ -664,7 +712,6 @@ function frame(now) {
     if (Math.abs(gx - light[0]) + Math.abs(gy - light[1]) > 0.01) more = true;
   }
 
-  var dpr = cv.width / VW, out = pos >= letters.length, fail = stuck || (out && !n.acc && !anim);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, VW, VH);
   g.translate(ox, oy);
@@ -683,12 +730,12 @@ function frame(now) {
     g.stroke();
     head(e.tip, e.line[Math.max(0, e.line.length - 3)], col);
   });
+  var v = moving ? '' : verdict();
   N.forEach(function (q, i) {
-    var here = i === node && !(anim && anim.t !== 'stuck'), red = here && fail, won = here && !fail && q.acc && out;
-    var col = red ? '#ff4d5a' : won ? '#f7c948' : '#d3daec';
+    var red = i === node && v === 'stuck', won = i === node && v === 'match';
     disc(q.x, q.y, R); g.fillStyle = red ? '#2a0d14' : won ? '#3a2e0c' : '#10131d'; g.fill();
     if (won && !bad) { g.shadowColor = '#f7c948'; g.shadowBlur = 34 * dpr; }
-    g.strokeStyle = col; g.lineWidth = 3.5; g.stroke();
+    g.strokeStyle = red ? '#ff4d5a' : won ? '#f7c948' : '#d3daec'; g.lineWidth = 3.5; g.stroke();
     g.shadowBlur = 0;
     if (q.acc) { disc(q.x, q.y, R - 8); g.lineWidth = 3; g.stroke(); }
   });
@@ -699,53 +746,57 @@ function frame(now) {
   });
 
   var r = MR * (1 - 0.14 * Math.sin(press * Math.PI));
-  if (out) {
-    // no letter left: a bare marble, hollow unless it has reached a match
-    disc(mx, my, r - 5); g.strokeStyle = g.fillStyle = fail ? '#ff4d5a' : '#f7c948'; g.lineWidth = 4; g.stroke();
-    if (n.acc && !anim) g.fill();
+  if (pos >= letters.length) {
+    // no letter left: an empty marble, filled by a match
+    disc(mx, my, r - 5); g.strokeStyle = v === 'stuck' ? '#ff4d5a' : '#f7c948'; g.lineWidth = 4; g.stroke();
+    if (v === 'match') { g.fillStyle = '#f7c948'; g.fill(); }
   } else {
-    // the body is shaded evenly all round, so the marble sits centred in its ring
-    var gr = g.createRadialGradient(mx, my, 0, mx, my, r);
-    if (stuck) { gr.addColorStop(0, '#ff7b85'); gr.addColorStop(0.65, '#ff5a66'); gr.addColorStop(1, '#d93343'); }
-    else { gr.addColorStop(0, '#ffdc78'); gr.addColorStop(0.65, '#f7c948'); gr.addColorStop(1, '#d6981f'); }
+    var gr = g.createRadialGradient(mx + light[0] * r * 0.7, my + light[1] * r * 0.7, r * 0.05, mx, my, r * 1.25);
+    if (stuck) { gr.addColorStop(0, '#ffd0d3'); gr.addColorStop(0.35, '#ff5d69'); gr.addColorStop(1, '#a31425'); }
+    else { gr.addColorStop(0, '#fff6d2'); gr.addColorStop(0.35, '#f9cd4f'); gr.addColorStop(1, '#a86a08'); }
     disc(mx, my, r); g.fillStyle = gr; g.fill();
-    var hx = mx + light[0] * r * 0.72, hy = my + light[1] * r * 0.72;
-    var sh = g.createRadialGradient(hx, hy, 0, hx, hy, r * 0.45);
-    sh.addColorStop(0, 'rgba(255,255,255,.8)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-    disc(hx, hy, r * 0.45); g.fillStyle = sh; g.fill();
+    // an even rim, so the marble reads as centred wherever its shine is
+    disc(mx, my, r - 1); g.strokeStyle = stuck ? '#ff7a84' : '#ffd968'; g.lineWidth = 2; g.stroke();
+    // the letter is centred by its ink, not by its line box
+    var ch = letters[pos] === ' ' ? '\u2423' : letters[pos];
     g.save(); g.translate(mx, my); g.rotate(rot);
-    g.fillStyle = '#1a1003';
-    glyph(letters[pos] === ' ' ? '\u2423' : letters[pos]);
+    g.font = MF; g.textBaseline = 'alphabetic'; g.fillStyle = '#1a1003';
+    var m = g.measureText(ch);
+    g.fillText(ch, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
     g.restore();
   }
   g.globalAlpha = 1;
+  busy = more;
   if (more) wake();
 }
 
 /* ---------- input ---------- */
+function relayout() {
+  if (!G) return;
+  layout(G); cam = null;
+  show(); paint();
+}
 function resize() {
   var w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
-  if (!w || !h) return;
+  if (!w || !h || (w === VW && h === VH && cv.width === Math.round(w * dpr))) return;
   VW = w; VH = h;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  if (G) { settle(); layout(G); cam = null; showWord(); wake(); }
+  relayout();
 }
 function track(e) {
   var b = stage.getBoundingClientRect();
   ptr = [e.clientX - b.left, e.clientY - b.top];
   wake();
 }
-function onControl(e) { return e.target.closest && e.target.closest('.row, #play'); }
+function leave() { var a = document.activeElement; if (a === reI || a === woI) a.blur(); }
 window.addEventListener('pointermove', track);
 window.addEventListener('pointerdown', function (e) {
   track(e);
-  if (!e.isPrimary || e.button !== 0 || onControl(e)) return;
-  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-  roll();
+  if (!e.isPrimary || e.button !== 0 || (e.target.closest && e.target.closest('.row, #play'))) return;
+  leave();
+  tap();
 });
-// with a broken regex there is nothing to roll, so a click goes to the box that needs fixing
-window.addEventListener('click', function (e) { if (bad && !onControl(e)) reI.focus(); });
-playB.addEventListener('click', togglePlay);
+playB.addEventListener('click', function () { leave(); toggle(); });
 reI.addEventListener('input', rebuild);
 woI.addEventListener('input', wordChanged);
 woI.addEventListener('scroll', slide);
@@ -753,13 +804,14 @@ woI.addEventListener('scroll', slide);
   woI.addEventListener(t, function () { requestAnimationFrame(slide); });
 });
 [reI, woI].forEach(function (el) {
-  el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); roll(); } });
+  el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); tap(); } });
 });
 window.addEventListener('resize', resize);
 
 resize();
 rebuild();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(LF), document.fonts.load(MF)]).then(relayout, relayout);
 })();
 </script>
 </body>
