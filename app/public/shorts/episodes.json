@@ -1,5 +1,16 @@
 [
   {
+    "number": "004",
+    "title": "Falling-sand game",
+    "kind": "Game",
+    "folder": "004-falling-sand",
+    "thumb": "thumb.jpg",
+    "width": 1000,
+    "height": 770,
+    "hint": "Press and drag to pour, with a mouse or a finger. The buttons pick sand or water.",
+    "about": "Made with two prompts: the first asks for sand only, the second adds the water and the buttons."
+  },
+  {
     "number": "002",
     "title": "Password generator",
     "kind": "Tool",

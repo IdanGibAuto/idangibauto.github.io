@@ -1,0 +1,4 @@
+Make a falling-sand game.
+Just sand for now: I pour it with my mouse.
+
+Now add water that flows and pools, with two big buttons to pick sand or water.

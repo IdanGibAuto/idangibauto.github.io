@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Falling Sand</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05060a}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#bar{position:absolute;left:0;top:0;right:0;height:112px;box-sizing:border-box;padding:14px 16px;display:flex;gap:16px;border-bottom:2px solid #1b1f2b}
+#bar button{flex:1;min-width:0;height:82px;border-radius:18px;border:4px solid;font:700 34px "Kit Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;touch-action:manipulation;background:#0d1018}
+#sand{border-color:#6e5427;color:#f0c46c}
+#water{border-color:#1f4f7d;color:#6cbcff}
+#sand[aria-pressed="true"]{background:#e8b657;border-color:#ffe2a6;color:#1b1204}
+#water[aria-pressed="true"]{background:#3a9bec;border-color:#bfe3ff;color:#02111f}
+#bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+canvas{position:absolute;left:0;top:112px;width:100%;height:calc(100% - 112px);display:block;touch-action:none;cursor:crosshair}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button type="button" id="sand" aria-pressed="true">Sand</button>
+  <button type="button" id="water" aria-pressed="false">Water</button>
+</div>
+<canvas id="c" aria-label="Press and drag to pour"></canvas>
+<script>
+(function(){
+"use strict";
+var canvas=document.getElementById("c");
+var ctx=canvas.getContext("2d");
+var CELL=5;
+var W=0,H=0,grid=null,vel=null,way=null,stamp=null,img=null,buf=null;
+var off=document.createElement("canvas");
+var octx=off.getContext("2d");
+var little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+function rgb(r,g,b){
+  return little?((255<<24)|(b<<16)|(g<<8)|r)>>>0:((r<<24)|(g<<16)|(b<<8)|255)>>>0;
+}
+var BG=rgb(5,6,10);
+
+function hsl(h,s,l){
+  var a=s*Math.min(l,1-l);
+  function f(n){
+    var k=(n+h/30)%12;
+    return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));
+  }
+  return rgb(f(0),f(8),f(4));
+}
+/* cell values: 0 empty, sand shades, then water shades from WATER up */
+var PAL=[0];
+var BANDS=64,GRAINS=12;
+for(var b=0;b<BANDS;b++){
+  var t=b/BANDS*Math.PI*2;
+  for(var g=0;g<GRAINS;g++){
+    PAL.push(hsl(33+9*Math.sin(t), .68+.08*Math.cos(t*2), .56+.09*Math.sin(t*3)+(g-5.5)*.014));
+  }
+}
+var WATER=PAL.length,WSHADES=8;
+for(var w=0;w<WSHADES;w++)PAL.push(hsl(208+w*.8,.78,.47+w*.01));
+var FOAM=hsl(203,.9,.72);
+
+function resize(){
+  var cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);
+  var nw=Math.ceil(cw/CELL),nh=Math.ceil(ch/CELL);
+  canvas.width=cw;canvas.height=ch;
+  if(nw===W&&nh===H)return;
+  var ng=new Uint16Array(nw*nh),nv=new Float32Array(nw*nh),nd=new Int8Array(nw*nh);
+  if(grid){
+    /* keep everything anchored to the floor */
+    for(var y=0;y<Math.min(H,nh);y++){
+      var sy=H-1-y,dy=nh-1-y;
+      for(var x=0;x<Math.min(W,nw);x++){
+        ng[dy*nw+x]=grid[sy*W+x];
+        nv[dy*nw+x]=vel[sy*W+x];
+        nd[dy*nw+x]=way[sy*W+x];
+      }
+    }
+  }
+  W=nw;H=nh;grid=ng;vel=nv;way=nd;stamp=new Uint8Array(nw*nh);
+  off.width=W;off.height=H;
+  img=octx.createImageData(W,H);
+  buf=new Uint32Array(img.data.buffer);
+}
+window.addEventListener("resize",resize);
+resize();
+
+var material="sand";
+var buttons=[document.getElementById("sand"),document.getElementById("water")];
+function choose(btn){
+  material=btn.id;
+  buttons.forEach(function(o){o.setAttribute("aria-pressed",o===btn?"true":"false");});
+}
+buttons.forEach(function(btn){
+  /* pointerdown also works for a second finger; click covers the keyboard */
+  btn.addEventListener("pointerdown",function(){choose(btn);});
+  btn.addEventListener("click",function(){choose(btn);});
+});
+
+var pointers=new Map();
+var tone=0;
+
+function pos(e){
+  var r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(canvas.width/r.width)/CELL-.5,
+          y:((e.clientY-r.top)*(canvas.height/r.height)+H*CELL-canvas.height)/CELL-.5};
+}
+function drop(x,y){
+  if(x<0||y<0||x>=W||y>=H)return;
+  var i=y*W+x;
+  if(grid[i])return;
+  if(material==="water"){
+    grid[i]=WATER+Math.floor(Math.random()*WSHADES);
+    way[i]=Math.random()<.5?-1:1;
+  }else{
+    grid[i]=1+(Math.floor(tone)%BANDS)*GRAINS+Math.floor(Math.random()*GRAINS);
+  }
+  vel[i]=1+Math.random();
+}
+function pour(cx,cy,n){
+  var R=4;
+  for(var k=0;k<n;k++){
+    var a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R;
+    drop(Math.round(cx+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d));
+  }
+}
+function stroke(p,x,y){
+  var dx=x-p.x,dy=y-p.y,d=Math.sqrt(dx*dx+dy*dy);
+  var steps=Math.ceil(d/3);
+  for(var s=1;s<=steps;s++)pour(p.x+dx*s/steps,p.y+dy*s/steps,8);
+  p.x=x;p.y=y;
+}
+
+canvas.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  e.preventDefault();
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+  var p=pos(e);
+  pointers.set(e.pointerId,p);
+  pour(p.x,p.y,22);
+});
+canvas.addEventListener("pointermove",function(e){
+  var p=pointers.get(e.pointerId);
+  if(!p)return;
+  if(e.pointerType==="mouse"&&!(e.buttons&1)){pointers.delete(e.pointerId);return;}
+  var q=pos(e);
+  stroke(p,q.x,q.y);
+});
+function end(e){pointers.delete(e.pointerId);}
+canvas.addEventListener("pointerup",end);
+canvas.addEventListener("pointercancel",end);
+canvas.addEventListener("lostpointercapture",end);
+window.addEventListener("blur",function(){pointers.clear();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+/* When the pile or pool nears the top, the floor gives way a little so pouring never stops working */
+function drain(){
+  var row=Math.floor(H*.12)*W,sand=0,water=0;
+  for(var x=0;x<W;x++){
+    var i=row+x;
+    if(grid[i]&&vel[i]===0){
+      if(grid[i]>=WATER)water++;else sand++;
+    }
+  }
+  if(sand>0||water>5){
+    grid.copyWithin(W,0,W*(H-1));
+    vel.copyWithin(W,0,W*(H-1));
+    way.copyWithin(W,0,W*(H-1));
+    grid.fill(0,0,W);
+    vel.fill(0,0,W);
+  }
+}
+
+var tick=0;
+function move(i,j,v){
+  grid[j]=grid[i];vel[j]=v;way[j]=way[i];stamp[j]=tick;
+  grid[i]=0;vel[i]=0;
+}
+/* sand trades places with the water it sinks into */
+function sink(i,j){
+  var water=grid[j],d=way[j];
+  grid[j]=grid[i];vel[j]=1;stamp[j]=tick;
+  grid[i]=water;vel[i]=0;way[i]=d;stamp[i]=tick;
+}
+function flow(i,x,dir){
+  var j=i,nx=x;
+  for(var k=0;k<6;k++){
+    var tx=nx+dir;
+    if(tx<0||tx>=W||grid[j+dir])break;
+    nx=tx;j+=dir;
+    if(!grid[j+W])break; /* found a drop: fall from here */
+  }
+  if(j===i)return false;
+  way[i]=dir;
+  move(i,j,0);
+  return true;
+}
+function step(){
+  tick=(tick+1)&255;
+  for(var y=H-1;y>=0;y--){
+    var row=y*W,floor=y===H-1;
+    var ltr=Math.random()<.5;
+    for(var n=0;n<W;n++){
+      var x=ltr?n:W-1-n;
+      var i=row+x,c=grid[i];
+      if(!c||stamp[i]===tick)continue;
+      var wet=c>=WATER,below=i+W;
+      if(!floor&&!grid[below]){
+        var v=Math.min(vel[i]+.22,6);
+        var far=Math.max(1,Math.floor(v)),j=below,k=1;
+        while(k<far&&y+k+1<H&&!grid[j+W]){j+=W;k++;}
+        move(i,j,v);
+        continue;
+      }
+      if(!floor&&!wet&&grid[below]>=WATER){
+        if(Math.random()<.55){
+          /* slip a little sideways now and then as it sinks */
+          var side=Math.random()<.5?-1:1;
+          if(Math.random()<.2&&x+side>=0&&x+side<W&&grid[below+side]>=WATER)sink(i,below+side);
+          else sink(i,below);
+        }else vel[i]=1;
+        continue;
+      }
+      var dir=Math.random()<.5?-1:1;
+      var moved=false;
+      if(!floor){
+        for(var s=0;s<2;s++){
+          var nx=x+dir;
+          if(nx>=0&&nx<W){
+            var diag=grid[below+dir],side2=grid[i+dir];
+            if(!diag&&!side2){move(i,below+dir,1);moved=true;break;}
+            if(!wet&&diag>=WATER&&(!side2||side2>=WATER)){sink(i,below+dir);moved=true;break;}
+          }
+          dir=-dir;
+        }
+      }
+      if(moved)continue;
+      if(wet){
+        var d=way[i]||1;
+        if(flow(i,x,d))continue;
+        if(flow(i,x,-d))continue;
+        way[i]=-d;
+      }
+      /* resting on a still grain means still; on a falling one, keep speed */
+      vel[i]=!floor&&vel[below]>0?vel[below]:0;
+    }
+  }
+}
+
+function draw(){
+  for(var i=0,n=W*H;i<n;i++){
+    var c=grid[i];
+    if(!c)buf[i]=BG;
+    else if(c>=WATER&&i>=W&&!grid[i-W])buf[i]=FOAM;
+    else buf[i]=PAL[c];
+  }
+  octx.putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=false;
+  /* anchor the grid to the bottom edge so the floor row is fully visible */
+  ctx.drawImage(off,0,canvas.height-H*CELL,W*CELL,H*CELL);
+}
+
+var last=performance.now(),acc=0,STEP=1000/60;
+function frame(now){
+  acc+=Math.min(100,now-last);
+  last=now;
+  var done=0;
+  while(acc>=STEP&&done<4){
+    if(pointers.size){
+      tone=(tone+.08)%BANDS;
+      pointers.forEach(function(p){pour(p.x,p.y,material==="water"?13:9);});
+    }
+    step();
+    drain();
+    acc-=STEP;done++;
+  }
+  if(done===4)acc=0;
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
