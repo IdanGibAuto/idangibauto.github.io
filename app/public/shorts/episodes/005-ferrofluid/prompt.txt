@@ -1,0 +1,1 @@
+With three.js, make a ball of ferrofluid. Spikes rise toward my mouse. Find 3 things that look fake, fix them, and give me a switch for each fix.
