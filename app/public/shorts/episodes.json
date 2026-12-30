@@ -1,5 +1,16 @@
 [
   {
+    "number": "006",
+    "title": "Regex state graph",
+    "kind": "Tool",
+    "folder": "006-regex-state-graph",
+    "thumb": "thumb.jpg",
+    "width": 1000,
+    "height": 770,
+    "hint": "Type a regex and a word, then press play. Or click the graph to roll the marble one letter at a time.",
+    "about": "Made with two prompts: the first draws the graph and the marble, the second adds the play button, the labels and the line at the bottom. Lookarounds and backreferences are not drawn."
+  },
+  {
     "number": "004",
     "title": "Falling-sand game",
     "kind": "Game",
