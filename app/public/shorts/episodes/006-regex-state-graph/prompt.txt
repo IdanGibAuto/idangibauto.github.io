@@ -1,3 +1,3 @@
-Draw the regex I type as a minimal state graph. A gold marble shows the next letter of the word I type; each click rolls it on. Start: v\d+(\.\d+)*, v1.20.x. Loops teal, stuck red.
+I type a regex and word. Draw a minimal state graph; each click slides a gold marble, next letter upright. Start: v\d+(\.\d+)*, v1.20.x. Loops teal, accept state green, stuck red.
 
-Add a gold-ring play button, icon with equal side gaps. Box and label inputs: regex over word. Back arrows: wide arcs below. Marble dead centre. Below, say match or why it's stuck.
+Add a gold-ring play button: icon 30% wide, equal side gaps. Stack regex over word. Labels hug arrows. Back arrows: wide arcs below. Marble centred. Below, say match or why not.
