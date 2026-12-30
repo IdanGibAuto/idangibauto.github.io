@@ -1,0 +1,195 @@
+/* Made You a Latte: the stage's layout. The cup, the saucer and the table are drawn in a
+   canvas (view.ts): linen by a window in the light theme, walnut under a lamp in the dark.
+   Everything under the stage is the design system's own. */
+@import '@fontsource/caveat/latin-700.css';
+
+.myl {
+  display: grid;
+  gap: 0;
+}
+
+.myl-stage {
+  position: relative;
+  /* A phone's page is about 390 × 664 with its bars showing: the cup, the line under it
+     and the buttons all fit, with nothing to scroll to. If the header grows, so does this number. */
+  height: calc(100svh - 12.5rem);
+  min-height: 17rem;
+  max-height: 46rem;
+  /* Edge to edge on a phone: the table runs under the whole screen. */
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  /* Before the canvas is ready the first paint is already a coffee: a cup in two round gradients. */
+  background:
+    radial-gradient(circle at 50% 52%, #85522a 0 22%, #fffdf8 22.4% 24.5%, #2f4f78 25% 36%, transparent 36.5%),
+    linear-gradient(135deg, #efe4d2, #e2d3bb);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (prefers-color-scheme: dark) {
+  .myl-stage {
+    background:
+      radial-gradient(circle at 50% 52%, #774723 0 22%, #f4eee3 22.4% 24.5%, #294872 25% 36%, transparent 36.5%),
+      linear-gradient(135deg, #2b211a, #1b1410);
+  }
+}
+/* The warm table meets the page's cool ground: on a phone its lower edge fades into the page. */
+.myl-stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24px;
+  background: linear-gradient(to bottom, transparent, var(--color-base-100));
+  pointer-events: none;
+}
+/* The note's screen: the cup makes room for the field, the ready notes and Send. */
+.myl[data-phase='served'][data-mode='make'] .myl-stage {
+  height: calc(100svh - 21.5rem);
+  min-height: 9rem;
+}
+/* The keyboard is open: the cup is a medallion at the top, the field stays above the keys. */
+.myl[data-typing] .myl-stage {
+  height: 8.5rem;
+  min-height: 8.5rem;
+}
+
+.myl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: pointer;
+}
+.myl-canvas:focus-visible:not([data-hand]) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.myl-title {
+  position: absolute;
+  inset: 0.7rem 0 auto 0;
+  margin: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  pointer-events: none;
+}
+.myl-pill {
+  position: absolute;
+  inset: 0.6rem 0 auto 0;
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.myl-pill span {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-base-100) 86%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  color: var(--color-base-content);
+}
+
+.myl-panel {
+  padding-top: 0.6rem;
+  text-align: center;
+  min-height: 5.5rem;
+}
+.myl-line {
+  margin: 0;
+  font-size: 0.95rem;
+  color: color-mix(in oklab, var(--color-base-content) 88%, transparent);
+}
+.myl-small {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+.myl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+}
+.myl-line + .myl-row {
+  margin-top: 0.6rem;
+}
+.myl-row-quiet {
+  margin-top: 0.15rem;
+}
+.myl-serve,
+.myl-back {
+  min-width: 8.5rem;
+}
+
+.myl-note {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  text-align: left;
+}
+.myl-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.myl-field {
+  position: relative;
+}
+.myl-field .input {
+  padding-inline-end: 4rem;
+  font-size: 1rem; /* 16px: a phone doesn't zoom the page when the field is touched */
+}
+.myl-count {
+  position: absolute;
+  inset: 0 0.75rem 0 auto;
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+  pointer-events: none;
+}
+.myl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* A laptop, and a phone on its side: the cup on the left at the full height, the words beside it. */
+@media (min-width: 720px) {
+  .myl {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+    gap: 2rem;
+    align-items: center;
+  }
+  .myl-stage,
+  .myl[data-phase='served'][data-mode='make'] .myl-stage,
+  .myl[data-typing] .myl-stage {
+    height: calc(100svh - 7rem);
+    min-height: 15rem;
+    margin-inline: 0;
+    border-radius: var(--radius-box);
+  }
+  .myl-stage::after {
+    display: none;
+  }
+  .myl-panel {
+    text-align: left;
+    padding-top: 0;
+  }
+  .myl-row {
+    justify-content: flex-start;
+  }
+  .myl-title {
+    font-size: 2rem;
+    inset: 1.1rem 0 auto 0;
+  }
+  .myl-line {
+    font-size: 1.05rem;
+  }
+}

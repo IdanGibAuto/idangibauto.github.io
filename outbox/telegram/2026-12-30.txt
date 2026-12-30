@@ -1,0 +1,14 @@
+video: 2026-12-30-latte-demo.mp4
+alt: A cup of coffee from above. A ghost fingertip pours milk three times and pulls through: a tulip.
+image: 2026-12-30-latte-demo.jpg
+alt: A cup of coffee on a blue saucer, seen from above, with a tulip poured in milk.
+
+Made You a Latte, the store's next app, can be played from start to end as of today. It's still on the workbench: it opens to everyone on Friday if it passes its checks.
+
+What you do in it: hold a finger on the cup and milk pours in. Pull through it and it becomes a heart or a tulip. Add a few words for the bottom of the cup and send the link. Your friend watches the cup being poured for them, drinks it in two sips, finds your words, and can pour one back.
+
+New today: when two pours land a little apart, the second slides onto the first, so even a clumsy hand gets one whole shape and not two blobs. In the clip nobody is touching the screen: the page pours a tulip by itself to show you how.
+
+Until Friday, the four apps here are free to play:
+
+https://idangibauto.github.io/

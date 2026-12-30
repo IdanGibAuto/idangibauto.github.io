@@ -1,0 +1,14 @@
+video: 2026-12-30-latte-demo.mp4
+alt: A cup of coffee on a blue saucer, seen from above. Nobody touches it: a ghost fingertip pours milk three times, each pour pushing the last into a ring, then pulls through all three, and it is a tulip.
+image: 2026-12-30-latte-demo.jpg
+alt: A cup of coffee on a blue saucer, seen from above. A ghost fingertip pours milk three times, each pour pushing the last into a ring, then pulls through all three: a tulip.
+
+Nobody is touching this screen.
+
+The page pours its own tulip while it waits: three pours, one pull through. Then it's your finger.
+
+Built today, opens Friday: pour someone a latte and hide a note at the bottom of the cup.
+
+https://idangibauto.github.io/
+
+#creativecoding #webdev
