@@ -1,5 +1,17 @@
 [
   {
+    "number": "007",
+    "title": "Ad-hoc fix detector",
+    "kind": "Tool",
+    "folder": "007-adhoc-detector",
+    "thumb": "thumb.jpg",
+    "width": 1000,
+    "height": 770,
+    "attached": "cart.js",
+    "hint": "Click or tap a red line.",
+    "about": "The prompt was sent with cart.js, a small sample file with a bug fix that only makes its own test pass. Send the prompt with your own file to check a fix of yours."
+  },
+  {
     "number": "005",
     "title": "Night storm at sea",
     "kind": "Effect",

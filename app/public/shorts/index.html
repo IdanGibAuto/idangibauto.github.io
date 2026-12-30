@@ -83,6 +83,7 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .prompt h2,.code h2{font-size:21px}
 .prompt blockquote{margin:0;white-space:pre-line;font:500 clamp(19px,2vw,22px)/1.42 var(--head)}
 .prompt blockquote .pic{font-family:var(--mono);white-space:pre}
+.prompt .with{margin:0;font-size:16px}
 .prompt .note{font-size:15px;color:var(--soft);margin-top:auto}
 .code{margin-top:20px;background:var(--deep);color:#e4f6ee;border-radius:30px;padding:20px 14px 14px}
 .bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:0 8px 14px}
@@ -175,7 +176,7 @@ footer a{color:#fff}
     <div class="top"><div class="back"><a href="#">All builds</a></div><h1 tabindex="-1"></h1><a class="btn yt">Watch the video</a></div>
     <div class="grid">
       <div class="demo"><div class="stage"><span></span></div><p class="hint"></p></div>
-      <div class="prompt"><h2>The prompt</h2><blockquote></blockquote><button type="button" class="cp">Copy prompt</button><p class="note"></p></div>
+      <div class="prompt"><h2>The prompt</h2><blockquote></blockquote><button type="button" class="cp">Copy prompt</button><p class="with" hidden>Sent with this file: <a></a></p><p class="note"></p></div>
     </div>
     <div class="code dark"><div class="bar"><h2>The code</h2><span></span><button type="button" class="cc">Copy code</button></div><pre tabindex="0" aria-label="Code">Loading the code…</pre></div>
     <nav class="more" aria-label="Other builds"></nav>
@@ -293,6 +294,8 @@ footer a{color:#fff}
     if (ep.short) $('.yt').href = ep.short; else $('.yt').remove();
     $('.hint').textContent = ep.hint || '';
     $('.note').textContent = ep.about || '';
+    // A prompt that was sent together with a file: the file sits in the build's folder and is linked under the prompt.
+    if (ep.attached) { const a = $('.with a'); a.href = dir(ep) + ep.attached; a.download = a.textContent = ep.attached; $('.with').hidden = false; }
     const quote = $('blockquote'), pre = $('pre'), stage = $('.stage');
     promptOf(ep).then(t => {
       quote.textContent = '';                         // picture rows go in a fixed-width font, so they line up
