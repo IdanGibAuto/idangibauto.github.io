@@ -215,7 +215,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.`,
 export const OWN_ASSETS: Record<string, string> = {
   'public/shorts/episodes/002-password-generator/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
   'public/shorts/episodes/004-falling-sand/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
-  'public/shorts/episodes/007-adhoc-detector/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
   'public/shorts/logo.svg': 'The site mark on dark green, the YouTube channel\'s profile picture, drawn by hand in SVG.',
   'public/favicon.svg': 'The site mark (three apps and a new one arriving), drawn by hand in SVG; also the accounts\' profile picture (ops/assets/profile-image.svg). src/ui/Logo.tsx shows it.',
   'public/og/name-a-planet.jpg': 'Screenshot of Name a Planet, made with scripts/snap.mjs.',
