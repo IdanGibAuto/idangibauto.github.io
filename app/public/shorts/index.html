@@ -302,7 +302,7 @@ footer a{color:#fff}
     }).catch(() => { quote.textContent = 'The prompt did not load. Please refresh the page.'; });
     get(dir(ep) + CODE).then(code => {
       pre.textContent = code;
-      $('.bar span').textContent = code.split('\n').length + ' lines, one file, no libraries';
+      $('.bar span').textContent = code.split('\n').length + ' lines, one file, ' + (ep.stack || 'no libraries');
       $('.cc').onclick = e => copy(e.currentTarget, code, pre);
     }).catch(() => { pre.textContent = 'The code did not load. Please refresh the page.'; });
     stage.dataset.grow = 1; stageFor(stage, ep);

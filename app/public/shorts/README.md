@@ -15,6 +15,7 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
    - `short`: the link to the Short. Leave it out until the Short has one; the tile and the build's page then show no "Watch the video" button, and it appears by itself once the link is added
    - `width` and `height`: the size the demo is drawn at
    - `hint` (under the demo) and `about` (under the prompt), both optional
+   - `stack`: only for a build that loads a library. The line above the code says "N lines, one file, no libraries"; with `stack` it ends with that text instead, for example `"stack": "three.js from a CDN"`. Such a build's `about` also says that it loads three.js from the internet (jsDelivr), because the visitor's browser fetches it from there when the build opens
 
 4. List the picture in `OWN_ASSETS` in `app/src/notices.ts`, with one line like the one for episode 002. The site's tests fail for a picture that is not listed there. This line is the only change an episode makes outside this folder (Idan agreed to it on 2026-12-29).
 
