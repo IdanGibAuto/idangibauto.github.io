@@ -27,3 +27,14 @@ The filter buttons appear once there are two kinds, and the search box once ther
 Each build has its own address, for example https://idangibauto.github.io/shorts/#002. These addresses are in shared links, so they must keep working.
 
 There is no build step: the page reads these files when it opens. To put a change online, merge it to main and run the "Deploy site" workflow.
+
+## Visitor count
+
+The page counts its visits with GoatCounter, the same cookieless counter as the rest of the site (Idan chose it on 2026-12-30). The numbers are at https://idangibauto.goatcounter.com/?filter=%2Fshorts%2F.
+
+- `index.html` loads GoatCounter's script and sends one view for the grid (`/shorts/`) and one for each build a visitor opens (`/shorts/#004`), so the list of pages there shows which builds people open. The first view of a visit carries where the visitor came from.
+- The builds in `episodes/` stay exactly as in the videos and count nothing themselves.
+- An address with `?no-analytics`, such as https://idangibauto.github.io/shorts/?no-analytics#004, counts nothing. Use it for your own visits.
+- A link with `?ref=`, such as https://idangibauto.github.io/shorts/?ref=youtube#004, shows up under that name in the list of referrers. Apps often open a link without saying where it came from, so this is the sure way to tell.
+- No cookies, and nothing is stored in the visitor's browser. A visitor who blocks counters (many ad blockers do) is not counted.
+- These views land in the same GoatCounter site as the store's apps, so they also appear in the totals and referrers under `metrics/`. They never count toward an app's weekly users.
