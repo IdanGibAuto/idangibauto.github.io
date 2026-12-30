@@ -1,5 +1,17 @@
 [
   {
+    "number": "005",
+    "title": "Ferrofluid ball",
+    "kind": "Effect",
+    "folder": "005-ferrofluid",
+    "thumb": "thumb.jpg",
+    "width": 1000,
+    "height": 770,
+    "stack": "three.js from a CDN",
+    "hint": "Move your mouse or your finger around the ball and the spikes rise toward it. Each switch turns one fix off and on.",
+    "about": "The prompt asks for three things that look fake to be found and fixed, with a switch for each fix. This build loads three.js from the internet (jsDelivr) when it opens."
+  },
+  {
     "number": "004",
     "title": "Falling-sand game",
     "kind": "Game",
