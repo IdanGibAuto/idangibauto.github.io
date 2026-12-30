@@ -123,6 +123,8 @@ footer a{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>window.goatcounter = { no_onload: true };</script>
+<script id="counter" data-goatcounter="https://idangibauto.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -322,6 +324,20 @@ footer a{color:#fff}
     run(stage, ep);
   };
 
+  // The visitor count (README.md, "Visitor count"): one view for the grid and one for each build opened,
+  // sent once the tab is really on screen. Only the first view of a visit says where the visitor came from.
+  // An address with ?no-analytics counts nothing, as on the rest of the site.
+  const count = (ep, first) => {
+    if (new URLSearchParams(location.search).has('no-analytics')) return;
+    const view = { path: '/shorts/' + (ep ? '#' + ep.number : ''), title: ep ? ep.title : siteTitle };
+    if (!first) view.referrer = () => '';
+    const send = () => {
+      if (document.visibilityState === 'hidden') return addEventListener('visibilitychange', send, { once: true });
+      window.goatcounter.count?.(view);
+    };
+    if (window.goatcounter.count) send(); else id('counter').addEventListener('load', send, { once: true });
+  };
+
   // Every build has its own address: /shorts/#002 (also #2, and #ep-002 from before).
   const route = first => {
     const n = location.hash.match(/^#(?:ep-)?0*(\d+)$/), ep = n && list.find(e => +e.number === +n[1]);
@@ -341,6 +357,7 @@ footer a{color:#fff}
       }
     }
     opened = ep || null;
+    count(opened, first);
   };
 
   (async () => {
