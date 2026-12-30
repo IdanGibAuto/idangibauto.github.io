@@ -1,33 +1,27 @@
 {
   "stats": [
     {
+      "id": "html-classic.itch.zone",
+      "name": "html-classic.itch.zone",
+      "count": 24,
+      "ref_scheme": "h"
+    },
+    {
       "name": "",
-      "count": 23,
+      "count": 18,
       "ref_scheme": "o"
     },
     {
-      "id": "html-classic.itch.zone",
-      "name": "html-classic.itch.zone",
-      "count": 20,
-      "ref_scheme": "h"
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 6,
+      "ref_scheme": "c"
     },
     {
       "id": "boredbutton",
       "name": "boredbutton",
       "count": 6,
       "ref_scheme": "c"
-    },
-    {
-      "id": "itch.io",
-      "name": "itch.io",
-      "count": 5,
-      "ref_scheme": "c"
-    },
-    {
-      "id": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
-      "name": "github.com/IdanGibAuto/idangibauto.github.io/issues/76",
-      "count": 5,
-      "ref_scheme": "h"
     },
     {
       "id": "x",
@@ -50,12 +44,6 @@
     {
       "id": "bing.com",
       "name": "bing.com",
-      "count": 2,
-      "ref_scheme": "h"
-    },
-    {
-      "id": "github.com",
-      "name": "github.com",
       "count": 2,
       "ref_scheme": "h"
     },
@@ -93,6 +81,12 @@
       "id": "armorgames",
       "name": "armorgames",
       "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "bluesky",
+      "name": "bluesky",
+      "count": 1,
       "ref_scheme": "c"
     }
   ],
