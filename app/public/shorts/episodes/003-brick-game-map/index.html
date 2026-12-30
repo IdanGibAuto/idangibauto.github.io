@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bricks</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05060a}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none;user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Brick breaking game"></canvas>
+<script>
+(function(){
+  var W = 1000, H = 770;
+  var ROWS = ['.##.##.','#######','.#####.','...#...'];
+  var BW = 126, BH = 62, GAP = 8;
+  var PW = 180, PH = 24, PY = 708, R = 14, SPEED = 560;
+  var cv = document.getElementById('c');
+  var g = cv.getContext('2d');
+  var scale = 1, ox = 0, oy = 0;
+  var paddle = W / 2, target = W / 2;
+  var ball = {x: W / 2, y: PY - R, vx: 0, vy: 0};
+  var bricks = [], bits = [], trail = [];
+  var held = true, wait = 0.8, rebuild = 0, last = null;
+
+  function build(){
+    bricks = [];
+    var total = 7 * BW + 6 * GAP;
+    var left = (W - total) / 2;
+    for (var r = 0; r < ROWS.length; r++){
+      for (var c = 0; c < 7; c++){
+        if (ROWS[r][c] === '#') bricks.push({x: left + c * (BW + GAP), y: 110 + r * (BH + GAP), grow: 0});
+      }
+    }
+  }
+
+  function resize(){
+    var d = window.devicePixelRatio || 1;
+    var w = window.innerWidth, h = window.innerHeight;
+    cv.width = Math.round(w * d);
+    cv.height = Math.round(h * d);
+    scale = Math.min(w / W, h / H);
+    ox = (w - W * scale) / 2;
+    oy = (h - H * scale) / 2;
+    g.setTransform(d * scale, 0, 0, d * scale, d * ox, d * oy);
+  }
+
+  function point(e){
+    var x = (e.clientX - ox) / scale;
+    target = Math.max(PW / 2, Math.min(W - PW / 2, x));
+  }
+  window.addEventListener('pointermove', point);
+  window.addEventListener('pointerdown', point);
+  window.addEventListener('resize', resize);
+
+  function hold(delay){
+    held = true;
+    wait = delay;
+    trail = [];
+  }
+
+  function launch(){
+    var a = (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.35);
+    ball.vx = Math.sin(a) * SPEED;
+    ball.vy = -Math.cos(a) * SPEED;
+    held = false;
+  }
+
+  function burst(b){
+    for (var i = 0; i < 18; i++){
+      bits.push({
+        x: b.x + Math.random() * BW, y: b.y + Math.random() * BH,
+        vx: (Math.random() - 0.5) * 380, vy: (Math.random() - 0.7) * 320,
+        s: 6 + Math.random() * 10, life: 0.6 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function step(dt){
+    var i, b;
+    if (held){
+      ball.x = paddle;
+      ball.y = PY - R - 1;
+      if (rebuild <= 0){
+        wait -= dt;
+        if (wait <= 0) launch();
+      }
+      return;
+    }
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+
+    if (ball.x < R){ ball.x = R; ball.vx = Math.abs(ball.vx); }
+    if (ball.x > W - R){ ball.x = W - R; ball.vx = -Math.abs(ball.vx); }
+    if (ball.y < R){ ball.y = R; ball.vy = Math.abs(ball.vy); }
+
+    // paddle: where the ball lands sets the outgoing angle
+    if (ball.vy > 0 && ball.y + R >= PY && ball.y <= PY + PH / 2 &&
+        ball.x >= paddle - PW / 2 - R && ball.x <= paddle + PW / 2 + R){
+      var k = Math.max(-1, Math.min(1, (ball.x - paddle) / (PW / 2)));
+      var a = k * 1.05 + (Math.random() - 0.5) * 0.06;
+      ball.vx = Math.sin(a) * SPEED;
+      ball.vy = -Math.cos(a) * SPEED;
+      ball.y = PY - R;
+    }
+
+    for (i = 0; i < bricks.length; i++){
+      b = bricks[i];
+      var nx = Math.max(b.x, Math.min(ball.x, b.x + BW));
+      var ny = Math.max(b.y, Math.min(ball.y, b.y + BH));
+      var dx = ball.x - nx, dy = ball.y - ny;
+      if (dx * dx + dy * dy > R * R) continue;
+      var px = Math.min(ball.x + R - b.x, b.x + BW - (ball.x - R));
+      var py = Math.min(ball.y + R - b.y, b.y + BH - (ball.y - R));
+      if (px < py){
+        ball.vx = (ball.x < b.x + BW / 2 ? -1 : 1) * Math.abs(ball.vx);
+      } else {
+        ball.vy = (ball.y < b.y + BH / 2 ? -1 : 1) * Math.abs(ball.vy);
+      }
+      burst(b);
+      bricks.splice(i, 1);
+      if (!bricks.length){ rebuild = 1.4; hold(0.6); }
+      break;
+    }
+
+    if (ball.y - R > H) hold(0.8);
+    if (!held){
+      trail.push({x: ball.x, y: ball.y});
+      if (trail.length > 10) trail.shift();
+    }
+  }
+
+  function box(x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+    g.fill();
+  }
+
+  function draw(){
+    var i, b;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#05060a';
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.restore();
+
+    // side walls, so the play area is visible on wide screens
+    g.fillStyle = '#1b1f2e';
+    g.fillRect(-4, 0, 4, H);
+    g.fillRect(W, 0, 4, H);
+
+    for (i = 0; i < bricks.length; i++){
+      b = bricks[i];
+      var s = 0.6 + 0.4 * b.grow;
+      var w = BW * s, h = BH * s;
+      var x = b.x + (BW - w) / 2, y = b.y + (BH - h) / 2;
+      g.globalAlpha = b.grow;
+      g.fillStyle = '#8f1620';
+      box(x, y, w, h, 8);
+      g.fillStyle = '#e8313c';
+      box(x, y, w, h - 7, 8);
+      g.fillStyle = '#ff6a70';
+      g.fillRect(x + 10, y + 6, w - 20, 4);
+    }
+    g.globalAlpha = 1;
+
+    for (i = 0; i < bits.length; i++){
+      b = bits[i];
+      g.globalAlpha = Math.max(0, Math.min(1, b.life * 1.6));
+      g.fillStyle = '#e8313c';
+      g.fillRect(b.x, b.y, b.s, b.s);
+    }
+    for (i = 0; i < trail.length; i++){
+      g.globalAlpha = (i + 1) / trail.length * 0.25;
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(trail[i].x, trail[i].y, R * (i + 1) / trail.length, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+
+    g.fillStyle = '#e9edf7';
+    box(paddle - PW / 2, PY, PW, PH, 12);
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(ball.x, ball.y, R, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.033, (t - last) / 1000);
+    last = t;
+    paddle = target;
+
+    if (rebuild > 0){
+      rebuild -= dt;
+      if (rebuild <= 0) build();
+    }
+    var n = 4;
+    for (var i = 0; i < n; i++) step(dt / n);
+
+    for (i = 0; i < bricks.length; i++) bricks[i].grow = Math.min(1, bricks[i].grow + dt * 3);
+    for (i = bits.length - 1; i >= 0; i--){
+      var p = bits[i];
+      p.life -= dt;
+      p.vy += 900 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.life <= 0) bits.splice(i, 1);
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  build();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

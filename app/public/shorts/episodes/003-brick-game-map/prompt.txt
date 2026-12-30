@@ -1,0 +1,5 @@
+Brick-breaking game, mouse only, no clicks, no text. # is a red brick:
+.##.##.
+#######
+.#####.
+...#...

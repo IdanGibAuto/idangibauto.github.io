@@ -7,7 +7,7 @@ Idan looks after this folder himself. It is not one of the store's apps, so the 
 ## Add an episode
 
 1. Make a folder in `episodes/`, for example `episodes/003-my-build/`.
-2. Put three files in it: `index.html` (the code, exactly as in the video), `prompt.txt` (the prompt; an empty line between two prompts) and `thumb.jpg` (the picture on the build's tile: a real still frame of `index.html` running at its own `width` and `height`, at a moment that shows the finished build, saved as a JPEG).
+2. Put three files in it: `index.html` (the code, exactly as in the video), `prompt.txt` (the prompt; an empty line between two prompts; a line with no letters or digits, such as a row of a picture typed in the prompt, keeps its own line on the page) and `thumb.jpg` (the picture on the build's tile: a real still frame of `index.html` running at its own `width` and `height`, at a moment that shows the finished build, saved as a JPEG).
 3. Add the episode to `episodes.json`:
    - `number`, `title` and `folder`
    - `thumb`: the picture's file name, `thumb.jpg`

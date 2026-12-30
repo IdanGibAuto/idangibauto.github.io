@@ -82,6 +82,7 @@ header a{font-weight:600;padding-block:10px;white-space:nowrap}
 .prompt{background:#fff;border-radius:30px;padding:26px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .prompt h2,.code h2{font-size:21px}
 .prompt blockquote{margin:0;white-space:pre-line;font:500 clamp(19px,2vw,22px)/1.42 var(--head)}
+.prompt blockquote .pic{font-family:var(--mono);white-space:pre}
 .prompt .note{font-size:15px;color:var(--soft);margin-top:auto}
 .code{margin-top:20px;background:var(--deep);color:#e4f6ee;border-radius:30px;padding:20px 14px 14px}
 .bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:0 8px 14px}
@@ -194,7 +195,10 @@ footer a{color:#fff}
   const dir = ep => 'episodes/' + ep.folder + '/';
   const link = ep => '#' + ep.number;
   // Line breaks inside a prompt are only wrapping; an empty line starts the next prompt.
-  const promptOf = ep => ep.prompt ??= get(dir(ep) + 'prompt.txt').then(t => ep.text = t.trim().split(/\n\s*\n/).map(s => s.replace(/\s*\n\s*/g, ' ')).join('\n\n'));
+  // A line with no letters or digits is a row of a picture typed in the prompt, so it keeps its own line.
+  const isRow = l => l.trim() !== '' && !/[\p{L}\p{N}]/u.test(l);
+  const flow = s => s.split('\n').map(l => isRow(l) ? l.trimEnd() : l.trim()).reduce((out, l, i, a) => out + (i ? (isRow(l) || isRow(a[i - 1]) ? '\n' : ' ') : '') + l, '');
+  const promptOf = ep => ep.prompt ??= get(dir(ep) + 'prompt.txt').then(t => ep.text = t.trim().split(/\n\s*\n/).map(flow).join('\n\n'));
 
   // Copies text; if the browser refuses, shows what to do instead.
   const copy = async (btn, text, el) => {
@@ -291,7 +295,9 @@ footer a{color:#fff}
     $('.note').textContent = ep.about || '';
     const quote = $('blockquote'), pre = $('pre'), stage = $('.stage');
     promptOf(ep).then(t => {
-      quote.textContent = t;
+      quote.textContent = '';                         // picture rows go in a fixed-width font, so they line up
+      t.split('\n').forEach((l, i) => { if (i) quote.append('\n');
+        if (isRow(l)) { const pic = document.createElement('span'); pic.className = 'pic'; pic.textContent = l; quote.append(pic); } else quote.append(l); });
       $('.cp').onclick = e => copy(e.currentTarget, t, quote);
     }).catch(() => { quote.textContent = 'The prompt did not load. Please refresh the page.'; });
     get(dir(ep) + CODE).then(code => {
