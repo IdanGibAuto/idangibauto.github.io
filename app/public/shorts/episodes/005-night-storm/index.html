@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormy sea at night</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fixes {
+    position: fixed; left: 16px; right: 16px; bottom: 16px;
+    display: flex; gap: 12px; pointer-events: none;
+  }
+  #fixes button {
+    pointer-events: auto; flex: 1 1 0; min-width: 0;
+    padding: 10px 14px 12px; text-align: left; cursor: pointer;
+    font: 500 26px/1.25 "Kit Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: -0.01em; white-space: nowrap;
+    color: #eef3fb; background: rgba(5, 7, 13, .74);
+    border: 1px solid rgba(160, 185, 225, .24); border-radius: 12px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+  #fixes button:hover { border-color: rgba(180, 205, 245, .6); }
+  #fixes button:focus-visible { outline: 3px solid #a9c8ff; outline-offset: 2px; }
+  .fake { display: block; color: #ffb59a; transition: color .3s; }
+  .fix { display: flex; align-items: center; gap: 12px; margin-top: 5px; color: #929db0; transition: color .3s; }
+  .track {
+    flex: none; width: 52px; height: 30px; border-radius: 15px; position: relative;
+    background: #2a3140; transition: background .25s;
+  }
+  .track::after {
+    content: ""; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px;
+    border-radius: 50%; background: #aab4c5; transition: transform .25s, background .25s;
+  }
+  [aria-checked="true"] .fake { color: #929db0; }
+  [aria-checked="true"] .fix { color: #eef3fb; }
+  [aria-checked="true"] .track { background: #6f9cf0; }
+  [aria-checked="true"] .track::after { transform: translateX(22px); background: #fff; }
+  @media (max-width: 940px) {
+    #fixes { flex-direction: column; gap: 8px; right: auto; width: min(320px, calc(100% - 32px)); }
+    #fixes button { flex: none; padding: 6px 14px 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="fixes">
+  <button type="button" role="switch" aria-checked="true" data-fix="waves">
+    <span class="fake">Waves in tidy rows</span>
+    <span class="fix"><span class="track"></span>Swells collide</span>
+  </button>
+  <button type="button" role="switch" aria-checked="true" data-fix="light">
+    <span class="fake">Flash lights nothing</span>
+    <span class="fix"><span class="track"></span>Flash lights all</span>
+  </button>
+  <button type="button" role="switch" aria-checked="true" data-fix="mist">
+    <span class="fake">Hard horizon line</span>
+    <span class="fix"><span class="track"></span>Mist hides it</span>
+  </button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0x05060a, 1);
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 8000);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- waves, shared by the shader and the click test ---------- */
+// heading, wavelength, height. The first one is the fake: a single plain sine.
+const waveList = [
+  [0.0, 34, 1.7],
+  [0.5, 90, 3.1], [-0.35, 61, 2.0], [1.1, 37, 1.2],
+  [-0.9, 23, 0.72], [0.1, 13, 0.38], [1.5, 8, 0.2]
+].map(([a, len, amp]) => new THREE.Vector4(Math.sin(a), Math.cos(a), 2 * Math.PI / len, amp));
+const CHOP = 0.8;
+
+const BOLTS = 3;
+const U = {
+  uTime: { value: 0 },
+  uCam: { value: new THREE.Vector3() },
+  uW: { value: waveList },
+  uWaves: { value: 1 },
+  uLight: { value: 1 },
+  uMist: { value: 1 },
+  uB: { value: Array.from({ length: BOLTS }, () => new THREE.Vector4(0, 0, -100, 0)) }
+};
+
+const common = /* glsl */`
+  precision highp float;
+  uniform float uTime, uWaves, uLight, uMist;
+  uniform vec3 uCam;
+  uniform vec4 uW[7];
+  uniform vec4 uB[${BOLTS}];
+
+  float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * .1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+  float fbm(vec2 p, int oct) {
+    float s = 0., a = .5;
+    for (int i = 0; i < 5; i++) {
+      if (i >= oct) break;
+      s += a * noise(p);
+      p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3;
+      a *= .5;
+    }
+    return s;
+  }
+  float waveAmp(int i, float r) {
+    float len = 6.28318 / uW[i].z;
+    float w = i == 0 ? 1. - uWaves : uWaves;
+    return uW[i].w * w * (1. - smoothstep(len * 8., len * 22., r));
+  }
+  float wavePhase(int i, vec2 q) {
+    return uW[i].z * dot(uW[i].xy, q) - sqrt(9.8 * uW[i].z) * uTime + float(i) * 1.7;
+  }
+  // light thrown into the clouds around each bolt
+  vec3 cloudFlash(vec3 d) {
+    vec3 c = vec3(0.);
+    for (int i = 0; i < ${BOLTS}; i++) {
+      vec2 b = uB[i].xz - uCam.xz;
+      vec3 g = normalize(vec3(b.x, .3 * length(b), b.y));
+      c += uB[i].w * (exp((dot(d, g) - 1.) * 22.) * 1.5 + .1) * vec3(.52, .62, 1.);
+    }
+    return c * uLight;
+  }
+  vec3 mistColor(vec3 d) {
+    vec3 c = vec3(.019, .026, .037);
+    vec2 h = normalize(d.xz + 1e-5);
+    for (int i = 0; i < ${BOLTS}; i++) {
+      float a = dot(h, normalize(uB[i].xz - uCam.xz));
+      c += uLight * uB[i].w * vec3(.32, .4, .62) * (.12 + .88 * exp((a - 1.) * 28.));
+    }
+    return c;
+  }
+  vec3 finish(vec3 c) {
+    c = pow(1. - exp(-c * 1.15), vec3(.4545));
+    return c + (hash(gl_FragCoord.xy) - .5) / 255.;
+  }
+`;
+
+/* ---------- sky ---------- */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(5000, 48, 32),
+  new THREE.ShaderMaterial({
+    uniforms: U, side: THREE.BackSide, depthWrite: false, depthTest: false,
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: common.replace(/gl_FragCoord/g, 'gl_FragCoord') + `
+      varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = max(d.y, 0.);
+        vec2 p = d.xz / (h + .14) * 1.15 + vec2(.035, .05) * uTime;
+        float warp = fbm(p * .7 + 3., 3);
+        float n = fbm(p + warp * 1.5, 5);
+        float n2 = fbm(p + warp * 1.5 + vec2(.16, .22), 4);
+        float body = smoothstep(.25, .72, n);
+        float relief = clamp(.5 + (n - n2) * 3.2, 0., 1.);
+        vec3 c = mix(vec3(.004, .0055, .010), vec3(.026, .033, .049), body * relief);
+        c += vec3(.006, .008, .012) * body;
+        c += cloudFlash(d) * (.08 + 1.1 * body * relief * relief + .2 * body);
+        c += (1. - uMist) * vec3(.036, .047, .066) * exp(-h * 7.);
+        c = mix(c, mistColor(d), uMist * exp(-h * (4. + 14. * n)));
+        gl_FragColor = vec4(finish(c), 1.);
+      }`
+  })
+);
+sky.renderOrder = -10;
+sky.frustumCulled = false;
+scene.add(sky);
+
+/* ---------- sea: a fan of points, dense near the viewer ---------- */
+function seaGeometry() {
+  const cols = 440, rows = 390, near = 4, far = 3500, half = 1.25;
+  const pos = new Float32Array((cols + 1) * (rows + 1) * 3);
+  const idx = new Uint32Array(cols * rows * 6);
+  let k = 0, m = 0;
+  for (let j = 0; j <= rows; j++) {
+    const r = near * Math.pow(far / near, j / rows);
+    for (let i = 0; i <= cols; i++) {
+      const a = (i / cols * 2 - 1) * half;
+      pos[k++] = Math.sin(a) * r;
+      pos[k++] = 0;
+      pos[k++] = -Math.cos(a) * r;
+    }
+  }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
+    idx[m++] = a; idx[m++] = b; idx[m++] = c;
+    idx[m++] = b; idx[m++] = d; idx[m++] = c;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  return g;
+}
+
+const sea = new THREE.Mesh(seaGeometry(), new THREE.ShaderMaterial({
+  uniforms: U, side: THREE.DoubleSide,
+  vertexShader: common.replace(/vec3 finish[\s\S]*$/, '') + `
+    varying vec3 vP;
+    varying vec2 vQ;
+    void main() {
+      vec2 q = position.xz;
+      float r = length(q);
+      vec3 p = position;
+      for (int i = 0; i < 7; i++) {
+        float A = waveAmp(i, r), th = wavePhase(i, q);
+        p.y += A * sin(th);
+        if (i > 0) p.xz += ${CHOP.toFixed(2)} * A * uW[i].xy * cos(th);
+      }
+      vP = p; vQ = q;
+      gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+    }`,
+  fragmentShader: common + `
+    varying vec3 vP;
+    varying vec2 vQ;
+    float ripples(vec2 p) {
+      return fbm(p * .55 + vec2(.5, -.9) * uTime, 3) * 1.1
+           + fbm(p * 1.7 + vec2(-1.1, -.7) * uTime, 2) * .32;
+    }
+    void main() {
+      float r = length(vQ);
+      vec3 N = vec3(0., 1., 0.);
+      for (int i = 0; i < 7; i++) {
+        float s = waveAmp(i, r) * uW[i].z, th = wavePhase(i, vQ);
+        N.xz -= uW[i].xy * s * cos(th);
+        if (i > 0) N.y -= ${CHOP.toFixed(2)} * s * sin(th);
+      }
+      float pinch = N.y;
+      N.y = max(N.y, .15);
+
+      float detail = exp(-r / 130.) * mix(.22, 1., uWaves);
+      if (detail > .01) {
+        float e = .12 + r * .002;
+        float a = ripples(vQ);
+        N.xz -= detail * .55 * vec2(ripples(vQ + vec2(e, 0.)) - a, ripples(vQ + vec2(0., e)) - a) / e;
+      }
+      N = normalize(N);
+
+      vec3 toEye = uCam - vP;
+      float dist = length(toEye);
+      vec3 V = toEye / dist;
+      float nv = max(dot(N, V), .04);
+      float F = .025 + .975 * pow(1. - nv, 5.);
+      vec3 R = reflect(-V, N);
+      R.y = abs(R.y) + .01;
+      R = normalize(R);
+
+      // dim night sky mirrored in the water
+      vec3 refl = mix(vec3(.050, .064, .090), vec3(.012, .016, .026), smoothstep(0., .6, R.y));
+      refl += vec3(.10, .13, .18) * pow(max(dot(R, normalize(vec3(-.3, .5, -.8))), 0.), 18.);
+      refl += cloudFlash(R) * .55;
+
+      float foam = smoothstep(.66, .28, pinch) * smoothstep(.30, .62, fbm(vQ * .75 + uTime * .15, 4));
+      foam += .22 * uWaves * smoothstep(.55, .75, fbm(vec2(vQ.x * .5 + vQ.y * .2, vQ.y * .12), 3))
+            * smoothstep(1., .6, pinch) * exp(-r / 200.);
+      foam = clamp(foam, 0., 1.);
+
+      vec3 c = vec3(.0022, .0062, .0092);
+      c += vec3(.001, .010, .012) * smoothstep(0., 6., vP.y);
+      vec3 foamLight = vec3(.075, .092, .115);
+
+      // the bolt as a tall line of light: glitter path, glow on slopes, hot contact
+      for (int i = 0; i < ${BOLTS}; i++) {
+        float f = uB[i].w * uLight;
+        if (f < .001) continue;
+        vec2 b = uB[i].xz - vP.xz;
+        float D = length(uB[i].xz - uCam.xz), gap = length(b);
+        float t = dot(b, R.xz) / max(dot(R.xz, R.xz), 1e-3);
+        float miss = length(R.xz * t - b);
+        float hitY = vP.y + R.y * t;
+        float g = exp(-pow(miss / (.09 * gap + .012 * D + .4), 2.)) * step(0., t);
+        g *= 1. - smoothstep(D * .4, D * .9, hitY);
+        refl += f * g * vec3(5.5, 6.2, 8.);
+
+        float fall = 1. / (1. + pow(gap / (18. + .3 * D), 2.));
+        vec3 L = normalize(vec3(b.x, uB[i].y + D * .16 + 3. - vP.y, b.y));
+        float lit = max(dot(N, L), 0.);
+        c += f * vec3(.035, .10, .15) * (lit * fall * 1.6 + .05);
+        foamLight += f * vec3(.75, .87, 1.15) * (lit * fall * 1.5 + .14);
+        c += f * vec3(1.6, 2., 2.8) * exp(-pow(gap / (.018 * D + .5), 2.));
+      }
+
+      c += refl * F * 1.25;
+      c = mix(c, foamLight, foam * .8);
+      c = mix(c, mistColor(-V), uMist * (1. - exp(-pow(dist / 270., 1.35))));
+      gl_FragColor = vec4(finish(c), 1.);
+    }`
+}));
+sea.frustumCulled = false;
+scene.add(sea);
+
+/* ---------- rain ---------- */
+{
+  const n = 2600, a = new Float32Array(n * 6), e = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    const s = [Math.random(), Math.random(), Math.random()];
+    a.set(s, i * 6); a.set(s, i * 6 + 3);
+    e[i * 2 + 1] = 1;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  g.setAttribute('aEnd', new THREE.BufferAttribute(e, 1));
+  const rain = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float uTime, uLight;
+      uniform vec3 uCam;
+      uniform vec4 uB[${BOLTS}];
+      attribute float aEnd;
+      varying float vA;
+      void main() {
+        vec3 vel = vec3(-11., -27. - position.z * 8., 3.);
+        vec3 p;
+        p.x = mod(position.x * 90. + vel.x * uTime, 90.) - 45.;
+        p.y = mod(position.y * 46. + vel.y * uTime, 46.) - 20.;
+        p.z = -4. - fract(position.z * 7.31) * 44.;
+        p += vel * .036 * aEnd;
+        float f = 0.;
+        for (int i = 0; i < ${BOLTS}; i++) f += uB[i].w;
+        vA = (.085 + .3 * min(f, 1.) * uLight) * (1. - aEnd * .8) * (1. + p.z / 70.);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p + uCam, 1.);
+      }`,
+    fragmentShader: `
+      varying float vA;
+      void main() { gl_FragColor = vec4(vec3(.68, .78, .95) * vA, 1.); }`
+  }));
+  rain.frustumCulled = false;
+  rain.renderOrder = 5;
+  scene.add(rain);
+}
+
+/* ---------- lightning ---------- */
+const bolts = Array.from({ length: BOLTS }, (_, i) => {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { ...U, uGrow: { value: 0 }, uF: { value: 0 } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute vec4 aData;
+      varying vec4 vD;
+      void main() {
+        vD = aData;
+        gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      uniform float uGrow, uF, uLight;
+      varying vec4 vD;
+      void main() {
+        if (vD.y > uGrow) discard;
+        float s = exp(-vD.x * vD.x * 4.) - .018;
+        vec3 core = vec3(1.5, 1.65, 1.9) * min(uF * 1.7, 1.);
+        vec3 halo = vec3(.20, .27, .52) * min(uF, 1.) * mix(.1, 1., uLight);
+        gl_FragColor = vec4(max(s, 0.) * vD.z * mix(core, halo, vD.w), 1.);
+      }`
+  });
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  mesh.renderOrder = 10;
+  scene.add(mesh);
+  return { mesh, mat, age: 99, light: U.uB.value[i] };
+});
+
+const rnd = () => Math.random() * 2 - 1;
+const right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+
+function jagged(a, b, levels, rough) {
+  let pts = [a.clone(), b.clone()];
+  let amp = a.distanceTo(b) * rough;
+  for (let l = 0; l < levels; l++) {
+    const next = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const mid = pts[i - 1].clone().lerp(pts[i], 0.5 + rnd() * 0.12);
+      mid.addScaledVector(right, rnd() * amp).addScaledVector(up, rnd() * amp * 0.3);
+      next.push(mid, pts[i]);
+    }
+    pts = next;
+    amp *= 0.54;
+  }
+  return pts;
+}
+
+function buildBolt(start, through, end, D) {
+  const pos = [], data = [], idx = [];
+  const tan = new THREE.Vector3(), eye = new THREE.Vector3(), side = new THREE.Vector3();
+
+  function strip(pts, width, t0, t1, bright, taper, glow) {
+    const base = pos.length / 3, n = pts.length - 1;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, w = width * (1 - taper * k);
+      tan.subVectors(pts[Math.min(i + 1, n)], pts[Math.max(i - 1, 0)]);
+      eye.subVectors(pts[i], camera.position);
+      side.crossVectors(tan, eye).normalize().multiplyScalar(w);
+      const p = pts[i], t = t0 + (t1 - t0) * k, b = bright * (1 - taper * 0.7 * k);
+      pos.push(p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z);
+      data.push(-1, t, b, glow, 1, t, b, glow);
+      if (i < n) {
+        const v = base + i * 2;
+        idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+      }
+    }
+  }
+
+  let main;
+  if (through) {
+    main = jagged(start, through, 6, 0.09);
+    main.pop();
+    main = main.concat(jagged(through, end, 6, 0.09));
+  } else {
+    main = jagged(start, end, 7, 0.085);
+  }
+  strip(main, D * 0.0046, 0, 1, 1, 0.15, 0);
+  strip(main.filter((_, i) => i % 8 === 0 || i === main.length - 1), D * 0.075, 0, 1, 1, 0.1, 1);
+
+  function branch(from, t, len, width, bright, depth) {
+    const s = Math.random() < 0.5 ? -1 : 1;
+    const to = from.clone()
+      .addScaledVector(right, s * len * (0.45 + Math.random() * 0.5))
+      .addScaledVector(up, -len * (0.45 + Math.random() * 0.5));
+    if (to.y < 1) to.y = 1 + Math.random() * D * 0.02;
+    const pts = jagged(from, to, 5, 0.1), t1 = Math.min(1, t + 0.3);
+    strip(pts, width, t, t1, bright, 0.85, 0);
+    if (depth > 0) for (let i = 0; i < 2; i++) {
+      const j = 6 + Math.floor(Math.random() * 20);
+      branch(pts[j], t + (t1 - t) * j / 32, len * 0.45, width * 0.6, bright * 0.65, depth - 1);
+    }
+  }
+  const count = 6 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < count; i++) {
+    const k = 0.12 + 0.68 * (i + Math.random()) / count;
+    const p = main[Math.floor(k * (main.length - 1))];
+    branch(p, k, D * (0.07 + Math.random() * 0.12), D * 0.0027, 0.55, 1);
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aData', new THREE.Float32BufferAttribute(data, 4));
+  g.setIndex(idx);
+  return g;
+}
+
+/* ---------- where on the real, moving water does the pointer land? ---------- */
+const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+function seaHeight(x, z) {
+  let qx = x, qz = z, y = 0;
+  for (let it = 0; it < 5; it++) {
+    let dx = 0, dz = 0;
+    y = 0;
+    const r = Math.hypot(qx, qz);
+    for (let i = 0; i < waveList.length; i++) {
+      const w = waveList[i], len = 2 * Math.PI / w.z;
+      const A = w.w * (i ? U.uWaves.value : 1 - U.uWaves.value) * (1 - smooth(len * 8, len * 22, r));
+      const th = w.z * (w.x * qx + w.y * qz) - Math.sqrt(9.8 * w.z) * U.uTime.value + i * 1.7;
+      y += A * Math.sin(th);
+      if (i) { dx += CHOP * A * w.x * Math.cos(th); dz += CHOP * A * w.y * Math.cos(th); }
+    }
+    qx = x - dx; qz = z - dz;
+  }
+  return y;
+}
+
+function hitSea(o, d) {
+  if (d.y > 0.12) return null;
+  const above = t => o.y + d.y * t - seaHeight(o.x + d.x * t, o.z + d.z * t);
+  let prev = 2;
+  for (let t = 3; t < 3000; t += 0.4 + t * 0.012) {
+    if (above(t) < 0) {
+      let a = prev, b = t;
+      for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (above(m) < 0) b = m; else a = m; }
+      return o.clone().addScaledVector(d, b);
+    }
+    prev = t;
+  }
+  return null;
+}
+
+let turn = 0;
+let last = { x: 0.2, y: -0.05 };
+
+function strike(nx, ny) {
+  last = { x: nx, y: ny };
+  camera.updateMatrixWorld();
+  const o = camera.position;
+  const d = new THREE.Vector3(nx, ny, 0.5).unproject(camera).sub(o).normalize();
+  right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+
+  const hit = hitSea(o, d);
+  let D, through = null, end;
+  if (hit) {
+    end = hit;
+    D = Math.max(8, Math.hypot(hit.x - o.x, hit.z - o.z));
+  } else {
+    // a click in the sky: the bolt passes through that point on its way to the sea
+    D = 430;
+    through = o.clone().addScaledVector(d, D / Math.max(0.2, Math.hypot(d.x, d.z)));
+    end = through.clone().addScaledVector(right, rnd() * D * 0.07);
+    end.y = seaHeight(end.x, end.z);
+  }
+  const target = through || end;
+  const start = target.clone().addScaledVector(right, rnd() * D * 0.13);
+  start.y = Math.max(o.y + D * 0.62, target.y + D * 0.16);
+
+  const b = bolts[turn++ % BOLTS];
+  b.mesh.geometry.dispose();
+  b.mesh.geometry = buildBolt(start, through, end, D);
+  b.mat.depthTest = !!through;
+  b.mesh.visible = true;
+  b.age = 0;
+  b.light.set(end.x, end.y, end.z, 0);
+}
+
+function flash(a) {
+  if (a < 0.06) return 0.35 * a / 0.06;
+  const t = a - 0.06;
+  if (calm) return 0.7 * Math.exp(-t * 3);
+  return Math.exp(-t * 8) + 0.5 * Math.exp(-Math.pow((t - 0.22) / 0.05, 2)) + 0.2 * Math.exp(-t * 2.6);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  strike(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- switches ---------- */
+const goal = { waves: 1, light: 1, mist: 1 };
+const uniformFor = { waves: U.uWaves, light: U.uLight, mist: U.uMist };
+for (const btn of document.querySelectorAll('#fixes button')) {
+  btn.addEventListener('click', () => {
+    const name = btn.dataset.fix;
+    goal[name] = goal[name] ? 0 : 1;
+    btn.setAttribute('aria-checked', String(!!goal[name]));
+    if (name === 'light') {
+      // this fix only shows during a flash, so repeat the last strike
+      U.uLight.value = goal.light;
+      strike(last.x, last.y);
+    }
+  });
+}
+
+/* ---------- frame ---------- */
+function resize() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+let before = performance.now();
+U.uTime.value = 40;
+
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - before) / 1000));
+  before = now;
+  U.uTime.value += dt;
+  const t = U.uTime.value, sway = calm ? 0 : 1;
+
+  for (const k in goal) {
+    const u = uniformFor[k];
+    u.value += (goal[k] - u.value) * (1 - Math.exp(-dt * 5));
+    if (Math.abs(goal[k] - u.value) < 0.001) u.value = goal[k];
+  }
+
+  camera.position.set(0, 13 + sway * Math.sin(t * 0.55) * 0.7, 0);
+  camera.rotation.set(-0.085 + sway * Math.sin(t * 0.47) * 0.012, 0, sway * Math.sin(t * 0.38) * 0.016);
+  U.uCam.value.copy(camera.position);
+  sky.position.copy(camera.position);
+
+  for (const b of bolts) {
+    if (!b.mesh.visible) continue;
+    b.age += dt;
+    const f = flash(b.age);
+    b.mat.uniforms.uGrow.value = b.age / 0.06;
+    b.mat.uniforms.uF.value = f;
+    b.light.w = f;
+    if (b.age > 2.4) { b.mesh.visible = false; b.light.w = 0; }
+  }
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
