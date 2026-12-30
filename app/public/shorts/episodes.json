@@ -11,17 +11,6 @@
     "about": "Made with two prompts: the first asks for sand only, the second adds the water and the buttons."
   },
   {
-    "number": "003",
-    "title": "Brick-breaking game",
-    "kind": "Game",
-    "folder": "003-brick-game-map",
-    "thumb": "thumb.jpg",
-    "width": 1000,
-    "height": 770,
-    "hint": "Move your mouse, or drag a finger, to move the paddle. The ball starts by itself.",
-    "about": "The level is the small picture typed in the prompt: every # is a red brick."
-  },
-  {
     "number": "002",
     "title": "Password generator",
     "kind": "Tool",
