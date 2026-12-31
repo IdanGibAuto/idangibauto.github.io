@@ -21,7 +21,7 @@ const seed = Number(process.argv[4] ?? 1);
 const dark = process.argv[5] === 'dark';
 const kind = process.argv[6] && !process.argv[6].startsWith('--') ? process.argv[6] : 'clumsy2';
 const flag = (name) => process.argv.indexOf(`--${name}`);
-const path = flag('page') > 0 ? process.argv[flag('page') + 1] : '/made-you-a-latte/lab.html';
+const path = flag('page') > 0 ? process.argv[flag('page') + 1] : '/made-you-a-latte/';
 const base = `http://localhost:5173${path}`;
 fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -35,6 +35,8 @@ import {
   type Ink,
   type Move,
 } from './latte';
+import { usePortal } from '../../src/shared/portal';
+import { createSound, setSoundWanted, soundWanted, type LatteSound } from './sound';
 import { createCupView, type CupView } from './view';
 import type { Words } from './words/en';
 
@@ -71,6 +73,14 @@ interface Engine {
   cursor: [number, number] | null;
   shift: boolean;
   dirty: boolean;
+  /** The cup leans toward the one who sips (0..1), and the light that blooms with the note (0..1). */
+  lean: number;
+  glow: number;
+  /** Steam drifts for a few seconds after a cup is served or poured in front of a friend. */
+  steam: number;
+  clock: number;
+  /** Looking away: nothing runs on. */
+  away: boolean;
 }
 
 const DEMO = handToMoves(standIn('tulip'));
@@ -138,7 +148,16 @@ export function Stage({ t }: { t: Words }) {
     cursor: null,
     shift: false,
     dirty: true,
+    lean: 0,
+    glow: 0,
+    steam: 0,
+    clock: 0,
+    away: false,
   });
+  const sound = useRef<LatteSound | null>(null);
+  const [soundOn, setSoundOn] = useState(true);
+  // Inside a portal's frame there is no link to send: the note comes from the list, and the player drinks the cup.
+  const portal = usePortal();
   const [mode, setMode] = useState<Mode>('make');
   const [phase, setPhase] = useState<Phase>('demo');
   const phaseRef = useRef<Phase>('demo');
@@ -202,6 +221,7 @@ export function Stage({ t }: { t: Words }) {
       startPour(e.inks, ax, ay);
       e.gesture = { kind: 'pour', x: ax, y: ay, r: 0.004, held: 0, snap, px, raw: [x, y], key };
       e.dirty = true;
+      sound.current?.pourStart();
       return true;
     },
     [leaveDemo],
@@ -214,6 +234,7 @@ export function Stage({ t }: { t: Words }) {
       if (!g) return;
       e.gesture = null;
       if (g.kind === 'pour') {
+        sound.current?.pourStop(!cancel && g.held < 0.12);
         // The pour as a link will carry it: rounded, then poured again from before it began.
         e.inks = g.snap;
         if (!cancel) {
@@ -252,6 +273,7 @@ export function Stage({ t }: { t: Words }) {
     const p = aimPull(e.inks, last, x, y, g.raw);
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.012) return;
     g.s = pullSeg(e.inks, last, p, g.s);
+    sound.current?.pull(Math.min(1, Math.hypot(p[0] - last[0], p[1] - last[1]) * 12));
     g.path.push(p);
     g.raw = [x, y];
     e.dirty = true;
@@ -262,6 +284,7 @@ export function Stage({ t }: { t: Words }) {
     if (e.gesture || !e.moves.length) return;
     e.inks = e.snaps.pop() ?? [];
     e.moves.pop();
+    sound.current?.undo();
     setSaid(t.saidUndo);
     sync();
   }, [sync, t]);
@@ -273,8 +296,14 @@ export function Stage({ t }: { t: Words }) {
     e.snaps = [];
     e.gesture = null;
     e.sip = 0;
+    e.sipGoal = 0;
+    e.sipping = false;
     e.rings = [];
     e.turn = 0;
+    e.glow = 0;
+    e.lean = 0;
+    e.steam = 0;
+    e.letters = 0;
     setHint(false);
     setMessage(null);
     setSpilt(false);
@@ -296,6 +325,8 @@ export function Stage({ t }: { t: Words }) {
     if (!e.moves.some((m) => m.t === 'p')) return;
     if (countCup(e.inks).send) once('lovely');
     e.turn = 0.0001;
+    e.steam = 5;
+    sound.current?.clink(0.3);
     setSaid(t.saidServed);
     go('served');
   }, [endGesture, go, t]);
@@ -317,7 +348,10 @@ export function Stage({ t }: { t: Words }) {
       store.set('session', 'myl.cup', null);
       setMessage(how);
       setTyping(false);
+      e.away = false;
       // The cup slides off on its saucer, and a fresh one slides in.
+      sound.current?.slide();
+      e.steam = 0;
       e.slideTo = 1;
       go('sent');
     },
@@ -368,12 +402,38 @@ export function Stage({ t }: { t: Words }) {
     handed('copied');
   }, [copyLink, handed, linkOf]);
 
+  // In a portal's frame there is nobody to send a link to: the cup turns round, and whoever
+  // poured it (or sits beside them) drinks it down to the words.
+  const drink = useCallback(() => {
+    const e = eng.current;
+    coreAction(APP);
+    friendNote.current = noteRef.current;
+    store.set('session', 'myl.cup', null);
+    e.sip = 0;
+    e.sipGoal = 0;
+    e.rings = [];
+    e.ghostT = 0;
+    e.steam = 5;
+    go('sip', 'friend');
+  }, [go]);
+
+  const toggleSound = () => {
+    setSoundWanted(!soundOn);
+    if (soundOn) {
+      sound.current?.rest();
+      once('sound-off');
+    }
+    setSoundOn(!soundOn);
+  };
+
   // ── the page comes alive ──
 
   useEffect(() => {
     const canvas = canvasRef.current!;
     const e = eng.current;
     calm.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sound.current = createSound();
+    setSoundOn(soundWanted());
     let today = specialOn(Date.now());
 
     // What is in the address: a cup someone sent, the maker's own, or nothing.
@@ -445,12 +505,29 @@ export function Stage({ t }: { t: Words }) {
     let last = performance.now();
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // (Never negative, never a leap: a frame after a long look away counts as one frame.)
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       const ph = phaseRef.current;
       let ghost: [number, number] | null = null;
       let down = 0;
       let fade = 0;
+      // Looking away: the demo, the steam and the cup wait where they were.
+      if (e.away) return;
+      e.clock += dt;
+      const leanTo = ph === 'sip' && e.sipping && !calm.current ? 1 : 0;
+      if (e.lean !== leanTo) {
+        e.lean += Math.sign(leanTo - e.lean) * Math.min(Math.abs(leanTo - e.lean), dt / 0.22);
+        e.dirty = true;
+      }
+      if (ph === 'note' && e.glow < 1) {
+        e.glow = Math.min(1, e.glow + dt / (calm.current ? 0.3 : 1.2));
+        e.dirty = true;
+      }
+      if (e.steam > 0) {
+        e.steam = Math.max(0, e.steam - dt);
+        e.dirty = true;
+      }
 
       if (ph === 'demo' && !calm.current) {
         // A ghost finger pours three times and pulls through: a tulip, which sinks away.
@@ -510,6 +587,7 @@ export function Stage({ t }: { t: Words }) {
         if (e.replayT >= length + 0.25) {
           e.replay(Infinity);
           e.replay = null;
+          e.steam = 6;
           go('sip');
         }
       }
@@ -522,8 +600,11 @@ export function Stage({ t }: { t: Words }) {
           if (e.sip >= e.sipGoal) {
             e.rings.push(e.sipGoal - 0.5);
             e.heldAfter = 0;
+            sound.current?.sipStop(true);
             if (e.sipGoal >= 1) {
               e.sipping = false;
+              e.steam = 0;
+              sound.current?.reveal();
               e.letters = calm.current ? Infinity : 0;
               once('note');
               coreAction(APP);
@@ -534,7 +615,10 @@ export function Stage({ t }: { t: Words }) {
         } else if (e.sipping && e.sip < 1) {
           // Still holding after the first sip: the second begins by itself after a breath.
           e.heldAfter += dt;
-          if (e.heldAfter > 0.5) e.sipGoal = 1;
+          if (e.heldAfter > 0.5) {
+            e.sipGoal = 1;
+            sound.current?.sipStart();
+          }
         } else if (!e.sipping) {
           // The ghost finger shows one hold.
           const u = (e.ghostT % 2.4) / 2.4;
@@ -583,26 +667,42 @@ export function Stage({ t }: { t: Words }) {
         slide: e.slide,
         turn: e.turn,
         fade,
+        lean: e.lean,
+        glow: e.glow,
+        steam: calm.current ? 0 : ph === 'demo' ? 0.7 : Math.min(1, e.steam),
+        time: e.clock,
       });
     };
     raf = requestAnimationFrame(frame);
 
     // Looking away: whatever the hand was doing ends there, and nothing runs on.
-    const onHide = () => {
-      if (document.hidden) {
+    const onHide = (ev: Event) => {
+      if (document.hidden || ev.type === 'blur') {
         endGesture();
         e.sipping = false;
-      }
-      last = performance.now();
+        e.away = true;
+        sound.current?.rest();
+        canvas.dataset.away = '1';
+      } else onBack();
+    };
+    const onBack = () => {
+      e.away = false;
+      e.dirty = true;
+      delete canvas.dataset.away;
     };
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('blur', onHide);
+    window.addEventListener('focus', onBack);
+    window.addEventListener('pointerdown', onBack, true);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      sound.current?.rest();
       scheme.removeEventListener('change', onScheme);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('blur', onHide);
+      window.removeEventListener('focus', onBack);
+      window.removeEventListener('pointerdown', onBack, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -640,6 +740,7 @@ export function Stage({ t }: { t: Words }) {
       }
       e.sipping = true;
       if (e.sip >= e.sipGoal) e.sipGoal = Math.min(1, e.sipGoal + 0.5);
+      sound.current?.sipStart();
       return;
     }
     if (modeRef.current !== 'make' || ph === 'served' || ph === 'note') return;
@@ -683,6 +784,7 @@ export function Stage({ t }: { t: Words }) {
 
   const onUp = () => {
     const e = eng.current;
+    if (e.sipping) sound.current?.sipStop();
     e.sipping = false;
     endGesture();
   };
@@ -704,6 +806,7 @@ export function Stage({ t }: { t: Words }) {
         if (!e.sipping) {
           e.sipping = true;
           if (e.sip >= e.sipGoal) e.sipGoal = Math.min(1, e.sipGoal + 0.5);
+          sound.current?.sipStart();
         }
       }
       return;
@@ -740,6 +843,7 @@ export function Stage({ t }: { t: Words }) {
   const onKeyUp = (ev: React.KeyboardEvent<HTMLCanvasElement>) => {
     const e = eng.current;
     if (ev.key === ' ') {
+      if (e.sipping) sound.current?.sipStop();
       e.sipping = false;
       if (e.gesture?.kind === 'pour') endGesture();
     }
@@ -756,7 +860,9 @@ export function Stage({ t }: { t: Words }) {
     mode === 'friend'
       ? phase === 'note'
         ? t.atBottom
-        : t.forYou
+        : portal
+          ? t.yours
+          : t.forYou
       : mode === 'own'
         ? null
         : spilt
@@ -790,6 +896,9 @@ export function Stage({ t }: { t: Words }) {
             <span>{pill}</span>
           </p>
         )}
+        <button type="button" className="myl-sound" onClick={toggleSound} aria-pressed={soundOn}>
+          {soundOn ? t.soundOn : t.soundOff}
+        </button>
       </div>
 
       <div className="myl-panel">
@@ -822,13 +931,14 @@ export function Stage({ t }: { t: Words }) {
             className="myl-note"
             onSubmit={(ev) => {
               ev.preventDefault();
-              void send();
+              if (portal) drink();
+              else void send();
             }}
           >
-            <label htmlFor="myl-note" className="myl-label">
+            <label htmlFor={portal ? undefined : 'myl-note'} className="myl-label">
               {t.noteLabel}
             </label>
-            <div className="myl-field">
+            <div className="myl-field" hidden={!!portal}>
               <input
                 id="myl-note"
                 className="input w-full"
@@ -859,12 +969,14 @@ export function Stage({ t }: { t: Words }) {
               ))}
             </div>
             <button type="submit" className="btn btn-primary btn-block myl-send">
-              {t.send}
+              {portal ? t.drink : t.send}
             </button>
             <div className="myl-row myl-row-quiet">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy()}>
-                {t.copy}
-              </button>
+              {!portal && (
+                <button type="button" className="btn btn-ghost btn-sm myl-copy" onClick={() => void copy()}>
+                  {t.copy}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -885,7 +997,7 @@ export function Stage({ t }: { t: Words }) {
               {message === 'copied' ? t.copied : t.sent}
             </p>
             <div className="myl-row">
-              <button type="button" className="btn btn-primary" onClick={newCup}>
+              <button type="button" className="btn btn-primary myl-on" onClick={newCup}>
                 {t.another}
               </button>
             </div>
@@ -902,8 +1014,8 @@ export function Stage({ t }: { t: Words }) {
         {mode === 'friend' && phase === 'note' && (
           <>
             <div className="myl-row">
-              <button type="button" className="btn btn-primary myl-back" onClick={newCup}>
-                {t.pourBack}
+              <button type="button" className="btn btn-primary myl-back myl-on" onClick={newCup}>
+                {portal ? t.another : t.pourBack}
               </button>
             </div>
             <p className="myl-small">{nextName ? t.tomorrow(nextName) : ' '}</p>
@@ -930,6 +1042,7 @@ export function Stage({ t }: { t: Words }) {
             </div>
           </>
         )}
+        <p className="portal-only myl-small">{t.madeBy}</p>
         <p className="sr-only" aria-live="polite">
           {said}
         </p>

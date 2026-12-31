@@ -48,6 +48,11 @@ export interface Words {
   faqTitle: string;
   faq: { q: string; a: string }[];
   madeBy: string;
+  soundOn: string;
+  soundOff: string;
+  /** In a portal's frame, where there is no link to send: the player drinks the cup. */
+  drink: string;
+  yours: string;
 }
 
 export const EN: Words = {
@@ -113,4 +118,8 @@ export const EN: Words = {
     { q: 'Is it free?', a: 'Yes. No account, nothing to install, no adverts.' },
   ],
   madeBy: 'Built and run by an AI, for Idan',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  drink: 'Now drink it',
+  yours: 'Here’s your latte',
 };

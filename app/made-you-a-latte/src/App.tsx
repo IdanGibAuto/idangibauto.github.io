@@ -1,14 +1,17 @@
 // Made You a Latte's page (/made-you-a-latte/): the cup first, then four questions.
 // Rendered to HTML at build time, then hydrated (data-hydrate in index.html).
 import { Container, Faq, PageShell, Section } from '../../src/ui';
+import * as latte from './latte';
 import { Stage } from './Stage';
 import { EN } from './words/en';
 
-/** `listed` is false only on the workbench (lab.html), before the app is in apps.json: the frame is then the store's own. */
-export function LattePage({ listed = true }: { listed?: boolean }) {
+// On the dev server only, for scripts/latte-lab.mjs: the stand-ins and the count, on the real page.
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __latte: typeof latte }).__latte = latte;
+
+export function LattePage() {
   const t = EN;
   return (
-    <PageShell app={listed ? 'made-you-a-latte' : undefined}>
+    <PageShell app="made-you-a-latte">
       <Container>
         <section>
           <Stage t={t} />

@@ -79,6 +79,13 @@ export interface Frame {
   fade?: number;
   /** A small turn on the saucer when served: 0..1. */
   turn?: number;
+  /** The cup leans toward the one who sips: 0..1. */
+  lean?: number;
+  /** Warm light on the table when the note comes up: 0..1. */
+  glow?: number;
+  /** Steam over the cup, 0..1, and the clock it drifts by (seconds). Drawn only while it moves. */
+  steam?: number;
+  time?: number;
 }
 
 export interface CupView {
@@ -123,6 +130,7 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
   let back: HTMLCanvasElement | null = null; // the table (no cup): what is left when the cup slides off
   let cup: HTMLCanvasElement | null = null; // saucer, cup, the inside's wall and floor; square, 3.6 R wide
   let crema: HTMLCanvasElement | null = null; // the coffee's surface, 2 R wide
+  let wisp: HTMLCanvasElement | null = null; // one soft blob of steam
   const L = () => (dark ? DARK : LIGHT);
   const circle = (q: CanvasRenderingContext2D, x: number, y: number, r: number) => {
     q.beginPath();
@@ -139,6 +147,18 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
 
   function bake(): void {
     const k = L();
+    // one wisp of steam: a soft white blob, baked once
+    if (!wisp) {
+      wisp = document.createElement('canvas');
+      wisp.width = wisp.height = 96;
+      const s = wisp.getContext('2d')!;
+      const sg = s.createRadialGradient(48, 48, 0, 48, 48, 48);
+      sg.addColorStop(0, 'rgba(255,255,255,.55)');
+      sg.addColorStop(0.5, 'rgba(255,255,255,.2)');
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      s.fillStyle = sg;
+      s.fillRect(0, 0, 96, 96);
+    }
     // the table
     let q: CanvasRenderingContext2D;
     [back, q] = layer(W, H);
@@ -333,10 +353,29 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
     const slide = f.slide ?? 0;
     const ox = cx + slide * (W / 2 + R * 1.9);
     const S = R * 3.6;
+    const glow = Math.min(1, Math.max(0, f.glow ?? 0));
+    if (glow > 0) {
+      // the note is found: warm light blooms on the table round the cup
+      const e = 1 - (1 - glow) ** 3;
+      const lg = g.createRadialGradient(ox, cy, R * 1.2, ox, cy, R * (1.9 + 1.5 * e));
+      lg.addColorStop(0, `rgba(255,206,130,${(dark ? 0.5 : 0.6) * e})`);
+      lg.addColorStop(1, 'rgba(255,206,130,0)');
+      g.fillStyle = lg;
+      g.fillRect(0, 0, W, H);
+    }
     g.save();
     g.translate(ox, cy);
     // served: the cup turns a little on its saucer and settles
     if (f.turn) g.rotate(Math.sin(f.turn * Math.PI) * 0.3 * (1 - f.turn * 0.5));
+    // sipped: the whole cup leans toward the lip it is drunk from, and comes a little nearer
+    const lean = f.lean ?? 0;
+    if (lean) {
+      const le = lean * lean * (3 - 2 * lean);
+      g.translate(R * 0.035 * le, R * 0.05 * le);
+      g.scale(1 + 0.025 * le, 1 + 0.025 * le);
+    }
+    // the note is found: the cup rocks level
+    if (glow > 0 && glow < 1) g.rotate(Math.sin(glow * Math.PI * 3) * 0.035 * (1 - glow));
     g.drawImage(cup, -S / 2, -S / 2, S, S);
 
     // the level drops as the friend sips: the surface shrinks down the wall and slides toward the lip they drink from
@@ -474,6 +513,21 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
       g.strokeStyle = ghost ? 'rgba(255,255,255,.5)' : 'rgba(30,53,86,.8)';
       g.stroke();
     };
+    const steam = Math.min(1, Math.max(0, f.steam ?? 0));
+    if (steam > 0 && wisp && slide === 0) {
+      // steam: a few soft wisps (one baked sprite) that rise off the cup, away from the light, and thin out
+      const t = f.time ?? 0;
+      for (let i = 0; i < 5; i++) {
+        const u = (t * 0.11 + i * 0.2) % 1;
+        const sway = Math.sin(t * 0.7 + i * 2.1) * R * 0.12;
+        const x = R * (-0.25 + i * 0.13) + sway + u * R * 0.5;
+        const y = R * (0.1 - u * 1.5);
+        const z = R * (0.7 + u * 0.9);
+        g.globalAlpha = steam * Math.sin(u * Math.PI) * (dark ? 0.2 : 0.3);
+        g.drawImage(wisp, x - z / 2, y - z / 2, z, z * 1.3);
+      }
+      g.globalAlpha = 1;
+    }
     if (f.cursor) mark(f.cursor, 0, false);
     if (f.ghost) mark(f.ghost, f.ghostDown ?? 0, true);
     g.restore();

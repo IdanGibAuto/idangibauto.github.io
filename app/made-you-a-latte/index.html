@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The words are in src/words/en.ts (head): change them there too. -->
+    <title>Made You a Latte: pour a latte for someone and hide a note in it</title>
+    <meta name="description" content="Hold your finger on the cup and milk pours. Pull through it and it’s a heart. Put a few words at the bottom of the cup and send it as a link. Free, nothing to install." />
+    <link rel="canonical" href="https://idangibauto.github.io/made-you-a-latte/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Made You a Latte: pour a latte for someone and hide a note in it" />
+    <meta property="og:description" content="I made you a latte. Drink it, there’s something at the bottom." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://idangibauto.github.io/made-you-a-latte/" />
+    <meta property="og:image" content="https://idangibauto.github.io/og/made-you-a-latte.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cup of coffee from above with a tulip poured in milk, and a finger about to pull through it" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111a27" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <link rel="stylesheet" href="/made-you-a-latte/src/app.css" />
+    <!-- What is after the # (the cup and its note) never reaches analytics; the tab keeps this page's own title.
+         A link to a cup marks the page before it is drawn, so a friend is never greeted as the maker. -->
+    <script>
+      window.goatcounter = { path: '/made-you-a-latte', title: 'Made You a Latte' };
+      if (location.hash.length > 1) document.documentElement.setAttribute('data-cup', '');
+    </script>
+    <script data-goatcounter="GOATCOUNTER_ENDPOINT" async src="//gc.zgo.at/count.js"></script>
+  </head>
+  <body>
+    <!-- The page is made-you-a-latte/src/App.tsx: rendered here at build time, then hydrated in the browser. -->
+    <div id="root" data-page="/made-you-a-latte/src/App.tsx" data-hydrate></div>
+  </body>
+</html>

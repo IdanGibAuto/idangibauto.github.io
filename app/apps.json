@@ -50,6 +50,17 @@
       "status": "active",
       "launched": "2026-12-21",
       "core_action": "Finishes one customer: cuts until the mirror shows a percent. Opening a link or looking at the card does not count."
+    },
+    {
+      "slug": "made-you-a-latte",
+      "name": "Made You a Latte",
+      "icon": "☕",
+      "tint": "sky",
+      "tagline": "Pour a latte for someone and hide a note in it",
+      "description": "Hold a finger on the cup and milk pours; pull through it and it’s a heart. Put a few words at the bottom and send the cup as a link. Your friend sips it down to find them.",
+      "status": "active",
+      "launched": "2026-12-31",
+      "core_action": "Serves a cup and sends or copies its link, or drinks a cup someone sent down to its note. Opening the page, pouring without serving, or opening a link without drinking does not count."
     }
   ]
 }
