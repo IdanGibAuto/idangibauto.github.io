@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call tree</title>
+<style>
+:root{
+  --bg:#05060a;--ink:#eef1fa;--soft:#b3bbd2;--line:#2c3348;--box:#0f121b;--press:#1f2536;--bad:#ff5a5f;
+  --sans:"Kit Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Kit Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{flex:none;padding:14px 16px 6px;display:grid;gap:12px}
+.one{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:center}
+.two{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#rule{
+  width:100%;height:72px;padding:0 20px;border:2px solid var(--line);border-radius:16px;background:var(--box);
+  color:var(--ink);font:600 38px/1 var(--mono);outline:none;caret-color:var(--ink);transition:border-color .15s;
+}
+#rule:hover{border-color:#4a5470}
+#rule:focus{border-color:#c9d2ec}
+.bad #rule{border-color:var(--bad)}
+#count{
+  display:flex;align-items:baseline;justify-content:flex-end;gap:12px;height:72px;line-height:72px;
+  white-space:nowrap;font-size:28px;color:var(--soft);transition:opacity .2s;
+}
+#num{font-family:var(--mono);font-weight:700;color:var(--ink);font-size:66px;font-variant-numeric:tabular-nums}
+#num.inf{font-family:var(--sans)}
+#num sup{font-size:.6em;line-height:0;vertical-align:.62em}
+.step{display:flex;align-items:center;gap:14px;font-size:28px;color:var(--soft)}
+.box{display:flex;align-items:center;border:2px solid var(--line);border-radius:16px;background:var(--box);overflow:hidden}
+.box b{min-width:62px;text-align:center;font:700 34px/60px var(--mono);color:var(--ink)}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.box button{width:60px;height:60px;font:500 38px/56px var(--sans);color:var(--ink);touch-action:none;transition:background .12s,color .12s}
+.box button:active{background:#39425c}
+.box button.end{color:#4b5368}
+#mem{display:flex;align-items:center;gap:16px;height:64px;padding:0 12px;border-radius:16px;font-size:28px;color:var(--soft);touch-action:manipulation}
+#mem i{position:relative;width:80px;height:46px;border-radius:23px;background:#262d40;transition:background .18s}
+#mem i::after{content:"";position:absolute;left:5px;top:5px;width:36px;height:36px;border-radius:50%;background:#aeb7d0;transition:transform .18s,background .18s}
+#mem[aria-checked=true]{color:var(--ink)}
+#mem[aria-checked=true] i{background:var(--ink)}
+#mem[aria-checked=true] i::after{transform:translateX(34px);background:var(--bg)}
+@media (hover:hover){
+  .box button:not(.end):not(:active):hover{background:var(--press)}
+  #mem:hover{color:var(--ink)}
+  #mem[aria-checked=false]:hover i{background:#374059}
+}
+button:focus-visible{outline:3px solid #c9d2ec;outline-offset:-3px}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .2s;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.bad canvas,.bad #count{opacity:.28}
+@media (max-width:760px){
+  .one{grid-template-columns:minmax(0,1fr);gap:4px}
+  #count{height:60px;line-height:60px}
+}
+</style>
+</head>
+<body>
+<main id="main">
+  <header>
+    <div class="one">
+      <input id="rule" type="text" value="f(n) = f(n-1) + f(n-2)" maxlength="90" aria-label="Rule" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <div id="count"><span id="num">0</span><span id="word">calls</span></div>
+    </div>
+    <div class="two">
+      <div class="step" role="group" aria-label="Start value">
+        <span id="var">n</span>
+        <div class="box"><button id="nDown" type="button" aria-label="Start value down">&minus;</button><b id="nVal">7</b><button id="nUp" type="button" aria-label="Start value up">+</button></div>
+      </div>
+      <div class="step" role="group" aria-label="Stop below">
+        <span>stop below</span>
+        <div class="box"><button id="sDown" type="button" aria-label="Stop value down">&minus;</button><b id="sVal">2</b><button id="sUp" type="button" aria-label="Stop value up">+</button></div>
+      </div>
+      <button id="mem" type="button" role="switch" aria-checked="false"><span>Remember</span><i></i></button>
+    </div>
+  </header>
+  <div id="stage"><canvas id="cv" role="img" aria-label="Call tree"></canvas></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const main = $('main'), ruleEl = $('rule'), stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+  const numEl = $('num'), wordEl = $('word'), countEl = $('count');
+  const MONO = '"Kit Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+  const SANS = '"Kit Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  const calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const TOP = 64;
+  const NODE_LIMIT = 9000;
+
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const unit = v => clamp(v, 0, 1);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const inOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const back = p => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
+  const mod = (a, b) => ((a % b) + b) % b;
+
+  /* ---------- the rule ---------- */
+
+  const FUN = { floor: Math.floor, ceil: Math.ceil, abs: Math.abs, min: Math.min, max: Math.max, sqrt: Math.sqrt };
+
+  function parse(text) {
+    const src = text.toLowerCase()
+      .replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00d7\u00b7\u22c5]/g, '*').replace(/\u00f7/g, '/')
+      .replace(/\u230a/g, 'floor(').replace(/\u230b/g, ')')
+      .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/\*\*/g, '^')
+      .replace(/\s+/g, ' ').trim();
+    let fn = 'f', v = 'n', body = src;
+    const head = /^([a-z_]\w*) ?\( ?([a-z_]\w*) ?\) ?=(.*)$/.exec(src);
+    if (head) { fn = head[1]; v = head[2]; body = head[3]; }
+    else if (src.includes('=') || /^[a-z_]\w* ?\( ?[a-z_]\w* ?\)$/.test(src)) return null;
+    if (fn === v) return null;
+
+    const tk = [], re = /\s*(\d+\.?\d*|\.\d+|[a-z_]\w*|\/\/|[-+*\/%^(),])/y;
+    body = body.trim();
+    while (re.lastIndex < body.length) {
+      const m = re.exec(body);
+      if (!m) return null;
+      if (m[1] === v + fn) tk.push(v, fn); else tk.push(m[1]);
+    }
+    if (!tk.length) return null;
+
+    let i = 0;
+    const eat = x => { if (tk[i] !== x) throw 0; i++; };
+    const op = {
+      '+': (a, b) => (n, c) => a(n, c) + b(n, c),
+      '-': (a, b) => (n, c) => a(n, c) - b(n, c),
+      '*': (a, b) => (n, c) => a(n, c) * b(n, c),
+      '/': (a, b) => (n, c) => a(n, c) / b(n, c),
+      '//': (a, b) => (n, c) => Math.floor(a(n, c) / b(n, c)),
+      '%': (a, b) => (n, c) => a(n, c) % b(n, c),
+      '^': (a, b) => (n, c) => Math.pow(a(n, c), b(n, c))
+    };
+    function expr() {
+      let a = term();
+      while (tk[i] === '+' || tk[i] === '-') { const o = tk[i++]; a = op[o](a, term()); }
+      return a;
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const t = tk[i];
+        if (t === '*' || t === '/' || t === '//' || t === '%') { i++; a = op[t](a, unary()); }
+        else if (t !== undefined && /^[\w.(]/.test(t)) a = op['*'](a, unary());
+        else return a;
+      }
+    }
+    function unary() {
+      if (tk[i] === '-') { i++; const a = unary(); return (n, c) => -a(n, c); }
+      if (tk[i] === '+') { i++; return unary(); }
+      const a = atom();
+      if (tk[i] === '^') { i++; return op['^'](a, unary()); }
+      return a;
+    }
+    function atom() {
+      const t = tk[i++];
+      if (t === undefined) throw 0;
+      if (t === '(') { const a = expr(); eat(')'); return a; }
+      if (/^[\d.]/.test(t)) { const k = parseFloat(t); return () => k; }
+      if (t === v) return n => n;
+      if (t === fn) { eat('('); const a = expr(); eat(')'); return (n, c) => c(a(n, c)); }
+      if (Object.prototype.hasOwnProperty.call(FUN, t)) {
+        const g = FUN[t], args = [];
+        eat('('); args.push(expr());
+        while (tk[i] === ',') { i++; args.push(expr()); }
+        eat(')');
+        return (n, c) => g.apply(null, args.map(a => a(n, c)));
+      }
+      throw 0;
+    }
+    try {
+      const run = expr();
+      if (i !== tk.length) return null;
+      return { fn, v, run, key: fn + '(' + v + ')=' + tk.join(' ') };
+    } catch (e) { return null; }
+  }
+
+  /* ---------- who calls whom: every value is worked out once, so this always ends ---------- */
+
+  function analyse(rule, start, stop) {
+    const info = new Map();
+    function visit(n, d) {
+      let r = info.get(n);
+      if (r) { if (r.open) r.inf = true; return r; }
+      r = { n, sub: [], val: n, calls: 1, leaves: 1, h: 0, inf: false, open: false };
+      info.set(n, r);
+      if (n < stop) return r;
+      if (d > 300 || info.size > 4000) { r.inf = true; return r; }
+      r.open = true;
+      const val = rule.run(n, a => {
+        if (!Number.isFinite(a)) { r.inf = true; return NaN; }
+        const c = visit(Math.floor(a + 1e-9) + 0, d + 1);
+        r.sub.push(c);
+        if (c.inf) { r.inf = true; return NaN; }
+        return c.val;
+      });
+      r.open = false;
+      r.val = r.inf ? NaN : val;
+      if (!r.inf && r.sub.length) total(r);
+      return r;
+    }
+    return visit(start, 0);
+  }
+
+  function total(t) {
+    t.leaves = 0; t.calls = 1; t.h = 0;
+    for (const c of t.sub) { t.leaves += c.leaves; t.calls += c.calls; t.h = Math.max(t.h, c.h + 1); }
+  }
+
+  function unfold(r, d, depth, mem, seen) {
+    const t = { n: r.n, sub: [], leaves: 1, calls: 1, h: 0, rep: false, cut: false };
+    if (r.inf) {
+      if (d >= depth || !r.sub.length) { t.cut = true; return t; }
+    } else if (r.sub.length) {
+      if (mem) {
+        if (seen.has(r.n)) { t.rep = true; return t; }
+        seen.add(r.n);
+      }
+      if (d >= depth && r.leaves > 24) return t;
+    }
+    for (const c of r.sub) t.sub.push(unfold(c, d + 1, depth, mem, seen));
+    if (t.sub.length) total(t);
+    return t;
+  }
+
+  function endlessTree(root, mem) {
+    let best = unfold(root, 0, 1, mem, new Set());
+    for (let depth = 2; depth <= 7; depth++) {
+      const t = unfold(root, 0, depth, mem, new Set());
+      if (t.leaves > 24) break;
+      best = t;
+    }
+    return best;
+  }
+
+  /* ---------- colour by n ---------- */
+
+  const BG = [5, 6, 10];
+  const PAL = ['#9aa4c4', '#ffd34d', '#ff8f4a', '#ff5470', '#f06bd8', '#a77bff', '#5b8cff', '#35c9ff', '#2fe0a8', '#a4e04a']
+    .map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const baseCache = new Map(), colCache = new Map();
+  function base(n) {
+    let b = baseCache.get(n);
+    if (!b) {
+      const p = PAL[mod(n, 10)] || PAL[0], k = mod(Math.floor(n / 10), 3);
+      b = k === 1 ? p.map(v => mix(v, 255, .45)) : k === 2 ? p.map(v => mix(v, 0, .36)) : p;
+      baseCache.set(n, b);
+    }
+    return b;
+  }
+  function col(n, k) {
+    const q = Math.round(unit(k) * 20), key = n + ':' + q;
+    let c = colCache.get(key);
+    if (!c) {
+      const b = base(n);
+      c = 'rgb(' + [0, 1, 2].map(i => Math.round(mix(BG[i], b[i], q / 20))).join(',') + ')';
+      colCache.set(key, c);
+    }
+    return c;
+  }
+
+  /* ---------- state ---------- */
+
+  const S = { rule: parse(ruleEl.value), n: 7, stop: 2, mem: false };
+  let W = 0, H = 0, dpr = 1;
+  let nodes = [], bits = [], full = true, curve = true, tEnd = 0, raf = 0, last = 0;
+  let cnt = { c0: 0, c1: 0, t0: 0, t1: 1, live: true, inf: false, hold: false, tb: 0, v: 0 };
+  let ptr = null, ptrTimer = 0;
+  const hv = { node: null, n: null, a: 0 };
+
+  /* ---------- layout ---------- */
+
+  function layout(src) {
+    const padTop = 40, padBottom = 34, rows = src.h + 1;
+    const rowH = rows > 1 ? Math.max(2, Math.min(128, (H - padTop - padBottom) / (rows - 1))) : 0;
+    const width = Math.min(W - 32, 118 * src.leaves), left = (W - width) / 2;
+    const rMax = Math.min(32, rows > 1 ? rowH * .36 : 32);
+    curve = rowH >= 26;
+    const make = (s, p, ci, l, w, d) => {
+      const a = {
+        s, n: s.n, p, ci, l, w, d, kids: [], rep: !!s.rep, cut: !!s.cut,
+        tx: l + w / 2, ty: padTop + d * rowH, tr: Math.max(1.1, Math.min(w * .43, rMax)),
+        x: 0, y: 0, r: 0, ra: 0, ra0: 0, rt: 0, on: false, from: null, t0: 0, dur: 1, rank: 0, o: null, m: null
+      };
+      if (p) p.kids.push(a);
+      return a;
+    };
+    for (let minW = 3; ; minW *= 1.5) {
+      full = true;
+      const out = [make(src, null, 0, left, width, 0)];
+      for (let i = 0; i < out.length && out.length <= NODE_LIMIT; i++) {
+        const a = out[i], sub = a.s.sub, k = sub.length;
+        if (!k) continue;
+        if (k > 1 && a.w / k < minW) {
+          full = false;
+          let b = 0;
+          for (let j = 1; j < k; j++) if (sub[j].h > sub[b].h) b = j;
+          out.push(make(sub[b], a, b, a.l, a.w, a.d + 1));
+        } else {
+          let l = a.l;
+          for (let j = 0; j < k; j++) {
+            const w = a.w * sub[j].leaves / a.s.leaves;
+            if (k > 1 && w < minW * .4) full = false;
+            else out.push(make(sub[j], a, j, l, w, a.d + 1));
+            l += w;
+          }
+        }
+      }
+      if (out.length <= NODE_LIMIT) return out;
+    }
+  }
+
+  /* ---------- moving from one tree to the next ---------- */
+
+  function snap(o) {
+    return { n: o.n, x: o.x, y: o.y, r: o.r, ra: o.ra, cut: o.cut, px: o.p ? o.p.x : o.x, py: o.p ? o.p.y : o.y, edge: !!(o.p && o.p.on) };
+  }
+
+  function go(kind) {
+    const now = performance.now(), resize = kind === 'resize', calm = calmQuery.matches;
+    update(now);
+    const root = analyse(S.rule, S.n, S.stop);
+    const src = root.inf ? endlessTree(root, S.mem) : S.mem ? unfold(root, 0, Infinity, true, new Set()) : root;
+    const old = nodes, oldFull = full, oldCurve = curve;
+    const list = layout(src);
+    const live = o => o.from !== null || now >= o.t0;
+
+    let any = false;
+    if (old.length) {
+      let a = old[0], b = list[0];
+      if (a.n !== b.n) {
+        const inNew = kind === 'n' && list.find(k => k.n === a.n && !k.rep && !k.cut);
+        const inOld = kind === 'n' && !inNew && old.find(k => k.n === b.n && !k.rep && !k.cut);
+        if (inNew) b = inNew; else if (inOld) a = inOld; else a = null;
+      }
+      const todo = a ? [[a, b]] : [];
+      while (todo.length) {
+        const [o, nn] = todo.pop();
+        if (!resize && !live(o)) continue;
+        o.m = nn; nn.o = o; any = true;
+        for (const c of nn.kids) {
+          const k = o.kids.find(q => q.ci === c.ci && q.n === c.n);
+          if (k) todo.push([k, c]);
+        }
+      }
+    }
+
+    const rows = src.h + 1;
+    let glide = now, gDur = 450, grow = now + (any ? 120 : 0), dur = 420;
+    let lvl = any ? Math.min(120, 900 / rows) : Math.min(190, 1500 / rows);
+
+    if (!resize) {
+      for (const b of bits) if (b.t0 > now) b.t0 = now;
+      if (kind === 'mem' && S.mem && !calm) {
+        const found = [];
+        let idx = -1, lastP = null;
+        const walk = o => {
+          if (!o.m) {
+            if (live(o)) {
+              if (o.p !== lastP || idx < 0) { idx++; lastP = o.p; }
+              found.push([o, idx]);
+            }
+            return;
+          }
+          for (const k of o.kids) walk(k);
+        };
+        if (old.length) walk(old[0]);
+        const gap = Math.min(110, 700 / (idx + 1));
+        for (const [o, i] of found) {
+          const group = [], q = [o];
+          for (let j = 0; j < q.length; j++) {
+            if (!live(q[j])) continue;
+            group.push(snap(q[j]));
+            for (const k of q[j].kids) q.push(k);
+          }
+          const t0 = now + 120 + i * gap;
+          bits.push({ list: group, t0, fall: true, curve: oldCurve, ox: o.x, oy: o.y, dir: o.p && o.x < o.p.x ? -1 : 1 });
+          if (o.p && o.p.m) o.p.m.rt = t0;
+        }
+        if (found.length) glide = now + 120 + idx * gap + 380;
+        gDur = 700; grow = glide + 250; lvl = Math.min(60, 600 / rows); dur = 300;
+      } else {
+        const gone = old.filter(o => !o.m && live(o));
+        if (gone.length) bits.push({ list: gone.map(snap), t0: now, fall: false, curve: oldCurve, ox: 0, oy: 0, dir: 1 });
+        if (kind === 'mem') { gDur = 600; grow = now + 300; lvl = Math.min(150, 1100 / rows); }
+      }
+    }
+
+    let birth = now, end = now + 1;
+    for (const a of list) {
+      const o = a.o;
+      if (o) {
+        if (resize) {
+          a.from = o.from; a.t0 = o.t0; a.dur = o.dur; a.ra0 = o.ra0; a.rt = o.rt;
+        } else {
+          a.from = { x: o.x, y: o.y, r: o.r }; a.t0 = glide; a.dur = gDur; a.ra0 = o.ra;
+          if (!a.rt) a.rt = now;
+        }
+      } else {
+        a.rank = a.p ? (a.p.o ? 0 : a.p.rank + 1) : 0;
+        a.t0 = resize ? now - 1000 : grow + a.rank * lvl;
+        a.dur = dur; a.ra0 = a.rep ? 1 : 0; a.rt = now;
+        birth = Math.max(birth, a.t0);
+      }
+      if (calm) { a.t0 = now - 2; a.dur = 1; a.rt = now - 1000; birth = now; }
+      end = Math.max(end, a.t0 + a.dur, a.rt + 240);
+    }
+    for (const a of list) a.o = null;
+    for (const b of bits) end = Math.max(end, b.t0 + (b.fall ? 1000 : 240));
+    nodes = list;
+    tEnd = resize ? Math.max(tEnd, end) : end;
+
+    if (resize) cnt.live = cnt.live && full;
+    else cnt = {
+      c0: Number.isFinite(cnt.v) ? cnt.v : 0,
+      c1: root.inf ? list.length : src.calls,
+      t0: now, t1: Math.max(now + 1, glide > now ? glide : birth),
+      live: full && oldFull, inf: root.inf, hold: root.inf && cnt.v === Infinity, tb: birth + (calm ? 0 : dur), v: cnt.v
+    };
+    if (root.inf) tEnd = Math.max(tEnd, cnt.tb + 1);
+    cv.setAttribute('aria-label', S.rule.fn + '(' + S.n + '): ' + (root.inf ? 'endless' : src.calls + ' calls'));
+    kick();
+  }
+
+  function update(now) {
+    for (const a of nodes) {
+      const p = unit((now - a.t0) / a.dur);
+      if (a.from) {
+        const e = inOut(p);
+        a.x = mix(a.from.x, a.tx, e); a.y = mix(a.from.y, a.ty, e); a.r = mix(a.from.r, a.tr, e); a.on = true;
+      } else {
+        const x = a.p ? a.p.x : a.tx, y = a.p ? a.p.y : a.ty;
+        if (now < a.t0) { a.x = x; a.y = y; a.r = 0; a.on = false; }
+        else {
+          const e = 1 - Math.pow(1 - p, 3);
+          a.x = mix(x, a.tx, e); a.y = mix(y, a.ty, e); a.r = Math.max(0, a.tr * back(p)); a.on = true;
+        }
+      }
+      a.ra = mix(a.ra0, a.rep ? 1 : 0, unit((now - a.rt) / 220));
+    }
+  }
+
+  /* ---------- count ---------- */
+
+  let shown = '';
+  function showCount(now) {
+    let v;
+    if (cnt.inf && (cnt.hold || now >= cnt.tb)) v = Infinity;
+    else if (cnt.live) {
+      v = 0;
+      for (const a of nodes) if (a.on) v++;
+      for (const b of bits) if (b.fall && now < b.t0) v += b.list.length;
+    } else v = mix(cnt.c0, cnt.c1, inOut(unit((now - cnt.t0) / (cnt.t1 - cnt.t0))));
+    if (v !== Infinity && !cnt.live && now >= cnt.t1) v = cnt.c1;
+    cnt.v = v;
+
+    let text, exp = '', len;
+    if (v === Infinity) { text = '\u221e'; len = 1; }
+    else if (v < 1e12) { text = Math.round(v).toLocaleString('en-US'); len = text.length; }
+    else {
+      let e = Math.floor(Math.log10(v)), m = (v / Math.pow(10, e)).toFixed(1);
+      if (m === '10.0') { m = '1.0'; e++; }
+      text = m + '\u00d710'; exp = String(e); len = text.length + exp.length * .62;
+    }
+    const key = text + '^' + exp + '@' + countEl.clientWidth;
+    if (key === shown) return;
+    shown = key;
+    numEl.textContent = text;
+    if (exp) { const s = document.createElement('sup'); s.textContent = exp; numEl.appendChild(s); }
+    numEl.className = v === Infinity ? 'inf' : '';
+    numEl.style.fontSize = (v === Infinity ? 84 : clamp((countEl.clientWidth - 92) / (len * .61), 26, TOP)) + 'px';
+    wordEl.textContent = text === '1' ? 'call' : 'calls';
+  }
+
+  /* ---------- drawing ---------- */
+
+  const widths = new Map();
+  function width26(t) {
+    let w = widths.get(t);
+    if (w === undefined) { ctx.font = '700 26px ' + MONO; w = ctx.measureText(t).width; widths.set(t, w); }
+    return w;
+  }
+  const name = n => Math.abs(n) < 1e6 ? String(n).replace('-', '\u2212') : n.toExponential(0).replace('e+', 'e');
+  const need = t => Math.hypot(width26(t) / 2, 9.4) + 1.5;
+
+  const edges = new Map(), dots = new Map(), rings = [], texts = [];
+  const pt = [0, 0];
+  function turn(T, x, y) {
+    if (!T) { pt[0] = x; pt[1] = y; return; }
+    const u = x - T.ox, v = y - T.oy;
+    pt[0] = T.ox + T.dx + u * T.c - v * T.s;
+    pt[1] = T.oy + T.dy + u * T.s + v * T.c;
+  }
+
+  function put(o, px, py, edge, k, bend, T, grown) {
+    const same = o.n === hv.n;
+    if (!same) k *= 1 - .76 * hv.a;
+    const r = same ? o.r * (1 + .1 * hv.a) : o.r;
+    if (edge) {
+      const lw = clamp(Math.round(r * .32) / 2, 1, 4);
+      const key = col(o.n, k * .62) + '|' + lw + '|' + (bend ? 1 : 0);
+      let e = edges.get(key);
+      if (!e) { e = []; edges.set(key, e); }
+      const my = (py + o.y) / 2;
+      turn(T, px, py); e.push(pt[0], pt[1]);
+      if (bend) { turn(T, px, my); e.push(pt[0], pt[1]); turn(T, o.x, my); e.push(pt[0], pt[1]); }
+      turn(T, o.x, o.y); e.push(pt[0], pt[1]);
+    }
+    if (r < 1.3 && !o.cut) return;
+    turn(T, o.x, o.y);
+    const x = pt[0], y = pt[1], ang = T ? T.ang : 0;
+    if (o.cut) {
+      const s = clamp(r * 1.7, 30, 60);
+      rings.push([x, y, s * .46, 'rgb(5,6,10)', null, 0]);
+      texts.push(['\u221e', x, y + s * .3, s, col(o.n, k * grown), ang, SANS, x, y]);
+      return;
+    }
+    const c = col(o.n, k);
+    if (o.ra > .01) rings.push([x, y, r - 1.2, col(o.n, k * mix(1, .14, o.ra)), c, clamp(r * .15, 1, 4)]);
+    else {
+      let d = dots.get(c);
+      if (!d) { d = []; dots.set(c, d); }
+      d.push(x, y, r);
+    }
+    if (r > 13) {
+      const t = name(o.n), nd = need(t);
+      if (r >= nd) {
+        const s = Math.max(26, Math.min(26 * r / nd, r * 1.1));
+        texts.push([t, x, y + s * .355, s, o.ra > .5 ? c : 'rgb(5,6,10)', ang, MONO, x, y]);
+      }
+    }
+  }
+
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    edges.clear(); dots.clear(); rings.length = 0; texts.length = 0;
+
+    for (const b of bits) {
+      const t = (now - b.t0) / 1000;
+      let T = null, k = 1;
+      if (b.fall) {
+        if (t > 0) {
+          const ang = b.dir * .5 * t * t;
+          T = { ox: b.ox, oy: b.oy, dx: b.dir * 46 * t, dy: 1250 * t * t, c: Math.cos(ang), s: Math.sin(ang), ang };
+        }
+      } else k = 1 - unit(t / .22);
+      for (const o of b.list) put(o, o.px, o.py, o.edge, k, b.curve, T, 1);
+    }
+    for (const a of nodes) {
+      if (!a.on) continue;
+      put(a, a.p ? a.p.x : 0, a.p ? a.p.y : 0, !!(a.p && a.p.on), 1, curve, null, unit(a.r / a.tr));
+    }
+
+    for (const [key, e] of edges) {
+      const [c, lw, bend] = key.split('|');
+      ctx.strokeStyle = c; ctx.lineWidth = +lw;
+      ctx.beginPath();
+      if (bend === '1') for (let i = 0; i < e.length; i += 8) { ctx.moveTo(e[i], e[i + 1]); ctx.bezierCurveTo(e[i + 2], e[i + 3], e[i + 4], e[i + 5], e[i + 6], e[i + 7]); }
+      else for (let i = 0; i < e.length; i += 4) { ctx.moveTo(e[i], e[i + 1]); ctx.lineTo(e[i + 2], e[i + 3]); }
+      ctx.stroke();
+    }
+    for (const [c, d] of dots) {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      for (let i = 0; i < d.length; i += 3) { ctx.moveTo(d[i] + d[i + 2], d[i + 1]); ctx.arc(d[i], d[i + 1], d[i + 2], 0, 6.2832); }
+      ctx.fill();
+    }
+    for (const g of rings) {
+      ctx.beginPath(); ctx.arc(g[0], g[1], Math.max(0, g[2]), 0, 6.2832);
+      ctx.fillStyle = g[3]; ctx.fill();
+      if (g[4]) { ctx.strokeStyle = g[4]; ctx.lineWidth = g[5]; ctx.stroke(); }
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    for (const t of texts) {
+      ctx.font = '700 ' + t[3].toFixed(1) + 'px ' + t[6];
+      ctx.fillStyle = t[4];
+      if (t[5]) {
+        ctx.save(); ctx.translate(t[7], t[8]); ctx.rotate(t[5]); ctx.fillText(t[0], 0, t[2] - t[8]); ctx.restore();
+      } else ctx.fillText(t[0], t[1], t[2]);
+    }
+
+    const h = hv.node;
+    if (h && (h.cut || h.r < 13 || h.r < need(name(h.n)))) {
+      const text = S.rule.fn + '(' + name(h.n) + ')';
+      ctx.font = '700 32px ' + MONO;
+      const w = ctx.measureText(text).width + 32, hh = 54, lift = ptr && ptr.touch ? 46 : 14;
+      const x = clamp(h.x - w / 2, 4, Math.max(4, W - w - 4));
+      let y = h.y - h.r - lift - hh;
+      if (y < 4) y = h.y + h.r + lift;
+      y = clamp(y, 4, Math.max(4, H - hh - 4));
+      ctx.globalAlpha = unit(hv.a * 1.4);
+      ctx.beginPath();
+      const q = 14;
+      ctx.moveTo(x + q, y); ctx.arcTo(x + w, y, x + w, y + hh, q); ctx.arcTo(x + w, y + hh, x, y + hh, q);
+      ctx.arcTo(x, y + hh, x, y, q); ctx.arcTo(x, y, x + w, y, q); ctx.closePath();
+      ctx.fillStyle = 'rgb(5,6,10)'; ctx.fill();
+      ctx.strokeStyle = col(h.n, 1); ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = col(h.n, 1); ctx.fillText(text, x + w / 2, y + hh / 2 + 11);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function pick() {
+    if (!ptr) return null;
+    let best = null, bd = Infinity;
+    for (const a of nodes) {
+      if (!a.on) continue;
+      const d = Math.hypot(a.x - ptr.x, a.y - ptr.y);
+      if (d < bd && d <= Math.max(a.r + 6, ptr.touch ? 32 : 18)) { bd = d; best = a; }
+    }
+    return best;
+  }
+
+  function paint() {
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    update(now);
+    bits = bits.filter(b => now < b.t0 + (b.fall ? 1000 : 220));
+    hv.node = pick();
+    if (hv.node) hv.n = hv.node.n;
+    const goal = hv.node ? 1 : 0;
+    hv.a += (goal - hv.a) * (1 - Math.exp(-dt * 16));
+    if (Math.abs(goal - hv.a) < .01) { hv.a = goal; if (!goal) hv.n = null; }
+    draw(now);
+    showCount(now);
+    return now < tEnd || bits.length > 0 || hv.a !== goal;
+  }
+  function kick() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (paint()) kick(); });
+  }
+
+  /* ---------- size ---------- */
+
+  function fitRule() {
+    ruleEl.style.fontSize = clamp((ruleEl.clientWidth - 42) / (Math.max(1, ruleEl.value.length) * .615), 26, 38) + 'px';
+  }
+  function resize() {
+    const b = stage.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
+    const d = clamp(window.devicePixelRatio || 1, 1, 2.5);
+    if (w < 40 || h < 40 || (w === W && h === H && d === dpr)) return false;
+    W = w; H = h; dpr = d;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    fitRule();
+    return true;
+  }
+  function onResize() {
+    if (!resize()) return;
+    go(nodes.length ? 'resize' : 'start');
+    if (paint()) kick();
+  }
+
+  /* ---------- controls ---------- */
+
+  let timer = 0;
+  function commit() {
+    clearTimeout(timer);
+    const r = parse(ruleEl.value);
+    main.classList.toggle('bad', !r);
+    ruleEl.setAttribute('aria-invalid', r ? 'false' : 'true');
+    if (r && r.key !== S.rule.key) {
+      S.rule = r;
+      $('var').textContent = r.v;
+      go('rule');
+    }
+  }
+  ruleEl.addEventListener('input', () => { fitRule(); clearTimeout(timer); timer = setTimeout(commit, 280); });
+  ruleEl.addEventListener('change', commit);
+  ruleEl.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    commit();
+    if (window.matchMedia('(pointer: coarse)').matches) ruleEl.blur();
+  });
+
+  const MAX = 64;
+  function labels() {
+    $('nVal').textContent = S.n;
+    $('nVal').style.color = col(S.n, 1);
+    $('sVal').textContent = S.stop;
+    $('nDown').classList.toggle('end', S.n === 0);
+    $('nUp').classList.toggle('end', S.n === MAX);
+    $('sDown').classList.toggle('end', S.stop === 0);
+    $('sUp').classList.toggle('end', S.stop === MAX);
+  }
+  function step(what, by) {
+    const v = clamp(S[what] + by, 0, MAX);
+    if (v === S[what]) return;
+    S[what] = v;
+    labels();
+    go(what);
+  }
+  function hold(id, what, by) {
+    const b = $(id);
+    let t = 0;
+    const end = () => { clearTimeout(t); t = 0; };
+    const again = () => { step(what, by); t = setTimeout(again, 120); };
+    b.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      end();
+      step(what, by);
+      t = setTimeout(again, 430);
+    });
+    for (const k of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) b.addEventListener(k, end);
+    window.addEventListener('blur', end);
+    b.addEventListener('click', e => { if (e.detail === 0) step(what, by); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  hold('nDown', 'n', -1); hold('nUp', 'n', 1);
+  hold('sDown', 'stop', -1); hold('sUp', 'stop', 1);
+
+  $('mem').addEventListener('click', () => {
+    S.mem = !S.mem;
+    $('mem').setAttribute('aria-checked', String(S.mem));
+    go('mem');
+  });
+
+  /* ---------- pointer on the tree ---------- */
+
+  function point(e) {
+    clearTimeout(ptrTimer);
+    const b = cv.getBoundingClientRect();
+    ptr = { x: e.clientX - b.left, y: e.clientY - b.top, touch: e.pointerType === 'touch' };
+    kick();
+  }
+  function leave(e) {
+    clearTimeout(ptrTimer);
+    if (e.pointerType === 'touch') ptrTimer = setTimeout(() => { ptr = null; kick(); }, 900);
+    else { ptr = null; kick(); }
+  }
+  cv.addEventListener('pointerdown', point);
+  cv.addEventListener('pointermove', point);
+  cv.addEventListener('pointerleave', leave);
+  cv.addEventListener('pointercancel', leave);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- start ---------- */
+
+  labels();
+  onResize();
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
+  window.addEventListener('resize', onResize);
+  if (document.fonts && document.fonts.ready) {
+    const again = () => { widths.clear(); shown = ''; fitRule(); kick(); };
+    document.fonts.ready.then(again);
+    Promise.all([document.fonts.load('700 26px "Kit Mono"'), document.fonts.load('700 26px "Kit Sans"')]).then(again, () => {});
+  }
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    ruleEl.focus({ preventScroll: true });
+    ruleEl.setSelectionRange(ruleEl.value.length, ruleEl.value.length);
+  }
+})();
+</script>
+</body>
+</html>

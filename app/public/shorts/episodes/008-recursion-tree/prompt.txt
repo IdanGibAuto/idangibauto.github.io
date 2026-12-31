@@ -1,0 +1,1 @@
+I type a rule, its call tree grows down. Start: f(n) = f(n-1) + f(n-2), n=7, stop below 2. Color by n. Remember switch: repeats' branches fall off. Count calls. Endless? Stop at ∞.
