@@ -1,5 +1,16 @@
 [
   {
+    "number": "008",
+    "title": "Recursion call tree",
+    "kind": "Tool",
+    "folder": "008-recursion-tree",
+    "thumb": "thumb.jpg",
+    "width": 1000,
+    "height": 770,
+    "hint": "Type your own rule, change n, then flip the Remember switch.",
+    "about": "Made with one prompt. Each circle is one call, colored by its n. Remember keeps every answer, so a repeated call needs no branches of its own. A rule that never ends stops at ∞."
+  },
+  {
     "number": "006",
     "title": "Regex state graph",
     "kind": "Tool",
