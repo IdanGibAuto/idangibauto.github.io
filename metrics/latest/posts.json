@@ -1,10 +1,25 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "note": "Each channel's last posts and how people reacted. Visits from the links are in toprefs-7d.json under ref names like \"bluesky\".",
   "bluesky": {
     "profile": "https://bsky.app/profile/idangibauto.bsky.social",
     "followers": 45,
     "posts": [
+      {
+        "date": "2026-12-30T15:05:15.025Z",
+        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5vgxzbokf2y",
+        "first_line": "Nobody is touching this screen.",
+        "tags": [
+          "#creativecoding",
+          "#webdev"
+        ],
+        "kind": "video",
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      },
       {
         "date": "2026-12-29T15:05:08.515Z",
         "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n5swivncz62h",
@@ -289,21 +304,6 @@
         "replies": 0,
         "quotes": 0,
         "bookmarks": 0
-      },
-      {
-        "date": "2026-12-11T15:05:46.751Z",
-        "url": "https://bsky.app/profile/idangibauto.bsky.social/post/3n4fo5hriny2j",
-        "first_line": "Tap the seal and it snows.",
-        "tags": [
-          "#webdev",
-          "#css"
-        ],
-        "kind": "video",
-        "likes": 0,
-        "reposts": 0,
-        "replies": 0,
-        "quotes": 0,
-        "bookmarks": 0
       }
     ]
   },
@@ -320,7 +320,7 @@
           "webdev",
           "showdev"
         ],
-        "views": 0,
+        "views": 10,
         "reactions": 0,
         "comments": 0
       },

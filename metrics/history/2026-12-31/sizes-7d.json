@@ -1,0 +1,30 @@
+{
+  "stats": [
+    {
+      "id": "phone",
+      "name": "",
+      "count": 6
+    },
+    {
+      "id": "tablet",
+      "name": "",
+      "count": 9
+    },
+    {
+      "id": "desktop",
+      "name": "",
+      "count": 44
+    },
+    {
+      "id": "desktophd",
+      "name": "",
+      "count": 3
+    },
+    {
+      "id": "unknown",
+      "name": "",
+      "count": 0
+    }
+  ],
+  "more": false
+}

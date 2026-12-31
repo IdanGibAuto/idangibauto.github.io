@@ -1,0 +1,88 @@
+{
+  "stats": [
+    {
+      "id": "html-classic.itch.zone",
+      "name": "html-classic.itch.zone",
+      "count": 17,
+      "ref_scheme": "h"
+    },
+    {
+      "name": "",
+      "count": 16,
+      "ref_scheme": "o"
+    },
+    {
+      "id": "itch.io",
+      "name": "itch.io",
+      "count": 4,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "foundplay.io",
+      "name": "foundplay.io",
+      "count": 4,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "kfmw",
+      "name": "kfmw",
+      "count": 3,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "swissmiss",
+      "name": "swissmiss",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "pointlesssites",
+      "name": "pointlesssites",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "korben",
+      "name": "korben",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "langweiledich",
+      "name": "langweiledich",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "addictinggames",
+      "name": "addictinggames",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "armorgames",
+      "name": "armorgames",
+      "count": 2,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "bing.com",
+      "name": "bing.com",
+      "count": 1,
+      "ref_scheme": "h"
+    },
+    {
+      "id": "bluesky",
+      "name": "bluesky",
+      "count": 1,
+      "ref_scheme": "c"
+    },
+    {
+      "id": "foundplay",
+      "name": "foundplay",
+      "count": 1,
+      "ref_scheme": "c"
+    }
+  ],
+  "more": false
+}
