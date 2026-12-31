@@ -17,6 +17,7 @@
     "kind": "Tool",
     "folder": "006-regex-state-graph",
     "thumb": "thumb.jpg",
+    "short": "https://www.youtube.com/shorts/CV3LZoVu_Fw",
     "width": 1000,
     "height": 770,
     "hint": "Type a regex and a word, then press play. Or click the graph to move the marble one letter at a time.",
