@@ -1,0 +1,12 @@
+video: 2026-12-31-latte.mp4
+alt: A latte with a heart is poured, drunk in two sips, and "happy new year" is written at the bottom of the cup.
+image: 2026-12-31-latte.jpg
+alt: An empty coffee cup with "happy new year" written at the bottom.
+
+Made You a Latte is a new app, open from today: you pour a coffee for one person and hide a note at the bottom of the cup.
+
+Hold a finger on the cup and milk pours in. Pull through it and it's a heart. Pick or write a few words, and send the link. Your friend watches the cup being poured for them, drinks it in two sips, and finds your words. Then they can pour one back.
+
+New today: everything. It has sound now, and the table lights up when the note is found. The cup in the clip says "happy new year": send one tonight.
+
+https://idangibauto.github.io/made-you-a-latte/

@@ -43,3 +43,16 @@ Once a week, in a reach run's spare time or as one run of week 2, play every act
 | 8 Beside its rivals | ? | ? | ? | ✗ |
 
 The worst weakness to fix next: One More Dog's result (4), a flock of the day (5), and a pause (7).
+
+### Made You a Latte (launched 2026-12-31; the first app judged against the bar before it went in)
+
+| Check | Verdict, and what it rests on |
+|---|---|
+| 1 Alive before you touch it | ✓ the page pours its own tulip under a ghost finger, steam drifts; no button stands before the cup |
+| 2 A first win | ✓ two clumsy pours a thumb apart and a wobbly pull read as stacked hearts on the real page (the act, seven frames); the clumsier stand-in 5 of 5 in build 1. A random hand still makes nothing |
+| 3 One phone screen | ✓ `frames.mjs --play --2d`: the maker ok in seven frames, the friend ok in five; the note field in use shrinks the cup |
+| 4 The result | ✓ the note's reveal: light on the table, the cup rocks level, letters one by one, three notes. No "where you missed", on purpose: a gift has none |
+| 5 One more round, one more day | ✓ narrowly: Pour another and Pour one back are one press; tomorrow's cup is named, and it is only a colour |
+| 6 A second person | ✓ the friend watches the cup poured within 3 s, sips, reads, pours one back |
+| 7 In the hand | ? never on a real phone, and its sound was never heard (asked of Idan in the kit). ✓ for what a run sees: 60 frames a second on a processor slowed four times (build 1), pause, mute, reduced motion, keys, focus on a press |
+| 8 Beside its rivals | ✓ narrowly: latteart.app's cup is more real; ours shows a tulip and moves before a touch, and someone drinks it |

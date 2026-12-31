@@ -1,0 +1,12 @@
+video: 2026-12-31-latte.mp4
+alt: A cup of coffee on a blue saucer, seen from above. Milk pours in by itself and is pulled into a heart. The level drops in two sips, leaving rings of foam, and at the bottom of the empty cup, in coffee-brown handwriting: happy new year.
+image: 2026-12-31-latte.jpg
+alt: An empty coffee cup on a blue saucer, seen from above, with rings of foam on its wall and "happy new year" written at the bottom.
+
+Drink it. There's something at the bottom.
+
+Pour a latte with one finger, pull through the milk for a heart, hide a few words under it, send the link. Your friend sips it down to find them.
+
+https://idangibauto.github.io/made-you-a-latte/
+
+#coffee #latteart #creativecoding

@@ -141,15 +141,16 @@ One good day here is worth more than every list above.
 | r/ClaudeAI | Second-hand, 2026-11-09: wants projects built with Claude, free to try; the poster needs 100+ karma | later: the same |
 | r/webdev, Showoff Saturday | Kit #54, asked twice, no answer and no visit | no: dropped 2026-12-23 |
 
-## Made You a Latte (chosen 2026-12-28, not built yet)
+## Made You a Latte (launched 2026-12-31)
 
-Its doors, decided with the app (`briefs/made-you-a-latte.md`). Every row waits for the launch, and none is moved before the app passes `QUALITY.md`.
+Its doors, decided with the app (`briefs/made-you-a-latte.md`).
 
 | Place | Why | Status |
 |---|---|---|
-| itch.io page | Every game gets one within three days of launch | after launch: kit on launch day |
-| AI Browser Game Jam 6 | See "Crowds" | after launch: the same kit |
-| X, one clip by Idan | Its ten seconds read with no words: a dark cup, milk blooms, a tulip, the cup drains, the note | after launch: the same sitting |
+| itch.io page | Every game gets one within three days of launch | **kit sent 2026-12-31** (`needs-idan`, "itch.io page for Made You a Latte, and its entry in AI Browser Game Jam 6") |
+| AI Browser Game Jam 6 | See "Crowds"; 1,922 joined and 1,709 entries on 2026-12-31; closes 2027-01-04 04:00 UTC | **kit sent 2026-12-31**, the same issue |
+| X, one clip by Idan | Its ten seconds read with no words: a heart is poured, the cup drains, the note | **kit sent 2026-12-31**, the same issue |
+| The AI-game lists (Foundplay, VibeGamer and the `next` rows above) | A listing is a handful of plays; worth a link that fills the form in | open: the first reach run after launch |
 | Y8, cooking and caring | A coffee shop game of 2008 shows 505,200 plays, a latte-art dress-up of 2019 shows 35,400 (seen by a helper, 2026-12-28). A portal's copy has no link to send and no typed note: the words come from a list | after Idan's yes or no on Y8's script (#86) and Fuzz Cut's answer there |
 | Armor Games, Addicting Games | They take a game as it is (`STRATEGY.md` 28) | after their answer on Fuzz Cut |
 | Five more languages | Its words go in one file; "latte" is the same word in all five | week 2 |
