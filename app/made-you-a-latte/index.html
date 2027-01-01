@@ -3,12 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- The words are in src/words/en.ts (head): change them there too. -->
-    <title>Made You a Latte: pour a latte for someone and hide a note in it</title>
+    <!-- Written by scripts/lang-pages.mjs from src/words/en.ts: change it there. -->
+    <title>Made You a Latte: a latte art game you pour for someone</title>
     <meta name="description" content="Hold your finger on the cup and milk pours. Pull through it and it’s a heart. Put a few words at the bottom of the cup and send it as a link. Free, nothing to install." />
     <link rel="canonical" href="https://idangibauto.github.io/made-you-a-latte/" />
+    <link rel="alternate" hreflang="en" href="https://idangibauto.github.io/made-you-a-latte/" />
+    <link rel="alternate" hreflang="es" href="https://idangibauto.github.io/made-you-a-latte/es/" />
+    <link rel="alternate" hreflang="pt" href="https://idangibauto.github.io/made-you-a-latte/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://idangibauto.github.io/made-you-a-latte/fr/" />
+    <link rel="alternate" hreflang="de" href="https://idangibauto.github.io/made-you-a-latte/de/" />
+    <link rel="alternate" hreflang="ja" href="https://idangibauto.github.io/made-you-a-latte/ja/" />
+    <link rel="alternate" hreflang="x-default" href="https://idangibauto.github.io/made-you-a-latte/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:title" content="Made You a Latte: pour a latte for someone and hide a note in it" />
+    <meta property="og:title" content="Made You a Latte: a latte art game you pour for someone" />
     <meta property="og:description" content="I made you a latte. Drink it, there’s something at the bottom." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
@@ -22,8 +29,7 @@
     <meta name="theme-color" content="#111a27" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="/src/ui/theme.css" />
     <link rel="stylesheet" href="/made-you-a-latte/src/app.css" />
-    <!-- What is after the # (the cup and its note) never reaches analytics; the tab keeps this page's own title.
-         A link to a cup marks the page before it is drawn, so a friend is never greeted as the maker. -->
+    <!-- What is after the # never reaches analytics; the tab's title stays this page's own. -->
     <script>
       window.goatcounter = { path: '/made-you-a-latte', title: 'Made You a Latte' };
       if (location.hash.length > 1) document.documentElement.setAttribute('data-cup', '');

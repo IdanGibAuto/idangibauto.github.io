@@ -1,0 +1,10 @@
+image: 2027-01-01-latte-es.jpg
+alt: An empty coffee cup on a blue saucer, seen from above, with rings of foam on its wall and "mucha suerte hoy!" handwritten at the bottom. The button under it says "Prepárale uno".
+
+"mucha suerte hoy!"
+
+That's what was under the milk. You can now pour someone a latte in Spanish, Portuguese, French, German or Japanese, and the cup opens in the language you poured it in.
+
+https://idangibauto.github.io/made-you-a-latte/es/
+
+#latteart #coffee #café

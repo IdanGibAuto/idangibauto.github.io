@@ -1,8 +1,14 @@
 // Every word of Made You a Latte, in English: one file, so a page in another language is
-// a second file of the same shape. The voice: someone who made you a coffee. Short, warm.
+// a second file of the same shape (es, pt, fr, de, ja beside this one; a page loads only its own,
+// src/pages/<lang>.tsx). The voice: someone who made you a coffee. Short, warm. words.test.ts checks
+// every language; scripts/lang-pages.mjs writes each page's <head> from `head`.
+import type { FrameWords, Lang } from '../../../src/ui';
 
 export interface Words {
-  /** What the page's <head> says (index.html must match). */
+  lang: Lang;
+  /** The page's address: a cup sent from it opens in its language. */
+  page: string;
+  /** What the page's <head> says (written into index.html by scripts/lang-pages.mjs). */
   head: { title: string; description: string; social: string; picture: string };
   heading: string;
   first: string;
@@ -53,11 +59,15 @@ export interface Words {
   /** In a portal's frame, where there is no link to send: the player drinks the cup. */
   drink: string;
   yours: string;
+  /** The header's and footer's words; English leaves them to the frame. */
+  frame?: FrameWords;
 }
 
 export const EN: Words = {
+  lang: 'en',
+  page: 'https://idangibauto.github.io/made-you-a-latte/',
   head: {
-    title: 'Made You a Latte: pour a latte for someone and hide a note in it',
+    title: 'Made You a Latte: a latte art game you pour for someone',
     description:
       'Hold your finger on the cup and milk pours. Pull through it and it’s a heart. Put a few words at the bottom of the cup and send it as a link. Free, nothing to install.',
     social: 'I made you a latte. Drink it, there’s something at the bottom.',

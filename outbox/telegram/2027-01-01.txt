@@ -1,0 +1,9 @@
+image: 2027-01-01-latte-es.jpg
+alt: An empty coffee cup with "mucha suerte hoy!" written at the bottom, on the Spanish page of Made You a Latte.
+
+Made You a Latte is the app where you pour a coffee for one person and hide a few words at the bottom of the cup. You send the link, they sip it down and find them.
+
+New today: it speaks five more languages. Spanish, Portuguese, French, German and Japanese each have their own page, and a cup you send from one of them opens in that language for your friend. A note written in Japanese or Hebrew now sits properly in the cup too.
+
+Have a friend who'd rather read Spanish? Pour them one here:
+https://idangibauto.github.io/made-you-a-latte/es/

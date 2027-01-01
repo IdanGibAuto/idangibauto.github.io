@@ -418,19 +418,30 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       const all = wrap(f.note || '♥');
-      const fs = R * (all.length > 3 ? 0.15 : all.length > 2 ? 0.18 : 0.22);
-      g.font = `700 ${fs}px Caveat, 'Gveret Levin', 'Segoe Print', 'Bradley Hand', cursive`;
+      let fs = R * (all.length > 3 ? 0.15 : all.length > 2 ? 0.18 : 0.22);
+      const face = `px Caveat, 'Gveret Levin', 'Segoe Print', 'Bradley Hand', cursive`;
+      g.font = `700 ${fs}${face}`;
+      // wide letters (Japanese, a fallback font) are made smaller until the widest line fits the cup
+      const widest = Math.max(...all.map((l) => g.measureText(l.text).width));
+      const room = R * at.s * 1.5;
+      if (widest > room) {
+        fs *= room / widest;
+        g.font = `700 ${fs}${face}`;
+      }
       let used = 0;
       const total = Array.from(shown).length;
       all.forEach((line, i) => {
-        const n = Array.from(line).length;
-        const part = Array.from(line).slice(0, Math.max(0, total - used)).join('');
-        used += n + 1;
+        const n = Array.from(line.text).length;
+        const part = Array.from(line.text).slice(0, Math.max(0, total - used)).join('');
+        used += n + line.gap;
         if (!part) return;
-        // each line is written from where the whole line will sit, so letters don't jump as they come
-        const full = g.measureText(line).width;
-        g.textAlign = 'left';
-        g.fillText(part, -full / 2, (i - (all.length - 1) / 2) * fs * 0.95);
+        // each line is written from where the whole line will sit, so letters don't jump as they come;
+        // Hebrew and Arabic are written from the right
+        const full = g.measureText(line.text).width;
+        const rtl = RTL.test(line.text);
+        g.direction = rtl ? 'rtl' : 'ltr';
+        g.textAlign = rtl ? 'right' : 'left';
+        g.fillText(part, rtl ? full / 2 : -full / 2, (i - (all.length - 1) / 2) * fs * 0.95);
       });
       g.restore();
     }
@@ -533,20 +544,6 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
     g.restore();
   }
 
-  function wrap(text: string): string[] {
-    const words = text.split(' ');
-    const lines: string[] = [];
-    let cur = '';
-    for (const w of words) {
-      if ((cur + ' ' + w).trim().length > 12 && cur) {
-        lines.push(cur);
-        cur = w;
-      } else cur = (cur + ' ' + w).trim();
-    }
-    lines.push(cur);
-    return lines;
-  }
-
   return {
     resize,
     draw,
@@ -564,4 +561,47 @@ export function createCupView(canvas: HTMLCanvasElement, opts: { dark: boolean; 
       if (W) bake();
     },
   };
+}
+
+const RTL = /[\u0590-\u08ff]/;
+/** Letters of languages that don't put spaces between words: a line of them breaks anywhere. */
+const SPACELESS = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
+const LINE = 12;
+const LINE_SPACELESS = 8;
+
+/**
+ * A note in lines that fit the bottom of a cup: at most 12 letters a line, broken at spaces;
+ * a run of Japanese or Chinese, which has no spaces, in even pieces of at most 8.
+ * `gap` is 1 where a space was dropped after the line (the reveal counts it as a letter).
+ */
+export function wrap(text: string): { text: string; gap: number }[] {
+  const lines: { text: string; gap: number }[] = [];
+  let cur = '';
+  const push = (gap: number) => {
+    if (cur) lines.push({ text: cur, gap });
+    cur = '';
+  };
+  const words = text.split(' ');
+  words.forEach((w, at) => {
+    const letters = Array.from(w);
+    if (SPACELESS.test(w) && letters.length > LINE_SPACELESS) {
+      push(1);
+      const pieces = Math.ceil(letters.length / LINE_SPACELESS);
+      const size = Math.ceil(letters.length / pieces);
+      for (let i = 0; i < pieces; i++) {
+        cur = letters.slice(i * size, (i + 1) * size).join('');
+        if (i < pieces - 1) push(0);
+      }
+      return;
+    }
+    if ((cur + ' ' + w).trim().length > LINE && cur) {
+      push(1);
+      cur = w;
+    } else cur = (cur + ' ' + w).trim();
+    void at;
+  });
+  push(0);
+  if (!lines.length) lines.push({ text: '', gap: 0 });
+  lines[lines.length - 1].gap = 0;
+  return lines;
 }

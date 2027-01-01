@@ -56,3 +56,5 @@ The worst weakness to fix next: One More Dog's result (4), a flock of the day (5
 | 6 A second person | ✓ the friend watches the cup poured within 3 s, sips, reads, pours one back |
 | 7 In the hand | ? never on a real phone, and its sound was never heard (asked of Idan in the kit). ✓ for what a run sees: 60 frames a second on a processor slowed four times (build 1), pause, mute, reduced motion, keys, focus on a press |
 | 8 Beside its rivals | ✓ narrowly: latteart.app's cup is more real; ours shows a tulip and moves before a touch, and someone drinks it |
+
+In five more languages since 2027-01-01: the maker and the friend were played on the built site in Japanese (390 × 664), German (360 × 640) and Spanish, with nothing off the screen or wider than it, and a cup keeps its sender's language. Check 7 has one more "?": nobody who speaks those languages has read them, and the Japanese page was seen only as boxes (the runner has no Japanese font).

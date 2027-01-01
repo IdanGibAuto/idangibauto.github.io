@@ -16,6 +16,11 @@ if (!app || !fs.existsSync(path.join(app, 'src/words/en.ts'))) {
   console.error('Usage, in app/: node scripts/lang-pages.mjs <app-name>');
   process.exit(1);
 }
+// A line an app's page needs in its <head> before it is drawn, in every language.
+const BEFORE_DRAWN = {
+  // A link to a cup marks the page, so a friend is never greeted as the maker.
+  'made-you-a-latte': "if (location.hash.length > 1) document.documentElement.setAttribute('data-cup', '');",
+};
 const LOCALES = { en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', de: 'de_DE', ja: 'ja_JP' };
 const name = JSON.parse(fs.readFileSync('apps.json', 'utf8')).apps.find((a) => a.slug === app).name;
 
@@ -62,7 +67,8 @@ ${alternates}
     <link rel="stylesheet" href="/${app}/src/app.css" />
     <!-- What is after the # never reaches analytics; the tab's title stays this page's own. -->
     <script>
-      window.goatcounter = { path: '${route}', title: '${name}${lang === 'en' ? '' : ` (${lang})`}' };
+      window.goatcounter = { path: '${route}', title: '${name}${lang === 'en' ? '' : ` (${lang})`}' };${BEFORE_DRAWN[app] ? `
+      ${BEFORE_DRAWN[app]}` : ''}
     </script>
     <script data-goatcounter="GOATCOUNTER_ENDPOINT" async src="//gc.zgo.at/count.js"></script>
   </head>
