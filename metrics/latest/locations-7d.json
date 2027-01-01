@@ -3,12 +3,17 @@
     {
       "id": "US",
       "name": "United States",
-      "count": 28
+      "count": 22
     },
     {
       "id": "IL",
       "name": "Israel",
-      "count": 8
+      "count": 17
+    },
+    {
+      "id": "IN",
+      "name": "India",
+      "count": 10
     },
     {
       "id": "JP",
@@ -16,18 +21,8 @@
       "count": 7
     },
     {
-      "id": "IN",
-      "name": "India",
-      "count": 6
-    },
-    {
       "id": "IT",
       "name": "Italy",
-      "count": 5
-    },
-    {
-      "id": "UA",
-      "name": "Ukraine",
       "count": 5
     },
     {
