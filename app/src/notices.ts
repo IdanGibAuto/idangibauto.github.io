@@ -217,7 +217,6 @@ export const OWN_ASSETS: Record<string, string> = {
   'public/shorts/episodes/004-falling-sand/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
   'public/shorts/episodes/006-regex-state-graph/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
   'public/shorts/episodes/008-recursion-tree/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
-  'public/shorts/episodes/009-spark-tiger/thumb.jpg': 'Screenshot of this Shorts build (the index.html beside it) running, taken with Playwright.',
   'public/shorts/logo.svg': 'The site mark on dark green, the YouTube channel\'s profile picture, drawn by hand in SVG.',
   'public/favicon.svg': 'The site mark (three apps and a new one arriving), drawn by hand in SVG; also the accounts\' profile picture (ops/assets/profile-image.svg). src/ui/Logo.tsx shows it.',
   'public/og/made-you-a-latte.jpg': 'Screenshot of Made You a Latte (a cup the page pours by itself), made with scripts/latte-cover.mjs.',

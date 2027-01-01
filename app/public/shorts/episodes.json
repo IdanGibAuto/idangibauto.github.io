@@ -1,16 +1,5 @@
 [
   {
-    "number": "009",
-    "title": "Spark tiger",
-    "kind": "Effect",
-    "folder": "009-spark-tiger",
-    "thumb": "thumb.jpg",
-    "width": 490,
-    "height": 760,
-    "hint": "It runs by itself and starts again every 6 seconds.",
-    "about": "Made with one prompt. In the video, two models got this prompt. This is the result that became a tiger."
-  },
-  {
     "number": "008",
     "title": "Recursion call tree",
     "kind": "Tool",
