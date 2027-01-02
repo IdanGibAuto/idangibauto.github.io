@@ -3,7 +3,7 @@
     {
       "id": "phone",
       "name": "",
-      "count": 6
+      "count": 0
     },
     {
       "id": "tablet",
@@ -13,7 +13,7 @@
     {
       "id": "desktop",
       "name": "",
-      "count": 48
+      "count": 50
     },
     {
       "id": "desktophd",
