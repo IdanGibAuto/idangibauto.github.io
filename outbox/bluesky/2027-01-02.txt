@@ -1,0 +1,9 @@
+image: 2027-01-02-fuzz-square.jpg
+alt: A round, fluffy blue creature with big eyes sits in a barber's mirror, its fur already cut into a square. Clippers trail a ribbon of cut fur. A card beside it says "Wisp would like a square", with 9 seconds left.
+
+2,062 games were made for one jam in two weeks. Ours is a barber's chair for very fuzzy customers: cut each one into the shape on its card before the clock runs out.
+
+Rating opens Monday. Free, no sign-up:
+https://idangibauto.github.io/fuzz-cut/
+
+#AIGameJam #gamejam
